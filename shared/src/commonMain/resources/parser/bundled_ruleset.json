@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": 1,
+  "minAppVersionCode": 1,
+  "distancePatterns": [
+    { "pattern": "(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*km\\b", "unit": "KILOMETERS" },
+    { "pattern": "(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*mi\\b", "unit": "MILES" },
+    { "pattern": "(\\d{1,5})\\s*ft\\b", "unit": "FEET" },
+    { "pattern": "(\\d{1,5})\\s*m\\b", "unit": "METERS" }
+  ],
+  "etaPatterns": [
+    { "pattern": "(\\d{1,2})\\s*(?:jam|j|hrs?|h)\\s+(\\d{1,2})\\s*(?:menit|mnt|mins?|m)\\b", "kind": "HOURS_MINUTES" },
+    { "pattern": "(\\d{1,2})\\s*(?:jam|hrs?|h)\\b", "kind": "HOURS_ONLY" },
+    { "pattern": "(\\d{1,3})\\s*(?:menit|mnt|mins?|m)\\b", "kind": "MINUTES_ONLY" }
+  ],
+  "maneuverKeywords": [
+    { "maneuver": "ROUNDABOUT_EXIT_4", "keywords": ["jalan keluar ke-4", "keluar ke-4", "4th exit"] },
+    { "maneuver": "ROUNDABOUT_EXIT_3", "keywords": ["jalan keluar ke-3", "keluar ke-3", "3rd exit"] },
+    { "maneuver": "ROUNDABOUT_EXIT_2", "keywords": ["jalan keluar ke-2", "keluar ke-2", "2nd exit"] },
+    { "maneuver": "ROUNDABOUT_EXIT_1", "keywords": ["jalan keluar ke-1", "keluar ke-1", "1st exit"] },
+    { "maneuver": "UTURN_LEFT", "keywords": ["putar balik ke kiri", "make a u-turn left", "u-turn left"] },
+    { "maneuver": "UTURN_RIGHT", "keywords": ["putar balik ke kanan", "make a u-turn right", "u-turn right"] },
+    { "maneuver": "UTURN_LEFT", "keywords": ["putar balik", "make a u-turn", "u-turn"] },
+    { "maneuver": "SHARP_LEFT", "keywords": ["belok tajam ke kiri", "sharp left"] },
+    { "maneuver": "SHARP_RIGHT", "keywords": ["belok tajam ke kanan", "sharp right"] },
+    { "maneuver": "SLIGHT_LEFT", "keywords": ["agak ke kiri", "ambil lajur kiri", "tetap di kiri", "slight left", "keep left"] },
+    { "maneuver": "SLIGHT_RIGHT", "keywords": ["agak ke kanan", "ambil lajur kanan", "tetap di kanan", "slight right", "keep right"] },
+    { "maneuver": "TURN_LEFT", "keywords": ["belok kiri", "belok ke kiri", "turn left"] },
+    { "maneuver": "TURN_RIGHT", "keywords": ["belok kanan", "belok ke kanan", "turn right"] },
+    { "maneuver": "MERGE", "keywords": ["bergabung", "merge"] },
+    { "maneuver": "FERRY", "keywords": ["naik feri", "take the ferry", "ferry"] },
+    { "maneuver": "STRAIGHT", "keywords": ["terus lurus", "lurus terus", "lanjutkan lurus", "head ", "continue straight", "go straight"] }
+  ],
+  "reroutingKeywords": ["mencari ulang rute", "menghitung ulang", "rerouting", "recalculating"],
+  "arrivedKeywords": ["anda telah tiba", "telah tiba di tujuan", "tujuan anda ada di", "you have arrived", "arrived at"]
+}
