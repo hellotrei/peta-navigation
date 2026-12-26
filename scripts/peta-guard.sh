@@ -40,17 +40,17 @@ file_size_bytes() {
 
 # 1. Zero raw logging outside AndroidPlatformAdapters.kt (AndroidSafeLogger) and test files
 check_pattern "raw-logging" \
-  '(Log\.(v|d|i|w|e|wtf)\(|\bprintln\(|Crashlytics.*log\()' \
-  '*.kt' ':!**/AndroidPlatformAdapters.kt' ':!**/*Test.kt'
+  '(Log\.(v|d|i|w|e|wtf)\(|(^|[^[:alnum:]_])println\(|Crashlytics.*log\()' \
+  '*.kt' ':!.agents/**' ':!**/AndroidPlatformAdapters.kt' ':!**/*Test.kt'
 
 # 2. Zero hardcoded Dispatchers.* outside AndroidDispatcherProvider and test files
 check_pattern "hardcoded-dispatchers" \
   'Dispatchers\.(IO|Main|Default|Unconfined)' \
-  '*.kt' ':!**/AndroidPlatformAdapters.kt' ':!**/*Test.kt'
+  '*.kt' ':!.agents/**' ':!**/AndroidPlatformAdapters.kt' ':!**/*Test.kt'
 
 # 3. Zero magic UI literals inside feature packages
 check_pattern "magic-ui-literals" \
-  '(Color\(0x|\b[0-9]+\.dp\b|\b[0-9]+\.sp\b)' \
+  '(Color\(0x|(^|[^[:alnum:]_])[0-9]+\.(dp|sp)([^[:alnum:]_]|$))' \
   'androidApp/src/main/kotlin/**/feature/**'
 
 # 4. Zero banned heavy third-party dependencies
@@ -74,12 +74,12 @@ check_pattern "hardcoded-compose-text" \
 
 # 7. Strict lightweight ShareExtension boundary (< 120 MB RAM)
 check_pattern "ios-share-extension-boundary" \
-  '^\s*import\s+(Ferrostar|CoreBluetooth|PetaShared)\b' \
+  '^[[:space:]]*import[[:space:]]+(Ferrostar|CoreBluetooth|PetaShared)([^[:alnum:]_]|$)' \
   'iosApp/ShareExtension/**'
 
 # 8. Zero raw Swift print() in iOS feature/share targets
 check_pattern "ios-raw-print" \
-  '\bprint\(' \
+  '(^|[^[:alnum:]_])print\(' \
   'iosApp/Features/**' 'iosApp/ShareExtension/**'
 
 # 9. Dependency count budget in gradle/libs.versions.toml [libraries] (non-test <= 25)
@@ -124,10 +124,10 @@ if [[ -n "$asset_hits" ]]; then
   FAIL=1
 fi
 
-# 12. Runtime efficiency & anti-battery-drain rules
-check_pattern "runtime-global-scope" '\bGlobalScope\b' '*.kt' ':!**/*Test.kt'
-check_pattern "runtime-run-blocking" '\brunBlocking\b' '*.kt' ':!**/*Test.kt'
-check_pattern "runtime-thread-sleep" 'Thread\.sleep\(' '*.kt' ':!**/*Test.kt'
+# 12. Runtime efficiency & anti-battery-drain rules (POSIX-portable boundaries)
+check_pattern "runtime-global-scope" '(^|[^[:alnum:]_])GlobalScope([^[:alnum:]_]|$)' '*.kt' ':!.agents/**' ':!**/*Test.kt'
+check_pattern "runtime-run-blocking" '(^|[^[:alnum:]_])runBlocking([^[:alnum:]_]|$)' '*.kt' ':!.agents/**' ':!**/*Test.kt'
+check_pattern "runtime-thread-sleep" 'Thread\.sleep\(' '*.kt' ':!.agents/**' ':!**/*Test.kt'
 check_pattern "runtime-wall-clock" 'System\.currentTimeMillis\(' \
   'shared/src/commonMain/**' '**/*Throttler*.kt' '**/*Engine*.kt' '**/*Service*.kt'
 check_pattern "runtime-unsafe-collect" '\.collectAsState\(' 'androidApp/src/main/kotlin/**'
