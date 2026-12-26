@@ -30,6 +30,9 @@ import id.peta.nav.core.ui.component.PetaTab
 import id.peta.nav.core.ui.theme.PetaColor
 import id.peta.nav.core.ui.theme.PetaDp
 import id.peta.nav.di.AppContainer
+import id.peta.nav.feature.disclosure.DisclosureScreen
+import id.peta.nav.feature.disclosure.DisclosureUiEvent
+import id.peta.nav.feature.disclosure.DisclosureViewModel
 import id.peta.nav.feature.home.HomeScreen
 import id.peta.nav.feature.home.HomeUiEvent
 import id.peta.nav.feature.home.HomeViewModel
@@ -178,7 +181,35 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 )
             }
             composable<WatchBrandRoute> { PetaRoutePlaceholder(locale) }
-            composable<DisclosureRoute> { PetaRoutePlaceholder(locale) }
+            composable<DisclosureRoute> {
+                val factory = remember(appContainer) {
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            DisclosureViewModel(
+                                dispatchers = appContainer.dispatchers,
+                                logger = appContainer.logger,
+                                sessionStore = appContainer.sessionStore,
+                            ) as T
+                    }
+                }
+                val vm: DisclosureViewModel = viewModel(factory = factory)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            DisclosureUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
+                            DisclosureUiEvent.Dismiss -> navController.popBackStack()
+                        }
+                    }
+                }
+
+                DisclosureScreen(
+                    uiState = uiState,
+                    onAction = vm::onAction,
+                )
+            }
             composable<ConnectionRoute> { PetaRoutePlaceholder(locale) }
             composable<SettingsRoute> { PetaRoutePlaceholder(locale) }
             composable<OemWizardRoute> { PetaRoutePlaceholder(locale) }
