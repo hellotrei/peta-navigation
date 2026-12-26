@@ -30,6 +30,9 @@ import id.peta.nav.core.ui.component.PetaTab
 import id.peta.nav.core.ui.theme.PetaColor
 import id.peta.nav.core.ui.theme.PetaDp
 import id.peta.nav.di.AppContainer
+import id.peta.nav.feature.connection.ConnectionScreen
+import id.peta.nav.feature.connection.ConnectionUiEvent
+import id.peta.nav.feature.connection.ConnectionViewModel
 import id.peta.nav.feature.disclosure.DisclosureScreen
 import id.peta.nav.feature.disclosure.DisclosureUiEvent
 import id.peta.nav.feature.disclosure.DisclosureViewModel
@@ -241,7 +244,38 @@ fun PetaNavGraph(appContainer: AppContainer) {
                     onAction = vm::onAction,
                 )
             }
-            composable<ConnectionRoute> { PetaRoutePlaceholder(locale) }
+            composable<ConnectionRoute> {
+                val factory = remember(appContainer) {
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            ConnectionViewModel(
+                                dispatchers = appContainer.dispatchers,
+                                clock = appContainer.clock,
+                                logger = appContainer.logger,
+                                sessionStore = appContainer.sessionStore,
+                            ) as T
+                    }
+                }
+                val vm: ConnectionViewModel = viewModel(factory = factory)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            ConnectionUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
+                            ConnectionUiEvent.OpenOemWizard -> navController.navigate(OemWizardRoute)
+                            ConnectionUiEvent.OpenPocketTest -> navController.navigate(PocketTestRoute)
+                            ConnectionUiEvent.OpenDisclosure -> navController.navigate(DisclosureRoute)
+                        }
+                    }
+                }
+
+                ConnectionScreen(
+                    uiState = uiState,
+                    onAction = vm::onAction,
+                )
+            }
             composable<SettingsRoute> { PetaRoutePlaceholder(locale) }
             composable<OemWizardRoute> { PetaRoutePlaceholder(locale) }
             composable<DiagnosticsRoute> { PetaRoutePlaceholder(locale) }
