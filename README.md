@@ -3,6 +3,7 @@
 Aplikasi pendamping navigasi *turn-by-turn* lintas platform (**Android & iOS**) untuk smartwatch lintas merek saat layar ponsel terkunci di saku (*pocket-locked*).
 
 - **BRD:** [Peta: Navigation on the smartwatch](./docs/BRD%20-%20Peta%20Navigation%20on%20the%20smartwatch.docx) *(BRD awal)*
+- **UI/UX Design Baseline:** [peta-navigation-ui.figcraft](./design/peta-navigation-ui.figcraft) *(acuan awal terkunci: 6 layar mobile Dark OLED, 4 HUD/AOD smartwatch, `PetaTokens`)*
 - **Lisensi:** [MIT](./LICENSE)
 - **Visi Produk:** Menghubungkan kemudahan pencarian tujuan di Google Maps dengan panduan visual ringkas (≤ 2 detik sekali lirik) & haptik di pergelangan tangan — aman dari hujan/panas/jambret, hemat baterai, dan patuh kebijakan store.
 
@@ -252,6 +253,7 @@ Struktur modul siap dikembangkan sesuai [`AGENTS.md`](./AGENTS.md):
 - `:androidApp` — Thin host + edge-to-edge `MainActivity`, manual `AppContainer`, type-safe `PetaNavGraph`, dan contoh referensi strict MVI (`feature/home/` + `HomeViewModelTest.kt`).
 - `:wearApp` — Starter Wear OS Compose HUD (`#000000` OLED, zero marquee, `isAmbient` wireframe mode, reuse `:shared` `LangKeys` & `:core-ui` tokens).
 - `iosApp/CoreUI` — Local Swift Package mirroring `:core-ui` (`PetaColor`, `PetaSpacing`, `PetaRadius`, `PetaFont`, `PetaCard`, `PetaButton`, `PetaStatusRow`).
+- `design/peta-navigation-ui.figcraft` — Acuan awal resmi UI/UX design pattern (3 halaman: `01 — Mobile App Screens` 6 layar `390×844` Dark OLED `#000000` + `#00E676`, `02 — Smartwatch HUD & AOD`, `03 — Design Tokens & Components` dengan 17 native `PetaTokens` variables).
 - `wearables/garmin-ciq/` & `backend/` — Catatan starter & kontrak teknis menuju Fase 1A/1B.
 
 Onboarding 1 perintah & verifikasi penuh:
