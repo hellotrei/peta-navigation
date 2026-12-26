@@ -1,6 +1,6 @@
 # Arsitektur Sistem Dual-Mode — Spesifikasi Teknis Mikro
 
-Dokumen ini adalah panduan implementasi *micromanagement-level* untuk **Arsitektur Sistem Dual-Mode & Tech Stack** di [`README.md`](../README.md) — mencakup kontrak data, *wire format* biner, *threading/memory budget*, *state machine*, *security guardrails*, dan aturan wajib code review.
+Dokumen ini adalah panduan implementasi *micromanagement-level* untuk **Arsitektur Sistem Dual-Mode & Tech Stack** di [`README.md`](../README.md) — mencakup kontrak data, *wire format* biner, *threading/memory budget*, *state machine*, *security guardrails*, dan aturan wajib code review. Perbandingan arsitektur *clean-room* & keunggulan kompetitif terhadap aplikasi referensi stabil ada di [`docs/REFERENCE_BENCHMARK.md`](./REFERENCE_BENCHMARK.md).
 
 ---
 
