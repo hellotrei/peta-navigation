@@ -44,6 +44,9 @@ data class SessionPreferences(
     val hapticEnabled: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.DARK,
     val locale: AppLocale = AppLocale.ID,
+    val watchAmbient: Boolean = false,
+    val streetTwoLines: Boolean = true,
+    val useMiles: Boolean = false,
 )
 
 /** Active demo trip step plus its canonical nav state (RAM-only). */
