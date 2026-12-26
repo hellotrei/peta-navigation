@@ -1,17 +1,13 @@
 package id.peta.nav.navigation
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -27,7 +23,6 @@ import androidx.navigation.compose.rememberNavController
 import id.peta.nav.core.ui.component.PetaFloatingBottomNav
 import id.peta.nav.core.ui.component.PetaTab
 import id.peta.nav.core.ui.theme.PetaColor
-import id.peta.nav.core.ui.theme.PetaDp
 import id.peta.nav.di.AppContainer
 import id.peta.nav.feature.connection.ConnectionScreen
 import id.peta.nav.feature.connection.ConnectionUiEvent
@@ -53,7 +48,6 @@ import id.peta.nav.feature.pairing.NearbyWatchesViewModel
 import id.peta.nav.feature.welcome.WelcomeScreen
 import id.peta.nav.feature.welcome.WelcomeUiEvent
 import id.peta.nav.feature.welcome.WelcomeViewModel
-import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.i18n.LangProvider
 
@@ -351,7 +345,7 @@ fun PetaNavGraph(appContainer: AppContainer) {
             privacySettingsDestination(navController, appContainer)
             otaUpdatesDestination(navController, appContainer)
             aboutDestination(navController, appContainer)
-            composable<DemoModeRoute> { PetaRoutePlaceholder(locale) }
+            demoModeDestination(navController, appContainer)
         }
     }
 }
@@ -361,27 +355,4 @@ private fun NavDestination.petaTab(): PetaTab? = when {
     hasRoute<ConnectionRoute>() -> PetaTab.CONNECTION
     hasRoute<SettingsRoute>() -> PetaTab.SETTINGS
     else -> null
-}
-
-// ponytail: shared placeholder until each [UI-06]-[UI-25] issue swaps in its real screen
-@Composable
-private fun PetaRoutePlaceholder(locale: AppLocale, modifier: Modifier = Modifier) {
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = PetaColor.Background,
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(PetaDp.lg),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = LangProvider.get(LangKeys.COMMON_COMING_SOON, locale),
-                style = MaterialTheme.typography.bodyMedium,
-                color = PetaColor.TextSecondary,
-            )
-        }
-    }
 }
