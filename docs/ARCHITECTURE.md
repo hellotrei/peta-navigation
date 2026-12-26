@@ -1,6 +1,6 @@
 # Arsitektur Sistem Dual-Mode — Spesifikasi Teknis Mikro
 
-Dokumen ini adalah panduan implementasi *micromanagement-level* untuk **Arsitektur Sistem Dual-Mode & Tech Stack** di [`README.md`](../README.md) — mencakup kontrak data, *wire format* biner, *threading/memory budget*, *state machine*, *security guardrails*, dan aturan wajib code review. Perbandingan arsitektur *clean-room* & keunggulan kompetitif terhadap aplikasi referensi stabil ada di [`docs/REFERENCE_BENCHMARK.md`](./REFERENCE_BENCHMARK.md).
+Dokumen ini adalah panduan implementasi *micromanagement-level* untuk **Arsitektur Sistem Dual-Mode & Tech Stack** di [`README.md`](../README.md) — mencakup kontrak data, *wire format* biner, *threading/memory budget*, *state machine*, *security guardrails*, dan aturan wajib code review. Perbandingan arsitektur *clean-room* & keunggulan kompetitif terhadap aplikasi referensi stabil ada di [`docs/REFERENCE_BENCHMARK.md`](./REFERENCE_BENCHMARK.md). Acuan visual awal *design pattern* & *design system* dikunci di [`design/peta-navigation-ui.figcraft`](../design/peta-navigation-ui.figcraft) (§7).
 
 ---
 
@@ -183,3 +183,35 @@ Cukup **1 layanan ringan** (Cloudflare Workers atau Go/Hono + Postgres + R2/CDN)
 - **Zero PII Logging Enforcement:** Pasang rule Detekt/Android Lint (Android) & SwiftLint (iOS) yang **memblokir build** jika ada panggilan `Log.d`/`println`/`Crashlytics.log` langsung di package `parser`, `share_extension`, atau `ferrostar` (semua log wajib lewat `SafeLogger` yang hanya menerima enum/kode error & angka anonim).
 - **Automated Guardrails & Size Gate di CI:** Ditegakkan otomatis oleh `scripts/peta-guard.sh` (14 cek POSIX: maks `25` non-test deps di `libs.versions.toml`, zero hardcoded versions, maks `400` baris/file produksi, larangan API berbahaya/PII logging) dan `scripts/size-guard.sh` (fail PR jika Android AAB > `35 MB`, iOS IPA > `45 MB`, Wear OS APK > `5 MB`, atau Garmin `.prg` > `200 KB`; baseline R8 terverifikasi: **`963.6 KB`** Android / **`1.22 MB`** Wear OS).
 - **Parser Health Alert:** Dashboard monitoring agregasi `(google_maps_version_code, android_api, locale, tier_used)` → trigger alert jika `tier3_fallback_rate > 2%` atau `arrow_low_conf_rate > 5%` supaya hotfix OTA ruleset bisa didorong dalam hitungan jam.
+
+---
+
+## 7. UI/UX Design Pattern & Visual Baseline (Locked)
+
+Acuan resmi awal *design pattern* dan *component library* **Peta Navigation** dikunci di [`design/peta-navigation-ui.figcraft`](../design/peta-navigation-ui.figcraft) (**3 halaman**, **17 native `PetaTokens` variables**), tersinkronisasi 1:1 dengan `:core-ui` (`PetaTokens.kt`, `PetaComponents.kt`) dan `iosApp/CoreUI`.
+
+### 7.1 Kontrak Sistem Visual (`PetaTokens`)
+- **Canvas & Surfaces:** Dark OLED pitch black (`#000000`), grouped cards (`#111418`, radius `20dp`, hairline border `1dp` `#2B323D`), elevated modal sheets (`#181D24` / `#1A1F26`, radius `28–30dp`).
+- **Signature Accent & Status:** Primary CTA & active HUD Neon Emerald (`#00E676`, on-accent `#00210E`), status OK (`#00E676`), warning/setup (`#FFC400`), error (`#FF5252`).
+- **Tipografi & Navigasi:** Font `Inter` (`Regular` 400 / `SemiBold` 600 / `Bold` 700; HUD jarak `46–52sp Bold`), dan **Floating Pill Bottom Navigation** 3 tab (`Beranda`, `Koneksi`, `Pengaturan`).
+
+### 7.2 Inventori Layar Terkunci (`Page 1: 01 — Mobile App Screens`)
+| # | Layar (`390×844`) | Pola & Konten Utama |
+| :--- | :--- | :--- |
+| **01** | **Welcome & Watch Picker** | Dual-watch hero (round + squircle), *zero-login*, CTA `Hubungkan Smartwatch`, opsi merek jam lain, `Mode Re-Poster Universal`, dan `Mode Demo`. |
+| **02** | **Nearby Watches Modal** | Elevated modal sheet pemindaian BLE/Companion (`Galaxy Watch 7`, `Garmin`, `HUAWEI`, `Amazfit`, `Redmi Watch`) + aksi `Lewati` / `Memindai...`. |
+| **03** | **Connection & Readiness** | Ringkasan `Ponsel` vs `Smartwatch`, peringatan *zero-GPS* Fase 1A (fokus Akses Notifikasi & baterai OEM), wizard *Peta NavLink*, `Uji Ping Kunci Layar (10 dtk)`, dan toggle `Universal Re-Poster`. |
+| **04** | **Home Dashboard** | Header `Peta` + watch status pill, centered live OLED watch hero, toggle `Auto-Start Mirroring`, quick card `Mirroring Android ($0 API)`, bento 2 kolom (`Perangkat` & `Diagnostik OEM 6/6`), dan kartu status mirroring. |
+| **05** | **Settings** | 3 grup berbahasa ramah user awam (`Paket & Langganan`, `Jam & Navigasi`, `Aplikasi & Privasi`) dengan **9 ikon vektor unik `24×24` center-to-center** di dalam badge lingkaran `34dp` (tanpa duplikasi, tanpa jargon teknis). |
+| **06** | **Prominent Disclosure Modal** | Bottom sheet kepatuhan Play Store untuk izin Akses Notifikasi (RAM lokal, tanpa simpan nama jalan/alamat/GPS) + CTA `Lanjutkan` / `Nanti saja`. |
+
+### 7.3 Wearable HUD & Re-Poster Terkunci (`Page 2: 02 — Smartwatch HUD & AOD`)
+- **Wear OS Active HUD (`384×384`):** Latar `#000000`, panah ≥ 40% tinggi layar, jarak tebal `#00E676`, nama jalan maks 2 baris tanpa *marquee*, tombol stop `WATCH_COMMAND(STOP_NAVIGATION)`.
+- **Wear OS Ambient / AOD (`384×384`):** Wireframe stroke `2dp` tanpa fill solid, on-pixel ratio `≤ 15%`, margin aman `≥ 10px` (OS tangani pergeseran anti burn-in).
+- **Garmin Connect IQ (`≤ 200 KB`):** Panah poligon integer (tanpa PNG), zero-GC render loop, `DIST_TICK` `14B` = 1 chunk MTU `20B`.
+- **Universal Re-Poster Cards:** Kartu kontras tinggi **Mode Unicode** (`← 150 m · Jl. Sudirman`) dan **Mode ASCII Fallback** (`<- 150 m | Jl. Sudirman`, nonaktifkan OpenType `calt`/`liga` saat preview) untuk Xiaomi/Redmi/Fitbit.
+
+### 7.4 Aturan Wajib Design Pattern untuk Contributor
+1. **Center-to-Center Icon Box:** Seluruh ikon vektor wajib berada dalam frame `24×24` dengan pusat geometri tepat di `(12, 12)`. Offset di dalam badge lingkaran dihitung otomatis: `(badgeSize - 24 * iconScale) / 2`.
+2. **Satu Ikon Unik per Menu:** Dilarang menduplikasi ikon yang sama pada baris menu berbeda di satu layar (contoh: `Pengaturan` memiliki 9 ikon berbeda untuk 9 baris).
+3. **Copywriting Ramah User Awam (`LangKeys`):** Istilah teknis internal (`Ed25519`, `AOD`, `Zero-PII`, `LangKeys`, `NavLink`, `OTA`) hanya boleh tampil di dokumentasi/halaman diagnostik — label menu utama wajib memakai Bahasa Indonesia sehari-hari (mis. `Bahasa & Tampilan`, `Privasi & Keamanan`, `Pembaruan Otomatis`, `Agar Koneksi Tetap Stabil`).

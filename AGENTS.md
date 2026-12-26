@@ -64,6 +64,7 @@ Setiap screen terdiri dari:
 - **Reuse-first lookup:** Cek `:core-ui` / `CoreUI` sebelum membuat komponen baru (`PetaButton`, `PetaOutlineButton`, `PetaCard`, `PetaStatusRow`, `PetaDisclosureDialog`, `PetaHudArrow`).
 - **Compact & clean UI:** Jika data opsional kosong/invalid, hapus section-nya (jangan tampilkan placeholder kosong yang memakan layar).
 - **Dynamic insets:** Gunakan runtime insets (`WindowInsets` / safe area), hindari hardcoded margin bottom `48dp`/`56dp`.
+- **Locked UI/UX Design Baseline:** Gunakan [`design/peta-navigation-ui.figcraft`](./design/peta-navigation-ui.figcraft) (dirinci di `docs/ARCHITECTURE.md` §7) sebagai acuan visual resmi: Dark OLED `#000000` + Neon Emerald `#00E676`, floating pill 3-tab bottom nav (`Beranda`, `Koneksi`, `Pengaturan`), ikon vektor `24×24` unik *center-to-center* di dalam badge lingkaran, serta copy menu ramah pengguna awam di `LangKeys` (hindari jargon teknis pada label menu utama).
 
 ---
 
