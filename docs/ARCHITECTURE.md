@@ -25,6 +25,10 @@ data class CanonicalNavState(
 ```
 - **Kenapa `monoTimestampMs` wajib monotonic:** Wall-clock (`System.currentTimeMillis()`) bisa lompat mundur/maju saat sinkronisasi NTP/zona waktu dan merusak hitungan timeout/throttler.
 
+#### 1.1.1 Canonical Maneuver Normalization & Fallback
+- Upstream parser (Google Maps, Petal Maps, Waze, HERE, atau Valhalla) menghasilkan `60+` varian manuver (forks, on/off-ramps, multi-exit roundabout CW/CCW, merges).
+- Layer `:shared` wajib menormalisasi seluruh varian tersebut secara deterministik ke **17 enum `ManeuverCode` 1-byte (`0x00..0x10`)** menggunakan tabel *fallback mapping* (contoh: `fork_left → KEEP_LEFT`, `on_ramp_normal_left → TURN_LEFT`, `roundabout_enter_ccw → ROUNDABOUT_EXIT_1`). Dengan begitu seluruh kelas smartwatch (termasuk Garmin `≤ 200 KB` dan Re-Poster ASCII) selalu merender ikon valid tanpa risiko *unknown-icon blank frame*.
+
 ### 1.2 Spesifikasi Byte `NavLink Binary v1.1` (Perbaikan Framing MTU 20B)
 > Spesifikasi byte-level beku & tabel seluruh opcode (`FULL_NAV`, `DIST_TICK`, `STATUS_EVENT`, `PING_TEST`) tersedia di [`docs/navlink-v1.1-spec.md`](./navlink-v1.1-spec.md).
 
@@ -41,9 +45,15 @@ Versi awal di BRD gagal reassembly jika 1 chunk drop di MTU 20B Garmin. Pecah me
      `Opcode(1B) + Maneuver(1B) + DistTurn(4B) + RemDist(4B) + ETA_Min(2B) + Haptic(1B) + Flags(1B) + StreetLen(1B) + StreetUTF8(0..23B) + CRC16(2B)`
    - **UTF-8 Truncation Guard:** Saat memotong `streetName` ke ≤ 23 byte, **dilarang** `slice(0..22)` mentah pada byte array (bisa membelah karakter multi-byte UTF-8 → render kotak/crash di Monkey C). Potong per *code point* sampai `byteCount <= 23`.
 
-### 1.3 Concurrency, Throttling & Anti-Spam Haptic
+### 1.3 Concurrency, Capability Handshake, Timeout & Anti-Spam Haptic
 - **Latest-Wins Conflation (Anti-Lag 30 Detik):** Jangan pernah pakai FIFO queue tak terbatas menuju BLE. Pakai 1-slot `MutableStateFlow` / `Channel(CONFLATED)` sehingga saat radio BLE sedang macet, frame lama otomatis ditimpa frame terbaru.
 - **Reassembler di Watch:** Simpan **hanya 1** `activeMsgId` dalam buffer statis. Begitu `msgId` baru tiba, langsung buang buffer lama; pasang timeout reassembly `1500 ms`.
+- **Capability Handshake & `connectionEpoch`:** Saat transport terhubung, tukar frame kontrol ringan `HELLO` / `HELLO_ACK` berisi `phoneAppVersion`, `watchAppVersion`, `protocolMin`, `protocolMax`, `connectionEpoch`, `supportsHapticCue`, `supportsMapSnapshot`, dan `maxMapBitmapWidth`. Naikkan `connectionEpoch` setiap kali sesi *reconnect*, lalu buang frame atau perintah jam yang membawa `connectionEpoch` lama — mencegah *stale frame* dan *crash* akibat rilis asinkron antara app HP dan jam di 5 toko aplikasi.
+- **Konstanta Timeout & Two-Stage Backoff (Tervalidasi):**
+  - `staleEventTimeout = 30_000 ms` (selaras dengan heartbeat `30_000 ms` `DeltaThrottler`).
+  - `disconnectTimeout = 30_000 ms` (tahan tampilan belokan terakhir yang masih relevan saat sinyal terputus sesaat).
+  - **Two-stage reconnect backoff:** burst cepat `[300 ms, 1_000 ms]` lalu exponential `[2_000 ms, 4_000 ms]` untuk mencapai target SLA auto-reconnect `≤ 5 detik`.
+  - **Bluetooth UUID Standar:** BLE CCCD `00002902-0000-1000-8000-00805f9b34fb` dan Classic BT SPP `00001101-0000-1000-8000-00805f9b34fb` (hanya bila profil fallback diperlukan).
 - **Hysteresis Haptic:** Simpan key `(maneuverHash, triggerStage)` (mis. `PRE_150M`, `FINAL_40M`). GPS bounce `42m → 39m → 41m → 38m` tidak boleh memicu getaran berulang untuk belokan yang sama.
 - **CI Golden Vectors:** `shared/src/commonTest/resources/navlink_golden_vectors.json` berisi input struct + expected hex + chunk list + CRC16. **Wajib** lolos di test suite Kotlin, Swift, Monkey C, dan JS sebelum merge.
 
@@ -61,10 +71,12 @@ Versi awal di BRD gagal reassembly jika 1 chunk drop di MTU 20B Garmin. Pecah me
   Menyaring notifikasi promo/review/timeline Google Maps sebelum menyentuh parser.
 - **Threading & Bitmap Ownership:** Ekstrak `Bundle` extras + copy `Icon` bitmap segera di callback, lalu lempar snapshot ke `Channel(CONFLATED)` pada `Dispatchers.Default`. **Jangan pernah** jalankan regex atau pemrosesan bitmap di binder/main thread.
 - **Debounce `onNotificationRemoved`:** Google Maps sering *remove + repost* notifikasi dalam jeda 300–800 ms saat *rerouting* atau ganti segmen. Tunggu **debounce 5 detik** sebelum mengirim `NAV_ENDED` ke jam (batalkan timer jika notifikasi baru muncul).
+- **`ListenerWatchdog` & Boot/Update Recovery:** Pasang `ListenerWatchdog` ringan (berbasis `JobService`, tanpa polling agresif) untuk memanggil `NotificationListenerService.requestRebind()` bila binding terputus setelah OEM *process kill*. Sertakan receiver `BOOT_COMPLETED` dan `MY_PACKAGE_REPLACED` agar kesiapan listener pulih otomatis pasca-reboot atau update aplikasi.
+- **Dual Entry Link (Opsional Fase 3 Standalone):** Dukungan `ACTION_SEND` (`text/plain`) dan `ACTION_VIEW` (`geo:`, `maps.app.goo.gl`) dicadangkan di Android untuk mode navigasi offline mandiri Fase 3 (bukan keharusan di Fase 1A Mirroring).
 
 ### 2.2 3-Tier Parser + Perceptual `Arrow-Pixel Classifier`
-1. **Tier 1 (Android 16 / API 36 `Notification.ProgressStyle`):** Baca segmen/subtext langsung dari API `ProgressStyle` agar teks tidak bertumpuk saat *Live Updates* aktif.
-2. **Tier 2 (`Standard Extras`):** Baca `EXTRA_TITLE`, `EXTRA_TEXT`, `EXTRA_SUB_TEXT`, `EXTRA_BIG_TEXT`. Normalisasi angka multi-locale (`1,2 km` vs `1.2 km`, `m`/`km`/`ft`/`mi`/`mnt`/`min`/`jam`/`hr`) menggunakan pola regex **non-backtracking** (hindari nested quantifiers `(a+)+` penyebab ReDoS).
+1. **Tier 1 (Android 16 / API 36 `Notification.ProgressStyle`):** Baca segmen/subtext langsung dari API `ProgressStyle` agar teks tidak bertumpuk saat *Live Updates* aktif. Untuk notifikasi live milik Peta sendiri, deklarasikan `POST_PROMOTED_NOTIFICATIONS` dan flag `android.requestPromotedOngoing` pada Android 16+.
+2. **Tier 2 (`Standard Extras`):** Baca `EXTRA_TITLE`, `EXTRA_TEXT`, `EXTRA_SUB_TEXT`, `EXTRA_BIG_TEXT`, `EXTRA_TEXT_LINES`, dan `EXTRA_INFO_TEXT`. Normalisasi angka multi-locale (`1,2 km` vs `1.2 km`, `m`/`km`/`ft`/`mi`/`mnt`/`min`/`jam`/`hr`) menggunakan pola regex **non-backtracking** (hindari nested quantifiers `(a+)+` penyebab ReDoS). Schema `ParserRuleset` tetap *extensible* untuk sumber peta tambahan (Petal Maps, Waze, dan HERE WeGo di Fase 2).
 3. **Tier 3 (`RemoteViews` fallback):** Inflate di isolated `Context` hanya jika Tier 1 & 2 gagal; wajib `try-catch(Throwable)` karena rawan error pada skin OEM.
 4. **Perceptual Arrow Matching (Pengganti Exact Bitmap Hash):**
    - Render `largeIcon` ke pre-allocated `Bitmap` (hindari alokasi heap baru per detik).
@@ -86,6 +98,13 @@ Versi awal di BRD gagal reassembly jika 1 chunk drop di MTU 20B Garmin. Pecah me
 | **Universal Re-Poster** *(Xiaomi, Redmi, Fitbit, generik)* | Berjalan murni dari `NotificationListenerService`. Post ulang ke `peta_reposter_channel`: set `setOnlyAlertOnce(false)` hanya saat `maneuver`/`haptic` berubah, dan `true` saat hanya tick jarak. | Dilarang start `FGS connectedDevice` jika tidak ada koneksi hardware BLE langsung ke app kita (rawan reject Play Store). |
 
 - **Android Auto Guard:** Observe `CarConnection` (`androidx.car.app.connection`). Jika `CONNECTION_TYPE_PROJECTION` aktif, otomatis pause mirroring ke jam.
+- **Android 11+ Explicit `<queries>` Contract:** Daftarkan package visibility eksplisit di `AndroidManifest.xml` agar deteksi companion app dan deep-link **OEM Battery Wizard** selalu tembus:
+  - **Peta:** `com.google.android.apps.maps`
+  - **Watch Companion Apps:** `com.huawei.health`, `com.xiaomi.wearable`, `com.mi.health`, `com.huami.watch.hmwatchmanager`, `com.garmin.android.apps.connectmobile`
+  - **OEM Battery/Autostart Managers:** Xiaomi/MIUI, Samsung One UI, ColorOS/OPPO, OnePlus, vivo, iQOO, Huawei, Honor, dan Asus.
+- **Platform & Anti-Bloat Boundaries (Wajib):**
+  - Pertahankan **`minSdk = 26`** (Android 8.0+) — dilarang menaikkan ke `minSdk = 32` yang memotong pengguna komuter Android 8–11 di Indonesia.
+  - **Single-Purpose Navigation Focus:** Dilarang memasukkan fitur di luar domain navigasi (VoIP Caller ID, hidden Contact SyncAdapter, atau offline Voice Notes ASR monolith) ke dalam repo inti agar permukaan izin tetap minimal (zero kontak/mic/kamera/background location di Fase 1A) dan ukuran APK jauh di bawah batas `35 MB`.
 
 ---
 
@@ -128,10 +147,12 @@ Versi awal di BRD gagal reassembly jika 1 chunk drop di MTU 20B Garmin. Pecah me
 
 | Ekosistem | Transport & Lifecycle Kritis | Aturan UI / Memori / Baterai |
 | :--- | :--- | :--- |
-| **Wear OS** *(Compose)* | `MessageClient` (frame `NavLink` latensi rendah) + `DataClient` (preferensi saja). Wajib pasang **`OngoingActivity`** agar ikon navigasi nempel di watch face & angkat pergelangan langsung balik ke HUD. | `AmbientLifecycleObserver`: on-pixel ratio **≤ 15%**, wireframe stroke `2dp` tanpa fill solid, `antiAlias = false` di low-bit screen, **jangan geser piksel manual** (OS handle burn-in shift), margin aman ≥ 10 px (layar bulat pakai inset `14.6%`). Wake-on-Turn pakai wake lock singkat 5–8 dtk lalu release. |
+| **Wear OS** *(Compose)* | `MessageClient` (frame biner `NavLink v1.1` latensi rendah + channel kontrol `connectionEpoch` handshake & stop-navigation command; tanpa Base64 raster JSON) + `DataClient` (preferensi saja). Wajib pasang **`OngoingActivity`** agar ikon navigasi nempel di watch face & angkat pergelangan langsung balik ke HUD. | `AmbientLifecycleObserver`: on-pixel ratio **≤ 15%**, wireframe stroke `2dp` tanpa fill solid, `antiAlias = false` di low-bit screen, **jangan geser piksel manual** (OS handle burn-in shift), margin aman ≥ 10 px (layar bulat pakai inset `14.6%`). Wake-on-Turn pakai wake lock singkat 5–8 dtk lalu release. |
 | **Apple Watch** *(watchOS 10+)* | Cek `WCSession.isReachable`: `true` → `sendMessageData(bytes)`; `false` (layar tidur) → `updateApplicationContext` + trigger local `UNNotificationRequest` seketika untuk event belokan kritis agar Taptic bergetar. | Pakai `WKInterfaceDevice.current().play(...)` dengan scheduler presisi untuk membedakan ritme kiri (2 ketukan × 3) vs kanan (ketukan rapat). |
-| **Garmin Connect IQ** *(Monkey C)* | Validasi di Fase 0: `Communications.transmit()` (via Garmin Connect) vs BLE GATT 20B. Jangan bergantung pada HTTP `127.0.0.1` di iOS. | **Heap ekstrem (28–128 KB di Fenix 6 lama):** Pre-allocate 1 `ByteArray` statis; **zero allocation** di `onUpdate(dc)`; render panah dari **array poligon integer** (`dc.fillPolygon()`) bukan PNG bitmap; redraw hanya via `WatchUi.requestUpdate()` saat frame berubah. |
-| **Huawei & Amazfit** *(Fase 2)* | Huawei: cek `getPeerDevice()` + model allowlist iOS sebelum P2P. Amazfit: `MessageBuilder`/`peerSocket` + deteksi konflik *single-companion* (Zepp vs Gadgetbridge). | Auto-fallback ke Universal Re-Poster di Android jika companion watch app belum terinstal. |
+| **Garmin Connect IQ** *(Monkey C)* | Validasi di Fase 0: `Communications.transmit()` (via Garmin Connect) vs BLE GATT 20B. Jangan bergantung pada HTTP `127.0.0.1` di iOS. | **Heap ekstrem (28–128 KB di Fenix 6 lama):** Pre-allocate 1 `ByteArray` statis; **zero allocation** di `onUpdate(dc)`; render panah dari **array poligon integer** (`dc.fillPolygon()`) bukan PNG bitmap; redraw hanya via `WatchUi.requestUpdate()` saat frame berubah. Fase 3 dapat menambahkan *compact vector route-preview payload* opsional khusus seri AMOLED (`≤ 200 KB`). |
+| **Huawei, Amazfit & Xiaomi Vela** *(Fase 2–3)* | Huawei: cek `getPeerDevice()` + model allowlist iOS sebelum P2P. Amazfit: `MessageBuilder`/`peerSocket` + deteksi konflik *single-companion* (Zepp vs Gadgetbridge). Xiaomi Vela (Fase 3): **SAF Read-Only `DocumentsProvider`** (`MANAGE_DOCUMENTS`) untuk mengekspos paket `.rpk` read-only ke Mi Fitness tanpa *sideloading* ADB oleh user. | Auto-fallback ke Universal Re-Poster di Android jika companion watch app belum terinstal (solusi Hari-1 untuk Xiaomi/Redmi Watch). |
+
+- **Offline Regional Packs (Fase 3):** Gunakan binary *ADM1 region locator* ringkas (mis. `IDN-ADM1`) dan unduhan *resumable* file `.part` melalui `JobService` (`RUN_USER_INITIATED_JOBS`) lengkap dengan verifikasi checksum SHA-256 sebelum aktivasi lokal.
 
 ---
 
@@ -149,5 +170,5 @@ Cukup **1 layanan ringan** (Cloudflare Workers atau Go/Hono + Postgres + R2/CDN)
 ## 6. Guardrail Engineering & CI/CD (Wajib Ditegakkan di PR)
 
 - **Zero PII Logging Enforcement:** Pasang rule Detekt/Android Lint (Android) & SwiftLint (iOS) yang **memblokir build** jika ada panggilan `Log.d`/`println`/`Crashlytics.log` langsung di package `parser`, `share_extension`, atau `ferrostar` (semua log wajib lewat `SafeLogger` yang hanya menerima enum/kode error & angka anonim).
-- **Automated Size Gate di CI:** Fail PR jika Android AAB > `35 MB`, iOS IPA > `45 MB`, Wear OS APK > `5 MB`, atau Garmin `.prg` > `200 KB`.
+- **Automated Guardrails & Size Gate di CI:** Ditegakkan otomatis oleh `scripts/peta-guard.sh` (14 cek POSIX: maks `25` non-test deps di `libs.versions.toml`, zero hardcoded versions, maks `400` baris/file produksi, larangan API berbahaya/PII logging) dan `scripts/size-guard.sh` (fail PR jika Android AAB > `35 MB`, iOS IPA > `45 MB`, Wear OS APK > `5 MB`, atau Garmin `.prg` > `200 KB`; baseline R8 terverifikasi: **`963.6 KB`** Android / **`1.22 MB`** Wear OS).
 - **Parser Health Alert:** Dashboard monitoring agregasi `(google_maps_version_code, android_api, locale, tier_used)` → trigger alert jika `tier3_fallback_rate > 2%` atau `arrow_low_conf_rate > 5%` supaya hotfix OTA ruleset bisa didorong dalam hitungan jam.
