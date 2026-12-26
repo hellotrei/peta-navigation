@@ -53,7 +53,22 @@ if [[ -n "$manifest_hits" ]]; then
   FAIL=1
 fi
 
-# 6. Zero secret markers in tracked source files (excluding this script & docs)
+# 6. Zero hardcoded Compose Text("...") literals in feature & wear screens
+check_pattern "hardcoded-compose-text" \
+  'Text\([[:space:]]*(text[[:space:]]*=[[:space:]]*)?"[^"]' \
+  'androidApp/src/main/kotlin/**/feature/**' 'wearApp/src/main/kotlin/**'
+
+# 7. Strict lightweight ShareExtension boundary (< 120 MB RAM)
+check_pattern "ios-share-extension-boundary" \
+  '^\s*import\s+(Ferrostar|CoreBluetooth|PetaShared)\b' \
+  'iosApp/ShareExtension/**'
+
+# 8. Zero raw Swift print() in iOS feature/share targets
+check_pattern "ios-raw-print" \
+  '\bprint\(' \
+  'iosApp/Features/**' 'iosApp/ShareExtension/**'
+
+# 9. Zero secret markers in tracked source files (excluding this script & docs)
 check_pattern "secret-markers" \
   '(BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,})' \
   ':!scripts/peta-guard.sh' ':!docs/**' ':!.agents/**'

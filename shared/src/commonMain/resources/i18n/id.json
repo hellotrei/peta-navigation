@@ -16,5 +16,7 @@
   "COMMON_CANCEL": "Batal",
   "DISCLOSURE_NOTIF_TITLE": "Izin Akses Notifikasi",
   "DISCLOSURE_NOTIF_BODY": "Peta hanya membaca notifikasi navigasi aktif di RAM lokal untuk dikirim ke jam. Tidak ada nama jalan atau alamat yang disimpan maupun diunggah.",
-  "DISCLOSURE_NOTIF_ACCEPT": "Lanjutkan"
+  "DISCLOSURE_NOTIF_ACCEPT": "Lanjutkan",
+  "WEAR_HUD_READY": "Siap Navigasi",
+  "WEAR_HUD_WAITING": "Menunggu Rute"
 }

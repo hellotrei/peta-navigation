@@ -1,0 +1,49 @@
+[
+  {
+    "name": "dist_tick_highway_120km",
+    "kind": "DIST_TICK",
+    "msgId": 3,
+    "maneuver": "TURN_LEFT",
+    "distToTurnMeters": 120000,
+    "remainingDistMeters": 145000,
+    "etaMinutes": 95,
+    "expectedInnerHex": "0203c0d40100683602005f00b664",
+    "expectedChunksHex": [
+      "43010203c0d40100683602005f00b664"
+    ]
+  },
+  {
+    "name": "full_nav_sudirman_left",
+    "kind": "FULL_NAV",
+    "msgId": 5,
+    "maneuver": "TURN_LEFT",
+    "distToTurnMeters": 150,
+    "remainingDistMeters": 4200,
+    "etaMinutes": 12,
+    "haptic": "LEFT",
+    "flags": 1,
+    "streetName": "Jl. Sudirman",
+    "expectedInnerHex": "010396000000681000000c0001010c4a6c2e2053756469726d616e2bc3",
+    "expectedChunksHex": [
+      "5502010396000000681000000c0001010c4a6c2e",
+      "75122053756469726d616e2bc3"
+    ]
+  },
+  {
+    "name": "full_nav_roundabout_exit2",
+    "kind": "FULL_NAV",
+    "msgId": 9,
+    "maneuver": "ROUNDABOUT_EXIT_2",
+    "distToTurnMeters": 40,
+    "remainingDistMeters": 800,
+    "etaMinutes": 3,
+    "haptic": "UTURN",
+    "flags": 1,
+    "streetName": "Bundaran HI",
+    "expectedInnerHex": "010b2800000020030000030003010b42756e646172616e2048496e4b",
+    "expectedChunksHex": [
+      "5902010b2800000020030000030003010b42756e",
+      "7912646172616e2048496e4b"
+    ]
+  }
+]

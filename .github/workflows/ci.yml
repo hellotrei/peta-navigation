@@ -72,7 +72,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null || "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0" > /dev/null || true
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
       - name: Run unit tests, compile checks, and Android Lint
-        run: ./gradlew :shared:jvmTest :core-ui:compileDebugKotlin :core-platform:compileDebugKotlin :androidApp:compileDebugKotlin :core-ui:lintDebug :core-platform:lintDebug :androidApp:lintDebug --no-daemon
+        run: >-
+          ./gradlew
+          :shared:jvmTest
+          :core-platform:testDebugUnitTest
+          :androidApp:testDebugUnitTest
+          :core-ui:compileDebugKotlin
+          :core-platform:compileDebugKotlin
+          :androidApp:compileDebugKotlin
+          :wearApp:compileDebugKotlin
+          :core-ui:lintDebug
+          :core-platform:lintDebug
+          :androidApp:lintDebug
+          :wearApp:lintDebug
+          --no-daemon

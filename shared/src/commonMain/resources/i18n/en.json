@@ -16,5 +16,7 @@
   "COMMON_CANCEL": "Cancel",
   "DISCLOSURE_NOTIF_TITLE": "Notification Access Disclosure",
   "DISCLOSURE_NOTIF_BODY": "Peta reads active turn-by-turn notifications strictly in local RAM to mirror to your watch. No street names or addresses are stored or uploaded.",
-  "DISCLOSURE_NOTIF_ACCEPT": "Continue"
+  "DISCLOSURE_NOTIF_ACCEPT": "Continue",
+  "WEAR_HUD_READY": "Nav Ready",
+  "WEAR_HUD_WAITING": "Waiting for Route"
 }
