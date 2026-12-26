@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -104,29 +103,29 @@ fun PetaNavGraph(appContainer: AppContainer) {
                         override fun <T : ViewModel> create(modelClass: Class<T>): T =
                             HomeViewModel(
                                 dispatchers = appContainer.dispatchers,
-                                clock = appContainer.clock,
                                 logger = appContainer.logger,
-                                oemManufacturer = appContainer.oemManufacturer,
+                                sessionStore = appContainer.sessionStore,
                             ) as T
                     }
                 }
                 val vm: HomeViewModel = viewModel(factory = factory)
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
-                val snackbarHostState = remember { SnackbarHostState() }
 
-                LaunchedEffect(vm, uiState.locale) {
+                LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            is HomeUiEvent.ShowMessage -> {
-                                snackbarHostState.showSnackbar(LangProvider.get(event.key, uiState.locale))
-                            }
+                            HomeUiEvent.OpenTripStart -> navController.navigate(TripStartRoute)
+                            HomeUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
+                            HomeUiEvent.OpenDiagnostics -> navController.navigate(DiagnosticsRoute)
+                            HomeUiEvent.OpenMirroring -> navController.navigate(
+                                if (vm.uiState.value.notificationAccess) ActiveTripRoute else DisclosureRoute,
+                            )
                         }
                     }
                 }
 
                 HomeScreen(
                     uiState = uiState,
-                    snackbarHostState = snackbarHostState,
                     onAction = vm::onAction,
                 )
             }
