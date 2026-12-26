@@ -39,6 +39,9 @@ import id.peta.nav.feature.disclosure.DisclosureViewModel
 import id.peta.nav.feature.home.HomeScreen
 import id.peta.nav.feature.home.HomeUiEvent
 import id.peta.nav.feature.home.HomeViewModel
+import id.peta.nav.feature.oemwizard.OemWizardScreen
+import id.peta.nav.feature.oemwizard.OemWizardUiEvent
+import id.peta.nav.feature.oemwizard.OemWizardViewModel
 import id.peta.nav.feature.onboarding.WatchBrandScreen
 import id.peta.nav.feature.onboarding.WatchBrandUiEvent
 import id.peta.nav.feature.onboarding.WatchBrandViewModel
@@ -277,7 +280,35 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 )
             }
             composable<SettingsRoute> { PetaRoutePlaceholder(locale) }
-            composable<OemWizardRoute> { PetaRoutePlaceholder(locale) }
+            composable<OemWizardRoute> {
+                val factory = remember(appContainer) {
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            OemWizardViewModel(
+                                dispatchers = appContainer.dispatchers,
+                                logger = appContainer.logger,
+                                sessionStore = appContainer.sessionStore,
+                                detectedOem = appContainer.oemManufacturer,
+                            ) as T
+                    }
+                }
+                val vm: OemWizardViewModel = viewModel(factory = factory)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            OemWizardUiEvent.Completed -> navController.popBackStack()
+                        }
+                    }
+                }
+
+                OemWizardScreen(
+                    uiState = uiState,
+                    onAction = vm::onAction,
+                )
+            }
             composable<DiagnosticsRoute> { PetaRoutePlaceholder(locale) }
             composable<PocketTestRoute> { PetaRoutePlaceholder(locale) }
             composable<TripStartRoute> { PetaRoutePlaceholder(locale) }
