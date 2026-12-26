@@ -42,16 +42,31 @@ sealed interface NavLinkFrame {
         val flags: UByte,
         val streetName: String,
     ) : NavLinkFrame
+
+    data class StatusEvent(
+        val flags: UByte,
+        val haptic: HapticCode,
+    ) : NavLinkFrame
+
+    data class PingTest(
+        val nonce: UShort,
+        val maneuver: ManeuverCode,
+        val haptic: HapticCode,
+    ) : NavLinkFrame
 }
 
 /**
  * NavLink Binary v1.1 codec (Little-Endian + CRC16-CCITT).
- * - DIST_TICK: 14B inner (16B with 2B chunk header -> 1 Garmin MTU 20B packet).
- * - FULL_NAV: max 40B inner (15B header/CRC + 0..23B UTF-8 code-point-safe streetName + 2B len/flags).
+ * - FULL_NAV: 17..40B inner (2–3 chunks @ MTU 20B, UTF-8 code-point-safe streetName <= 23B).
+ * - DIST_TICK: 14B inner (16B w/ 2B chunk hdr -> 1 Garmin MTU 20B packet).
+ * - STATUS_EVENT: 5B inner (7B w/ 2B chunk hdr).
+ * - PING_TEST: 7B inner (9B w/ 2B chunk hdr).
  */
 object NavLinkCodec {
     const val PROTOCOL_VERSION: Int = 1
     const val MAX_STREET_BYTES: Int = 23
+    const val STATUS_EVENT_SIZE: Int = 5
+    const val PING_TEST_SIZE: Int = 7
     const val DIST_TICK_SIZE: Int = 14
     const val FULL_NAV_MIN_SIZE: Int = 17
 
@@ -83,8 +98,27 @@ object NavLinkCodec {
         return out
     }
 
+    fun encodeStatusEvent(flags: UByte, haptic: HapticCode = HapticCode.NONE): ByteArray {
+        val out = ByteArray(STATUS_EVENT_SIZE)
+        out[0] = NavLinkOpcode.STATUS_EVENT.toByte()
+        out[1] = flags.toByte()
+        out[2] = haptic.code.toByte()
+        writeUShortLE(out, 3, Crc16Ccitt.compute(out, 3))
+        return out
+    }
+
+    fun encodePingTest(nonce: UShort, maneuver: ManeuverCode, haptic: HapticCode): ByteArray {
+        val out = ByteArray(PING_TEST_SIZE)
+        out[0] = NavLinkOpcode.PING_TEST.toByte()
+        writeUShortLE(out, 1, nonce)
+        out[3] = maneuver.code.toByte()
+        out[4] = haptic.code.toByte()
+        writeUShortLE(out, 5, Crc16Ccitt.compute(out, 5))
+        return out
+    }
+
     fun decode(bytes: ByteArray): NavLinkFrame? {
-        if (bytes.size < DIST_TICK_SIZE) return null
+        if (bytes.size < STATUS_EVENT_SIZE) return null
         val crcOffset = bytes.size - 2
         val expectedCrc = readUShortLE(bytes, crcOffset)
         if (Crc16Ccitt.compute(bytes, crcOffset) != expectedCrc) return null
@@ -112,6 +146,21 @@ object NavLinkCodec {
                     haptic = HapticCode.fromCode(bytes[12].toUByte()),
                     flags = bytes[13].toUByte(),
                     streetName = street,
+                )
+            }
+            NavLinkOpcode.STATUS_EVENT -> {
+                if (bytes.size != STATUS_EVENT_SIZE) return null
+                NavLinkFrame.StatusEvent(
+                    flags = bytes[1].toUByte(),
+                    haptic = HapticCode.fromCode(bytes[2].toUByte()),
+                )
+            }
+            NavLinkOpcode.PING_TEST -> {
+                if (bytes.size != PING_TEST_SIZE) return null
+                NavLinkFrame.PingTest(
+                    nonce = readUShortLE(bytes, 1),
+                    maneuver = ManeuverCode.fromCode(bytes[3].toUByte()),
+                    haptic = HapticCode.fromCode(bytes[4].toUByte()),
                 )
             }
             else -> null

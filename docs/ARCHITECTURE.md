@@ -26,6 +26,8 @@ data class CanonicalNavState(
 - **Kenapa `monoTimestampMs` wajib monotonic:** Wall-clock (`System.currentTimeMillis()`) bisa lompat mundur/maju saat sinkronisasi NTP/zona waktu dan merusak hitungan timeout/throttler.
 
 ### 1.2 Spesifikasi Byte `NavLink Binary v1.1` (Perbaikan Framing MTU 20B)
+> Spesifikasi byte-level beku & tabel seluruh opcode (`FULL_NAV`, `DIST_TICK`, `STATUS_EVENT`, `PING_TEST`) tersedia di [`docs/navlink-v1.1-spec.md`](./navlink-v1.1-spec.md).
+
 Versi awal di BRD gagal reassembly jika 1 chunk drop di MTU 20B Garmin. Pecah menjadi **2 lapisan**:
 
 1. **Transport Chunk Header (2 byte di awal SETIAP paket BLE 20B — khusus jalur MTU sempit):**
