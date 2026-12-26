@@ -281,7 +281,7 @@ fun PetaNavGraph(appContainer: AppContainer) {
                     onAction = vm::onAction,
                 )
             }
-            composable<SettingsRoute> { PetaRoutePlaceholder(locale) }
+            settingsDestination(navController, appContainer)
             composable<OemWizardRoute> {
                 val factory = remember(appContainer) {
                     object : ViewModelProvider.Factory {
