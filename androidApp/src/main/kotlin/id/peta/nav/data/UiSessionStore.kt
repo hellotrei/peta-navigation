@@ -19,6 +19,14 @@ enum class ThemeMode {
     LIGHT,
 }
 
+/** Simulated plan switch until Play Billing lands. */
+enum class PaywallPlan {
+    FREE,
+    PRO_MONTHLY,
+    PRO_ANNUAL,
+    MIRRORING_PASS,
+}
+
 /** Non-PII readiness toggles for the home diagnostics checklist. */
 data class SessionReadiness(
     val notificationAccess: Boolean = false,
@@ -62,6 +70,7 @@ data class UiSessionState(
     val preferences: SessionPreferences = SessionPreferences(),
     val activeDemo: DemoNavSnapshot? = null,
     val tripSummary: TripSummary? = null,
+    val entitlement: PaywallPlan = PaywallPlan.FREE,
 )
 
 /**
@@ -167,6 +176,16 @@ class UiSessionStore(
                 mapOf("mono_ms" to clock.nowMs()),
             )
         }
+    }
+
+    /** Simulated entitlement badge toggle; real Play Billing replaces this later. */
+    fun setEntitlement(plan: PaywallPlan) {
+        _state.update { it.copy(entitlement = plan) }
+        logger.event(
+            LogCategory.LIFECYCLE,
+            "ENTITLEMENT_SIMULATED",
+            mapOf("plan" to plan.ordinal.toLong()),
+        )
     }
 
     fun updatePreferences(transform: (SessionPreferences) -> SessionPreferences) {
