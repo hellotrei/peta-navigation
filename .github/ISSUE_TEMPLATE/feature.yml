@@ -1,0 +1,40 @@
+name: Feature / Improvement
+description: Propose a focused change aligned with phased roadmap
+title: "feat(<scope>): "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Target Fase
+      options:
+        - Fase 0 (Spike / PoC)
+        - Fase 1A (Android RI MVP)
+        - Fase 1B (iOS & Garmin / Apple Watch)
+        - Fase 2 (Multi-Brand & UX Scale)
+        - Fase 3 (Offline & Cost Optimization)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah & Nilai Bisnis
+      placeholder: Masalah pengguna apa yang diselesaikan?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope Teknis & Modul Terdampak
+      placeholder: ":shared / :core-ui / :androidApp / :wearApp / iosApp / backend"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: YAGNI & Dependency Check
+      options:
+        - label: Tidak membutuhkan dependency third-party banned (atau ada justifikasi size gate)
+          required: true
+        - label: Tidak melanggar prinsip Zero-PII & kebijakan Google Play / App Store
+          required: true

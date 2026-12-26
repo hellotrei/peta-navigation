@@ -249,15 +249,17 @@ Struktur modul siap dikembangkan sesuai [`AGENTS.md`](./AGENTS.md):
 - `:shared` — KMP pure domain core (`CanonicalNavState`, `NavLink Binary v1.1` codec/chunker/reassembler, `DeltaThrottler`, `HapticPolicyEngine`, centralized `LangKeys` + `id.json`/`en.json`, ports `DispatcherProvider`/`MonotonicClock`/`SafeLogger`/`WatchTransportAdapter`, + unit tests).
 - `:core-ui` — Design tokens (`PetaColor`, `PetaDp`, `PetaShapes`, `PetaTypography`, `PetaTheme`) & komponen reusable (`PetaCard`, `PetaButton`, `PetaOutlineButton`, `PetaStatusRow`, `PetaDisclosureDialog`).
 - `:core-platform` — Adapter OS Android (`AndroidDispatcherProvider`, `AndroidMonotonicClock`, `AndroidSafeLogger`, `OemManufacturer`).
-- `:androidApp` — Thin host + edge-to-edge `MainActivity`, manual `AppContainer`, type-safe `PetaNavGraph`, dan contoh referensi strict MVI (`feature/home/`).
+- `:androidApp` — Thin host + edge-to-edge `MainActivity`, manual `AppContainer`, type-safe `PetaNavGraph`, dan contoh referensi strict MVI (`feature/home/` + `HomeViewModelTest.kt`).
+- `:wearApp` — Starter Wear OS Compose HUD (`#000000` OLED, zero marquee, `isAmbient` wireframe mode, reuse `:shared` `LangKeys` & `:core-ui` tokens).
 - `iosApp/CoreUI` — Local Swift Package mirroring `:core-ui` (`PetaColor`, `PetaSpacing`, `PetaRadius`, `PetaFont`, `PetaCard`, `PetaButton`, `PetaStatusRow`).
 - `wearables/garmin-ciq/` & `backend/` — Catatan starter & kontrak teknis menuju Fase 1A/1B.
 
-Verifikasi unit test KMP, guardrail linter, & Android Lint:
+Onboarding 1 perintah & verifikasi penuh:
 ```bash
-git config core.hooksPath .githooks   # 1x per clone
-./scripts/peta-guard.sh
-./gradlew :shared:jvmTest :core-ui:compileDebugKotlin :core-platform:compileDebugKotlin :androidApp:compileDebugKotlin :core-ui:lintDebug :core-platform:lintDebug :androidApp:lintDebug --no-daemon
+./scripts/bootstrap.sh   # aktifkan .githooks, cek JDK/SDK, jalankan peta-guard.sh
+./gradlew :shared:jvmTest :core-platform:testDebugUnitTest :androidApp:testDebugUnitTest \
+  :core-ui:compileDebugKotlin :core-platform:compileDebugKotlin :androidApp:compileDebugKotlin :wearApp:compileDebugKotlin \
+  :core-ui:lintDebug :core-platform:lintDebug :androidApp:lintDebug :wearApp:lintDebug --no-daemon
 ```
 
 > Aturan satu pintu branching, format commit, unit test wajib, linter, dan approval PR ada di [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) dan skill [`.agents/skills/dev-workflow/SKILL.md`](./.agents/skills/dev-workflow/SKILL.md).

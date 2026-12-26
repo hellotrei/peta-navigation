@@ -28,6 +28,8 @@ enum class LangKeys {
     DISCLOSURE_NOTIF_TITLE,
     DISCLOSURE_NOTIF_BODY,
     DISCLOSURE_NOTIF_ACCEPT,
+    WEAR_HUD_READY,
+    WEAR_HUD_WAITING,
 }
 
 object LangProvider {
@@ -55,6 +57,8 @@ object LangProvider {
         LangKeys.DISCLOSURE_NOTIF_TITLE -> "Izin Akses Notifikasi"
         LangKeys.DISCLOSURE_NOTIF_BODY -> "Peta hanya membaca notifikasi navigasi aktif di RAM lokal untuk dikirim ke jam. Tidak ada nama jalan atau alamat yang disimpan maupun diunggah."
         LangKeys.DISCLOSURE_NOTIF_ACCEPT -> "Lanjutkan"
+        LangKeys.WEAR_HUD_READY -> "Siap Navigasi"
+        LangKeys.WEAR_HUD_WAITING -> "Menunggu Rute"
     }
 
     private fun en(key: LangKeys): String = when (key) {
@@ -76,5 +80,7 @@ object LangProvider {
         LangKeys.DISCLOSURE_NOTIF_TITLE -> "Notification Access Disclosure"
         LangKeys.DISCLOSURE_NOTIF_BODY -> "Peta reads active turn-by-turn notifications strictly in local RAM to mirror to your watch. No street names or addresses are stored or uploaded."
         LangKeys.DISCLOSURE_NOTIF_ACCEPT -> "Continue"
+        LangKeys.WEAR_HUD_READY -> "Nav Ready"
+        LangKeys.WEAR_HUD_WAITING -> "Waiting for Route"
     }
 }

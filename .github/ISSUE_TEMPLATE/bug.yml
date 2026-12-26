@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a bug (navigation, parser, BLE, background kill, crash)
+title: "fix(<scope>): "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Zero-PII Reminder:** Jangan sertakan nama jalan rumah/kantor, koordinat pribadi, atau URL Share asli."
+  - type: textarea
+    id: summary
+    attributes:
+      label: Ringkasan Masalah
+      placeholder: Apa yang terjadi vs yang diharapkan?
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Model HP & Versi OS
+      placeholder: "mis. Xiaomi 13 / HyperOS 2 (Android 15) atau iPhone 15 / iOS 18.4"
+    validations:
+      required: true
+  - type: input
+    id: watch
+    attributes:
+      label: Merek/Model Smartwatch & Versi OS Jam
+      placeholder: "mis. Galaxy Watch 6 (Wear OS 5), Garmin Fenix 6, Redmi Watch 4"
+    validations:
+      required: true
+  - type: input
+    id: maps_version
+    attributes:
+      label: Versi Google Maps / Waze / App Peta
+      placeholder: "mis. 11.x.x"
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah Reproduksi
+      placeholder: |
+        1. ...
+        2. Kunci layar HP
+        3. ...
+    validations:
+      required: true
