@@ -1,0 +1,20 @@
+{
+  "APP_NAME": "Peta",
+  "HOME_TITLE": "Peta Watch Navigation",
+  "HOME_SUBTITLE": "Battery-friendly pocket-locked turn-by-turn navigation.",
+  "HOME_STATUS_READY": "Ready for Connection Test",
+  "HOME_WATCH_SECTION_TITLE": "Readiness Diagnostics",
+  "HOME_DIAG_NOTIF_ACCESS": "Google Maps Notification Access",
+  "HOME_DIAG_BATTERY_OPT": "Battery Optimization Exemption",
+  "HOME_DIAG_WATCH_LINK": "Smartwatch Connection",
+  "HOME_CTA_RUN_PING": "Run Pocket Lock Ping",
+  "HOME_CTA_OPEN_WIZARD": "OEM Battery Wizard",
+  "HOME_PING_SENT_MSG": "Test ping dispatched to transport adapter.",
+  "HOME_WIZARD_PLACEHOLDER_MSG": "OEM battery wizard ships in Phase 1A.",
+  "COMMON_OK": "OK",
+  "COMMON_NEEDS_SETUP": "Setup Needed",
+  "COMMON_CANCEL": "Cancel",
+  "DISCLOSURE_NOTIF_TITLE": "Notification Access Disclosure",
+  "DISCLOSURE_NOTIF_BODY": "Peta reads active turn-by-turn notifications strictly in local RAM to mirror to your watch. No street names or addresses are stored or uploaded.",
+  "DISCLOSURE_NOTIF_ACCEPT": "Continue"
+}

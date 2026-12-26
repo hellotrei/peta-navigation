@@ -1,0 +1,20 @@
+{
+  "APP_NAME": "Peta",
+  "HOME_TITLE": "Peta Navigasi Jam",
+  "HOME_SUBTITLE": "Navigasi pocket-locked hemat baterai & tahan layar mati.",
+  "HOME_STATUS_READY": "Siap Uji Koneksi",
+  "HOME_WATCH_SECTION_TITLE": "Diagnostik Kesiapan",
+  "HOME_DIAG_NOTIF_ACCESS": "Akses Notifikasi Google Maps",
+  "HOME_DIAG_BATTERY_OPT": "Pengecualian Optimasi Baterai",
+  "HOME_DIAG_WATCH_LINK": "Koneksi Smartwatch",
+  "HOME_CTA_RUN_PING": "Uji Ping Kunci Layar",
+  "HOME_CTA_OPEN_WIZARD": "Panduan Baterai OEM",
+  "HOME_PING_SENT_MSG": "Sinyal uji ping terkirim ke adapter.",
+  "HOME_WIZARD_PLACEHOLDER_MSG": "Wizard baterai OEM disiapkan di Fase 1A.",
+  "COMMON_OK": "Aktif",
+  "COMMON_NEEDS_SETUP": "Perlu Setup",
+  "COMMON_CANCEL": "Batal",
+  "DISCLOSURE_NOTIF_TITLE": "Izin Akses Notifikasi",
+  "DISCLOSURE_NOTIF_BODY": "Peta hanya membaca notifikasi navigasi aktif di RAM lokal untuk dikirim ke jam. Tidak ada nama jalan atau alamat yang disimpan maupun diunggah.",
+  "DISCLOSURE_NOTIF_ACCEPT": "Lanjutkan"
+}

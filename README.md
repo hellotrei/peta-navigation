@@ -2,7 +2,7 @@
 
 Aplikasi pendamping navigasi *turn-by-turn* lintas platform (**Android & iOS**) untuk smartwatch lintas merek saat layar ponsel terkunci di saku (*pocket-locked*).
 
-- **BRD:** [Peta: Navigation on the smartwatch](./BRD%20-%20Peta%20Navigation%20on%20the%20smartwatch.docx) *(BRD awal)*
+- **BRD:** [Peta: Navigation on the smartwatch](./docs/BRD%20-%20Peta%20Navigation%20on%20the%20smartwatch.docx) *(BRD awal)*
 - **Lisensi:** [MIT](./LICENSE)
 - **Visi Produk:** Menghubungkan kemudahan pencarian tujuan di Google Maps dengan panduan visual ringkas (≤ 2 detik sekali lirik) & haptik di pergelangan tangan — aman dari hujan/panas/jambret, hemat baterai, dan patuh kebijakan store.
 
@@ -243,5 +243,20 @@ Setiap kandidat rilis wajib lulus uji berkendara nyata **minimal 45 menit** deng
 4. Panggilan telepon masuk saat navigasi aktif.
 5. Keterbacaan layar smartwatch di bawah sinar matahari siang (≤ 2 detik sekali lirik).
 
-## 7. Lisensi
+## 7. Quick Start (Starter Template)
+
+Struktur modul siap dikembangkan sesuai [`AGENTS.md`](./AGENTS.md):
+- `:shared` — KMP pure domain core (`CanonicalNavState`, `NavLink Binary v1.1` codec/chunker/reassembler, `DeltaThrottler`, `HapticPolicyEngine`, centralized `LangKeys` + `id.json`/`en.json`, ports `DispatcherProvider`/`MonotonicClock`/`SafeLogger`/`WatchTransportAdapter`, + unit tests).
+- `:core-ui` — Design tokens (`PetaColor`, `PetaDp`, `PetaShapes`, `PetaTypography`, `PetaTheme`) & komponen reusable (`PetaCard`, `PetaButton`, `PetaOutlineButton`, `PetaStatusRow`, `PetaDisclosureDialog`).
+- `:core-platform` — Adapter OS Android (`AndroidDispatcherProvider`, `AndroidMonotonicClock`, `AndroidSafeLogger`, `OemManufacturer`).
+- `:androidApp` — Thin host + edge-to-edge `MainActivity`, manual `AppContainer`, type-safe `PetaNavGraph`, dan contoh referensi strict MVI (`feature/home/`).
+- `iosApp/CoreUI` — Local Swift Package mirroring `:core-ui` (`PetaColor`, `PetaSpacing`, `PetaRadius`, `PetaFont`, `PetaCard`, `PetaButton`, `PetaStatusRow`).
+- `wearables/garmin-ciq/` & `backend/` — Catatan starter & kontrak teknis menuju Fase 1A/1B.
+
+Verifikasi unit test KMP & compile-only Android:
+```bash
+./gradlew :shared:jvmTest :core-ui:compileDebugKotlin :core-platform:compileDebugKotlin :androidApp:compileDebugKotlin --no-daemon
+```
+
+## 8. Lisensi
 Proyek ini dilisensikan di bawah [MIT License](./LICENSE).
