@@ -1,6 +1,6 @@
 # AGENTS.md — Peta Navigation Engineering Standards
 
-Aturan arsitektur wajib untuk seluruh agent & engineer di repo `peta-navigation`. Baca berdampingan dengan [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) dan skill [`.agents/skills/ponytail/SKILL.md`](./.agents/skills/ponytail/SKILL.md).
+Aturan arsitektur wajib untuk seluruh agent & engineer di repo `peta-navigation`. Baca berdampingan dengan [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md), [`docs/REFERENCE_BENCHMARK.md`](./docs/REFERENCE_BENCHMARK.md), dan skill [`.agents/skills/ponytail/SKILL.md`](./.agents/skills/ponytail/SKILL.md).
 
 ---
 
