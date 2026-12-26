@@ -98,5 +98,6 @@ Setiap screen terdiri dari:
 - **Monotonic clock:** Timeout, debounce, dan throttler wajib pakai `elapsedRealtime()` / `systemUptime`, bukan wall-clock.
 - **Zero-PII:** `CanonicalNavState`, `streetName`, koordinat GPS, dan URL Share **strict RAM-only**. Semua logging wajib lewat `SafeLogger` (ditegakkan Detekt/Android Lint & SwiftLint di CI).
 - **Ponytail Workflow:** Gunakan `/ponytail` saat menulis fitur, `/ponytail-review` saat review PR, `/ponytail-audit` untuk cek bloat modul, dan `/ponytail-debt` untuk melacak komentar `// ponytail: <limit>, <upgrade trigger>`.
+- **REA (`reverse-engineer-anything` & `crash-triage`):** Gunakan **hanya** untuk analisis artifact/binary (audit ukuran & isi APK/AAB/IPA, inspeksi resource/layout notifikasi Google Maps, analisis SDK Garmin/Huawei/Zepp, atau crash triage native Rust/Ferrostar). Lewati untuk analisis source repo biasa; bersifat strictly read-only (dilarang bypass DRM/proteksi atau ekstraksi kunci privat).
 - **Commit format:** `<type>(<scope>): short description` — 1 baris, tanpa body, tanpa emoji, tanpa AI co-author (`feat`, `fix`, `chore`, `refactor`, `test`).
 - **Verification:** Android gunakan compile-only check (`:<module>:compileDebugKotlin`) kecuali diminta build penuh.
