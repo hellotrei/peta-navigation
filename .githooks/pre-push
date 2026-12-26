@@ -2,16 +2,16 @@
 set -euo pipefail
 
 # Single-door pre-push gate:
-# 1. Blocks direct push to main (unless PETA_ALLOW_MAIN_PUSH=1 emergency override).
-# 2. Enforces branch naming convention.
-# 3. Runs ./scripts/peta-guard.sh static linter.
+# 1. Blocks direct push to main when PETA_REQUIRE_PR=1 (default 0 for solo-dev mode).
+# 2. Enforces branch naming convention for non-main branches.
+# 3. Always runs ./scripts/peta-guard.sh static linter.
 
 BRANCH_REGEX='^(feat|fix|chore|refactor|test|docs)/[a-z0-9][a-z0-9._-]*$'
 
 while read -r _local_ref _local_sha remote_ref _remote_sha; do
   if [[ "$remote_ref" == "refs/heads/main" ]]; then
-    if [[ "${PETA_ALLOW_MAIN_PUSH:-0}" != "1" ]]; then
-      echo "pre-push: REJECTED — Direct push to 'main' is blocked."
+    if [[ "${PETA_REQUIRE_PR:-0}" == "1" && "${PETA_ALLOW_MAIN_PUSH:-0}" != "1" ]]; then
+      echo "pre-push: REJECTED — Direct push to 'main' is blocked (PETA_REQUIRE_PR=1)."
       echo "Open a branch (<type>/<slug>) and submit a Pull Request for approval."
       exit 1
     fi

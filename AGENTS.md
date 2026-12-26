@@ -111,10 +111,10 @@ Setiap screen terdiri dari:
 Seluruh developer & agent **wajib** mengikuti [`.agents/skills/dev-workflow/SKILL.md`](./.agents/skills/dev-workflow/SKILL.md) dan [`docs/WORKFLOW.md`](./docs/WORKFLOW.md):
 
 1. **Read First:** Baca `AGENTS.md` + `docs/WORKFLOW.md` sebelum menulis kode.
-2. **Branching:** Dilarang commit/push/merge langsung ke `main`. Wajib buat branch `<type>/<slug>`.
+2. **Branching:** Default sementara **Solo-Dev Mode** (`PETA_REQUIRE_PR=0`) mengizinkan direct push ke `main` dengan seluruh quality gate wajib tetap aktif (lihat [`docs/HERMES_EXECUTION_RUNBOOK.md`](./docs/HERMES_EXECUTION_RUNBOOK.md)). Saat multi-contributor (`PETA_REQUIRE_PR=1`), wajib branch `<type>/<slug>` dan dilarang push langsung ke `main`.
 3. **Mandatory Unit Test:** Perubahan di `shared/src/commonMain/`, `*ViewModel.kt`, `*Engine*.kt`, `*Parser*.kt`, `*Codec*.kt`, atau `*Throttler*.kt` **wajib** disertai `*Test.kt`.
-4. **Mandatory Linter & Checks:** Wajib lulus `./scripts/peta-guard.sh`, `:shared:jvmTest`, `compileDebugKotlin`, dan Android `lintDebug` (plus self-review `/ponytail-review`) sebelum membuka PR.
-5. **Approval Gate:** Semua perubahan masuk ke `main` **hanya melalui PR** dengan CI hijau & approval `@hellotrei` (`.github/CODEOWNERS`). Agent **dilarang self-merge**.
+4. **Mandatory Linter & Checks:** Wajib lulus `./scripts/peta-guard.sh`, `:shared:jvmTest`, `compileDebugKotlin`, dan Android `lintDebug` (plus self-review `/ponytail-review`) sebelum push/PR.
+5. **Approval Gate:** Pada mode `PETA_REQUIRE_PR=1`, semua perubahan masuk ke `main` **hanya melalui PR** dengan CI hijau & approval `@hellotrei` (`.github/CODEOWNERS`). Agent **dilarang self-merge**.
 6. **Local Hooks:** Pastikan `git config core.hooksPath .githooks` aktif di setiap clone.
 
 ---

@@ -12,11 +12,10 @@ Mengaktifkan `.githooks/commit-msg` dan `.githooks/pre-push` secara otomatis.
 
 ---
 
-## 2. Aturan Branching (Dilarang Direct Push/Merge ke `main`)
+## 2. Aturan Branching (Solo-Dev Mode vs Multi-Contributor Mode)
 - `main` selalu dalam kondisi *buildable & releasable*.
-- **Dilarang keras** commit, push, atau merge langsung ke `main`.
-- Setiap task wajib dibuat di branch pendek dari `main` dengan format:
-  `<type>/<slug>` (huruf kecil, strip/titik/underscore)
+- **Mode Sementara — Solo-Dev (`PETA_REQUIRE_PR=0`, default saat ini):** Selama kontributor masih solo (`@hellotrei` + autonomous cron lokal), push langsung ke `main` diizinkan **hanya setelah** seluruh quality gate §4 (`peta-guard.sh`, unit test, `compileDebugKotlin`, `lintDebug`) lulus dan commit mengikuti format §3. Panduan eksekusi cron ada di [`docs/HERMES_EXECUTION_RUNBOOK.md`](./HERMES_EXECUTION_RUNBOOK.md).
+- **Mode Multi-Contributor (`PETA_REQUIRE_PR=1`):** Begitu ada kontributor lain, aktifkan kembali `PETA_REQUIRE_PR=1` agar direct push ke `main` diblokir dan setiap task wajib lewat branch pendek `<type>/<slug>`:
   - Contoh valid: `feat/android-nls-parser`, `fix/navlink-crc-check`, `chore/update-deps`, `test/delta-throttler`.
   - Allowed types: `feat`, `fix`, `chore`, `refactor`, `test`, `docs`.
 
@@ -55,7 +54,7 @@ Semua perubahan wajib lulus **4 gerbang lokal** sebelum membuka PR:
 
 ---
 
-## 5. Aturan PR / MR & Approval
+## 5. Aturan PR / MR & Approval *(Wajib Saat `PETA_REQUIRE_PR=1`)*
 1. Push branch ke remote dan buka PR via `gh pr create --base main`.
 2. Isi seluruh checklist di [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md).
 3. Wajib **CI hijau** (`governance` + `test-and-lint`).
