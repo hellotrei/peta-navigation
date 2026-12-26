@@ -96,6 +96,8 @@
   "BRAND_LITE_DESC": "No watch app. Navigation alerts are re-posted to the watch.",
   "WEAR_HUD_READY": "Nav Ready",
   "WEAR_HUD_WAITING": "Waiting for Route",
+  "WEAR_HUD_RECONNECTING": "Reconnecting",
+  "WEAR_HUD_STOP": "Stop Navigation",
   "COMMON_COMING_SOON": "This screen is coming soon.",
   "CONN_TITLE": "Connection",
   "CONN_SUBTITLE": "Phone & smartwatch",

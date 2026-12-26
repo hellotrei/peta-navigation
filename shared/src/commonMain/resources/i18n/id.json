@@ -96,6 +96,8 @@
   "BRAND_LITE_DESC": "Tanpa aplikasi jam. Notifikasi navigasi dikirim ulang ke jam.",
   "WEAR_HUD_READY": "Siap Navigasi",
   "WEAR_HUD_WAITING": "Menunggu Rute",
+  "WEAR_HUD_RECONNECTING": "Menyambung Ulang",
+  "WEAR_HUD_STOP": "Hentikan Navigasi",
   "COMMON_COMING_SOON": "Layar ini segera hadir.",
   "CONN_TITLE": "Koneksi",
   "CONN_SUBTITLE": "Ponsel & smartwatch",

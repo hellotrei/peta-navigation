@@ -99,6 +99,8 @@ internal fun enStrings(key: LangKeys): String = when (key) {
     LangKeys.BRAND_LITE_DESC -> "No watch app. Navigation alerts are re-posted to the watch."
     LangKeys.WEAR_HUD_READY -> "Nav Ready"
     LangKeys.WEAR_HUD_WAITING -> "Waiting for Route"
+    LangKeys.WEAR_HUD_RECONNECTING -> "Reconnecting"
+    LangKeys.WEAR_HUD_STOP -> "Stop Navigation"
     LangKeys.COMMON_COMING_SOON -> "This screen is coming soon."
     LangKeys.CONN_TITLE -> "Connection"
     LangKeys.CONN_SUBTITLE -> "Phone & smartwatch"

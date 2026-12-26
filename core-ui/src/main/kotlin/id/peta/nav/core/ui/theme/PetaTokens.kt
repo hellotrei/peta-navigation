@@ -89,6 +89,9 @@ object PetaDp {
     val switchThumb = 20.dp
     val switchThumbInset = 3.dp
     val switchThumbTravel = switchTrackWidth - switchThumb - switchThumbInset * 2
+    val hudArrow = 160.dp
+    val hudArrowAmbient = 128.dp
+    val hudMargin = 22.dp
 }
 
 object PetaShapes {
@@ -144,6 +147,24 @@ object PetaHudTypography {
         lineHeight = 52.sp,
         fontWeight = FontWeight.Bold,
         color = PetaColor.Accent,
+    )
+    val hudStreet = TextStyle(
+        fontSize = 16.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = PetaColor.TextPrimary,
+    )
+    val hudEta = TextStyle(
+        fontSize = 13.sp,
+        lineHeight = 16.sp,
+        fontWeight = FontWeight.Medium,
+        color = PetaColor.TextSecondary,
+    )
+    val hudStatus = TextStyle(
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = PetaColor.TextSecondary,
     )
 
     /** Mobile preview hero styles, scaled down from the 384px watch HUD. */

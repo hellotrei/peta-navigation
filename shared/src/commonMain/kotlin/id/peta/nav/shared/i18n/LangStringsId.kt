@@ -99,6 +99,8 @@ internal fun idStrings(key: LangKeys): String = when (key) {
     LangKeys.BRAND_LITE_DESC -> "Tanpa aplikasi jam. Notifikasi navigasi dikirim ulang ke jam."
     LangKeys.WEAR_HUD_READY -> "Siap Navigasi"
     LangKeys.WEAR_HUD_WAITING -> "Menunggu Rute"
+    LangKeys.WEAR_HUD_RECONNECTING -> "Menyambung Ulang"
+    LangKeys.WEAR_HUD_STOP -> "Hentikan Navigasi"
     LangKeys.COMMON_COMING_SOON -> "Layar ini segera hadir."
     LangKeys.CONN_TITLE -> "Koneksi"
     LangKeys.CONN_SUBTITLE -> "Ponsel & smartwatch"
