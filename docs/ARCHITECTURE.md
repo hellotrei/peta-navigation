@@ -57,6 +57,16 @@ Versi awal di BRD gagal reassembly jika 1 chunk drop di MTU 20B Garmin. Pecah me
 - **Hysteresis Haptic:** Simpan key `(maneuverHash, triggerStage)` (mis. `PRE_150M`, `FINAL_40M`). GPS bounce `42m → 39m → 41m → 38m` tidak boleh memicu getaran berulang untuk belokan yang sama.
 - **CI Golden Vectors:** `shared/src/commonTest/resources/navlink_golden_vectors.json` berisi input struct + expected hex + chunk list + CRC16. **Wajib** lolos di test suite Kotlin, Swift, Monkey C, dan JS sebelum merge.
 
+### 1.4 End-to-End Session Lifecycle, Arrival Gate & Bidirectional Stop
+- **`WatchSessionState` FSM (Transisi Deterministik):**
+  `DISCONNECTED → HANDSHAKING (HELLO / HELLO_ACK) → READY (PING / SETTINGS_UPDATE / SETTINGS_ACK) → SESSION_STARTED → NAVIGATING ↔ SESSION_PAUSED → ARRIVED / SESSION_ENDED` (dengan cabang `ERROR` dan perintah dua arah `WATCH_COMMAND`).
+- **Canonical Session Event Stream (`:shared`):**
+  `SESSION_STARTED`, `NAVIGATION_UPDATED`, `SESSION_PAUSED`, `SESSION_RESUMED`, `ARRIVED`, `SESSION_ENDED`, `ERROR`. Setiap event membawa `connectionEpoch` aktif sehingga transisi sesi lama otomatis diabaikan.
+- **Deterministic Navigation Gate (Anti-Race Condition):**
+  Sebelum memicu *reroute* atau menutup sesi, engine mengevaluasi state gate eksplisit: `NOT_NAVIGATING`, `NO_ACTIVE_ROUTE`, `REROUTE_IN_FLIGHT`, dan `AT_DESTINATION_GATE`. Status `REROUTE_IN_FLIGHT` menahan duplikasi request jaringan; status `AT_DESTINATION_GATE` mencegah *reroute* telat tepat saat pengguna sudah tiba di tujuan.
+- **Bidirectional Stop & Immediate Zero-PII RAM Eviction:**
+  Penghentian sesi dapat dipicu dari **HP** (`STOP_TRIP` dari notifikasi/UI) maupun dari **jam** (`WATCH_COMMAND(STOP_NAVIGATION)`). Catat hanya enum anonim `stoppedBy` (`PHONE | WATCH | ARRIVED | SOURCE_ENDED`), langsung **evict `CanonicalNavState` & cache rute dari RAM**, kirim `SESSION_ENDED`, dan lepaskan `FGS connectedDevice` / `CLBackgroundActivitySession` dalam waktu `≤ 15 detik`.
+
 ---
 
 ## 2. Android Mirroring Engine (`:androidApp`) — Detail Mikro OS & OEM
@@ -73,6 +83,7 @@ Versi awal di BRD gagal reassembly jika 1 chunk drop di MTU 20B Garmin. Pecah me
 - **Debounce `onNotificationRemoved`:** Google Maps sering *remove + repost* notifikasi dalam jeda 300–800 ms saat *rerouting* atau ganti segmen. Tunggu **debounce 5 detik** sebelum mengirim `NAV_ENDED` ke jam (batalkan timer jika notifikasi baru muncul).
 - **`ListenerWatchdog` & Boot/Update Recovery:** Pasang `ListenerWatchdog` ringan (berbasis `JobService`, tanpa polling agresif) untuk memanggil `NotificationListenerService.requestRebind()` bila binding terputus setelah OEM *process kill*. Sertakan receiver `BOOT_COMPLETED` dan `MY_PACKAGE_REPLACED` agar kesiapan listener pulih otomatis pasca-reboot atau update aplikasi.
 - **Dual Entry Link (Opsional Fase 3 Standalone):** Dukungan `ACTION_SEND` (`text/plain`) dan `ACTION_VIEW` (`geo:`, `maps.app.goo.gl`) dicadangkan di Android untuk mode navigasi offline mandiri Fase 3 (bukan keharusan di Fase 1A Mirroring).
+- **Single-Activity Shell & `onResume` Health Check:** Shell Compose tunggal memulihkan metadata non-PII (`paired_devices` / companion association state) dan locale `LangKeys`. Setiap `onResume`, jalankan pemeriksaan cepat tanpa blocking UI: deteksi `watch_link_dropped`, cek status izin listener/baterai, serta pengecekan versi `required_minimum` non-blocking.
 
 ### 2.2 3-Tier Parser + Perceptual `Arrow-Pixel Classifier`
 1. **Tier 1 (Android 16 / API 36 `Notification.ProgressStyle`):** Baca segmen/subtext langsung dari API `ProgressStyle` agar teks tidak bertumpuk saat *Live Updates* aktif. Untuk notifikasi live milik Peta sendiri, deklarasikan `POST_PROMOTED_NOTIFICATIONS` dan flag `android.requestPromotedOngoing` pada Android 16+.
@@ -158,7 +169,7 @@ Versi awal di BRD gagal reassembly jika 1 chunk drop di MTU 20B Garmin. Pecah me
 
 ## 5. Thin Backend & Security Guardrails (`:backend`)
 
-Cukup **1 layanan ringan** (Cloudflare Workers atau Go/Hono + Postgres + R2/CDN) dengan **4 endpoint**:
+Cukup **1 layanan ringan** (Cloudflare Workers atau Go/Hono + Postgres + R2/CDN) dengan **4 endpoint** — **tanpa database akun pengguna wajib** pada Fase 1A/1B (menggunakan *Zero-Login Device-Attested Session*, bukan alur `password/OAuth → exchange → session` dengan kickout `SIGNED_IN_ELSEWHERE`):
 
 1. **`POST /v1/attest/session`** — Terima Apple `App Attest` assertion / Play Integrity token + challenge nonce → verifikasi kriptografis → keluarkan short-lived JWT (`exp: 15m`, klaim `deviceHash` & `tier`).
 2. **`POST /v1/route` & `POST /v1/geocode`** — Validasi JWT → cek kuota `device_quotas` di DB (free tier iOS: 3 trip/30 hari dihitung per `sessionId` baru, bukan per reroute; rate limit `4 req/mnt` & maks `15 reroute/sesi`) → proxy ke Stadia Maps Valhalla pakai server-side API key → cek **global daily spend counter** (soft-alert 70%, hard circuit breaker / downgrade ke non-traffic di 95%).
