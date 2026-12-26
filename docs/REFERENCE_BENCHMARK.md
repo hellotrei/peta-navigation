@@ -32,6 +32,8 @@ Dokumen ini menjadi **referensi arsitektur utama** untuk **Peta Navigation** ber
 | **5** | **Android 16 Promoted Ongoing (`ProgressStyle`) & Canonical Maneuver Fallback** | Gunakan `POST_PROMOTED_NOTIFICATIONS` + `ProgressStyle` pada Android 16 (API 36), serta petakan manuver kompleks ke 17 enum `ManeuverCode` 1-byte (`0x00..0x10`) agar konsisten di semua jam. | `#9`, `#12` |
 | **6** | **SAF Read-Only `DocumentsProvider` untuk `.rpk` Xiaomi Vela** | Di Fase 3, ekspos paket `.rpk` read-only via `DocumentsProvider` untuk instalasi melalui Mi Fitness — menghindari kebutuhan *sideloading* ADB oleh pengguna awam. | `#22` |
 | **7** | **Timeout & Retry Parameter Tervalidasi** | Validasi konstanta yang terbukti stabil: `staleEventTimeout = 30s` (selaras dengan heartbeat `30_000 ms` `DeltaThrottler`), `disconnectTimeout = 30s`, dan *initial reconnect backoff* `[300 ms, 1000 ms]`. | `#12` |
+| **8** | **Full Watch Session State Machine & `onResume` Link-Drop Check** | State machine transport deterministik (`DISCONNECTED → HANDSHAKING (HELLO/HELLO_ACK) → READY (PING/SETTINGS) → SESSION_STARTED → NAVIGATING ↔ SESSION_PAUSED → ARRIVED / SESSION_ENDED`) + deteksi `watch_link_dropped` & cek versi `required_minimum` non-blocking saat `onResume`. | `#11`, `#12` |
+| **9** | **Deterministic Arrival Gate, Bidirectional `STOP_NAVIGATION` & RAM Eviction** | Gate navigasi eksplisit (`NOT_NAVIGATING`, `NO_ACTIVE_ROUTE`, `REROUTE_IN_FLIGHT`, `AT_DESTINATION_GATE`), stop dua arah dari HP (`STOP_TRIP`) atau jam (`WATCH_COMMAND(STOP_NAVIGATION)`), enum anonim `stoppedBy` (`PHONE|WATCH|ARRIVED|SOURCE_ENDED`), dan *evict* RAM Zero-PII seketika + teardown FGS `≤ 15 dtk`. | `#9`, `#12`, `#15` |
 
 ### B. Pola yang **DITOLAK** *(Bloat, Risiko Privasi & Penolakan Store)*
 | # | Pola yang Dihindari | Alasan Penolakan | Solusi Peta |
@@ -40,7 +42,7 @@ Dokumen ini menjadi **referensi arsitektur utama** untuk **Peta Navigation** ber
 | **2** | **`minSdk = 32` (Android 12L+)** | Memotong basis pengguna Android 8–11 yang masih sangat besar di Indonesia (terutama HP komuter/ojol). | Pertahankan **`minSdk = 26`** (Android 8.0+). |
 | **3** | **Izin Agresif di Fase 1A (`ACCESS_BACKGROUND_LOCATION`, `SYSTEM_ALERT_WINDOW`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`)** | Risiko tinggi penolakan Google Play Store (termasuk kebijakan lokasi **27 Januari 2027**). | Zero lokasi di Android Mirroring MVP; gunakan `CompanionDeviceManager` + panduan manual **OEM Battery Wizard**. |
 | **4** | **Payload JSON + Base64 Bitmap Frame di Jalur BLE Sempit** | Boros bandwidth BLE, rentan lag pada MTU 20B Garmin & jam RAM kecil. | **`NavLink Binary v1.1`** (`14B` `DIST_TICK` = 1 chunk) + integer polygon arrows di Garmin (`≤ 200 KB`). |
-| **5** | **Wajib Akun untuk Trial & Hardcoded Parser Tanpa OTA** | Menambah friksi onboarding & memaksa rilis APK setiap Google Maps mengubah format notifikasi. | Zero-login Freemium (`5 trip/mgg` Android) + **Signed OTA `ParserRuleset` (Ed25519)** + auto-rollback. |
+| **5** | **Wajib Akun untuk Trial (`SIGNED_IN_ELSEWHERE` Kickout) & Hardcoded Parser Tanpa OTA** | Menambah friksi onboarding (alur `password/OAuth → exchange → session` + kickout sesi tunggal) & memaksa rilis APK setiap Google Maps mengubah format notifikasi. | **Zero-login Device-Attested Freemium** (`App Attest` / `Play Integrity` JWT `15m`, `5 trip/mgg` Android) + **Signed OTA `ParserRuleset` (Ed25519)** + auto-rollback. |
 
 ---
 
@@ -73,12 +75,17 @@ flowchart LR
         N1["NavLink Binary v1.1 (14B / <=40B + CRC16)"]
     end
 
-    subgraph Transport["3. WatchTransportAdapter + Handshake"]
-        H1["connectionEpoch + Capability Check"]
+    subgraph Transport["3. WatchTransportAdapter + Session FSM"]
+        H1["HANDSHAKING (connectionEpoch) -> READY -> NAVIGATING"]
         W1["Wear OS (OngoingActivity + AOD <=15%)"]
         W2["Universal Re-Poster (ASCII Fallback)"]
         W3["Garmin CIQ (<=200 KB Polygon) / watchOS"]
         W4["Huawei / Zepp (Fase 2) & Vela SAF (Fase 3)"]
+    end
+
+    subgraph Teardown["4. Arrival Gate & Bidirectional Stop"]
+        E1["AT_DESTINATION_GATE / STOP_TRIP / WATCH_COMMAND(STOP_NAVIGATION)"]
+        E2["Evict CanonicalNavState (RAM) + Teardown <=15s"]
     end
 
     L1 --> P1 --> C1
@@ -88,6 +95,9 @@ flowchart LR
     H1 --> W2
     H1 --> W3
     H1 --> W4
+    W1 --> E1
+    W3 --> E1
+    E1 --> E2
 ```
 
 ### Checklist Modul Starter yang Sudah Aktif di `main`
@@ -102,7 +112,8 @@ flowchart LR
 ## 5. Actionable Mapping ke Backlog GitHub Issues
 | Issue | Peningkatan dari Referensi Stabil yang Dimasukkan |
 | :--- | :--- |
-| **`#9`** *(Android Mirroring)* | Tambahkan `ListenerWatchdog` (`requestRebind`) + recovery `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` + Android 16 `ProgressStyle`. |
-| **`#11`** *(OEM Wizard & Diagnostics)* | Tambahkan `<queries>` eksplisit untuk Google Maps & OEM Battery Managers (Xiaomi, Samsung, OPPO/ColorOS, vivo, Huawei/Honor) di `AndroidManifest.xml`. |
-| **`#12`** *(Wear OS Bridge)* | Tambahkan `connectionEpoch` & capability handshake ringan + validasi timeout `30s` / retry backoff `[300, 1000] ms`. |
+| **`#9`** *(Android Mirroring)* | Tambahkan `ListenerWatchdog` (`requestRebind`) + recovery `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` + Android 16 `ProgressStyle` + gate deterministik & `STOP_TRIP` eviction `≤ 15s`. |
+| **`#11`** *(OEM Wizard & Diagnostics)* | Tambahkan `<queries>` eksplisit untuk Google Maps & OEM Battery Managers (Xiaomi, Samsung, OPPO/ColorOS, vivo, Huawei/Honor) di `AndroidManifest.xml`, serta `onResume` check `watch_link_dropped` & versi `required_minimum`. |
+| **`#12`** *(Wear OS Bridge)* | Tambahkan `WatchSessionState` FSM (`DISCONNECTED → HANDSHAKING → READY → NAVIGATING`), `connectionEpoch`, `WATCH_COMMAND(STOP_NAVIGATION)`, dan timeout `30s` / backoff `[300, 1000] ms`. |
+| **`#15`** *(iOS Share-to-Engine)* | Tambahkan `AT_DESTINATION_GATE`, `REROUTE_IN_FLIGHT` guard, dan eviction `CanonicalNavState` + `.invalidate()` `CLBackgroundActivitySession` saat `STOP_NAVIGATION`/`ARRIVED`. |
 | **`#22`** *(Xiaomi Vela PoC)* | Evaluasi pola SAF read-only `DocumentsProvider` untuk instalasi `.rpk` via Mi Fitness tanpa ADB. |
