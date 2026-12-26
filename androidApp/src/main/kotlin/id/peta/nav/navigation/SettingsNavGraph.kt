@@ -23,6 +23,16 @@ import id.peta.nav.feature.settings.guidance.GuidanceSettingsViewModel
 import id.peta.nav.feature.settings.language.LanguageSettingsScreen
 import id.peta.nav.feature.settings.language.LanguageSettingsUiEvent
 import id.peta.nav.feature.settings.language.LanguageSettingsViewModel
+import id.peta.nav.feature.settings.privacy.AboutScreen
+import id.peta.nav.feature.settings.privacy.AboutUiAction
+import id.peta.nav.feature.settings.privacy.AboutUiEvent
+import id.peta.nav.feature.settings.privacy.OtaUpdatesScreen
+import id.peta.nav.feature.settings.privacy.OtaUpdatesUiAction
+import id.peta.nav.feature.settings.privacy.OtaUpdatesUiEvent
+import id.peta.nav.feature.settings.privacy.PrivacyAboutViewModel
+import id.peta.nav.feature.settings.privacy.PrivacySettingsScreen
+import id.peta.nav.feature.settings.privacy.PrivacySettingsUiAction
+import id.peta.nav.feature.settings.privacy.PrivacySettingsUiEvent
 import id.peta.nav.feature.settings.reposter.ReposterSettingsScreen
 import id.peta.nav.feature.settings.reposter.ReposterSettingsUiEvent
 import id.peta.nav.feature.settings.reposter.ReposterSettingsViewModel
@@ -193,6 +203,102 @@ fun NavGraphBuilder.languageSettingsDestination(navController: NavController, ap
         LanguageSettingsScreen(
             uiState = uiState,
             onAction = vm::onAction,
+        )
+    }
+}
+
+/** "Privasi & Keamanan" route: RAM-only promise, opt-in anonymous diagnostics, clear local settings. */
+fun NavGraphBuilder.privacySettingsDestination(navController: NavController, appContainer: AppContainer) {
+    composable<PrivacySettingsRoute> {
+        val factory = remember(appContainer) {
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    PrivacyAboutViewModel(
+                        dispatchers = appContainer.dispatchers,
+                        logger = appContainer.logger,
+                        sessionStore = appContainer.sessionStore,
+                    ) as T
+            }
+        }
+        val vm: PrivacyAboutViewModel = viewModel(factory = factory)
+        val uiState by vm.privacyState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(vm) {
+            vm.privacyEvents.collect { event ->
+                when (event) {
+                    PrivacySettingsUiEvent.Dismiss -> navController.popBackStack()
+                }
+            }
+        }
+
+        PrivacySettingsScreen(
+            uiState = uiState,
+            onAction = vm::onPrivacyAction,
+        )
+    }
+}
+
+/** "Pembaruan Otomatis" route: compatibility pack version plus rollback health status. */
+fun NavGraphBuilder.otaUpdatesDestination(navController: NavController, appContainer: AppContainer) {
+    composable<OtaUpdatesRoute> {
+        val factory = remember(appContainer) {
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    PrivacyAboutViewModel(
+                        dispatchers = appContainer.dispatchers,
+                        logger = appContainer.logger,
+                        sessionStore = appContainer.sessionStore,
+                    ) as T
+            }
+        }
+        val vm: PrivacyAboutViewModel = viewModel(factory = factory)
+        val uiState by vm.otaState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(vm) {
+            vm.otaEvents.collect { event ->
+                when (event) {
+                    OtaUpdatesUiEvent.Dismiss -> navController.popBackStack()
+                }
+            }
+        }
+
+        OtaUpdatesScreen(
+            uiState = uiState,
+            onAction = vm::onOtaAction,
+        )
+    }
+}
+
+/** "Tentang Peta" route: app version, MIT license summary, and clean-room notice. */
+fun NavGraphBuilder.aboutDestination(navController: NavController, appContainer: AppContainer) {
+    composable<AboutRoute> {
+        val factory = remember(appContainer) {
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    PrivacyAboutViewModel(
+                        dispatchers = appContainer.dispatchers,
+                        logger = appContainer.logger,
+                        sessionStore = appContainer.sessionStore,
+                    ) as T
+            }
+        }
+        val vm: PrivacyAboutViewModel = viewModel(factory = factory)
+        val uiState by vm.aboutState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(vm) {
+            vm.aboutEvents.collect { event ->
+                when (event) {
+                    AboutUiEvent.Dismiss -> navController.popBackStack()
+                }
+            }
+        }
+
+        AboutScreen(
+            uiState = uiState,
+            onAction = vm::onAboutAction,
         )
     }
 }

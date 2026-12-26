@@ -348,9 +348,9 @@ fun PetaNavGraph(appContainer: AppContainer) {
             watchDisplaySettingsDestination(navController, appContainer)
             reposterSettingsDestination(navController, appContainer)
             languageSettingsDestination(navController, appContainer)
-            composable<PrivacySettingsRoute> { PetaRoutePlaceholder(locale) }
-            composable<OtaUpdatesRoute> { PetaRoutePlaceholder(locale) }
-            composable<AboutRoute> { PetaRoutePlaceholder(locale) }
+            privacySettingsDestination(navController, appContainer)
+            otaUpdatesDestination(navController, appContainer)
+            aboutDestination(navController, appContainer)
             composable<DemoModeRoute> { PetaRoutePlaceholder(locale) }
         }
     }

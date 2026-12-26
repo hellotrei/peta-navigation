@@ -47,6 +47,7 @@ data class SessionPreferences(
     val watchAmbient: Boolean = false,
     val streetTwoLines: Boolean = true,
     val useMiles: Boolean = false,
+    val telemetryOptIn: Boolean = false,
 )
 
 /** Active demo trip step plus its canonical nav state (RAM-only). */
