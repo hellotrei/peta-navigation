@@ -23,6 +23,27 @@ data class ActiveTripTelemetryUi(
     val seq: Int = 0,
 )
 
+/** Two-stage reconnect banner: burst [300, 1_000] ms then [2_000, 4_000] ms (ARCHITECTURE §1.3). */
+@Immutable
+data class ActiveTripReconnectUi(
+    val active: Boolean = false,
+    val attempt: Int = 0,
+    val retryInMs: Long = 0L,
+)
+
+/** Deterministic backoff ladder; the last entry is the retry ceiling. */
+internal object ReconnectBackoff {
+    private val STAGES_MS = longArrayOf(300L, 1_000L, 2_000L, 4_000L)
+    val finalAttempt: Int get() = STAGES_MS.lastIndex
+
+    fun delayMs(attempt: Int): Long = STAGES_MS[attempt.coerceIn(0, STAGES_MS.lastIndex)]
+}
+
+/** Opcode carried by a `WATCH_COMMAND` frame from the watch (ARCHITECTURE §1.4). */
+enum class WatchCommand {
+    STOP_NAVIGATION,
+}
+
 @Immutable
 data class ActiveTripUiState(
     val locale: AppLocale = AppLocale.ID,
@@ -33,6 +54,7 @@ data class ActiveTripUiState(
     val paused: Boolean = false,
     val rerouteInFlight: Boolean = false,
     val arrived: Boolean = false,
+    val reconnect: ActiveTripReconnectUi = ActiveTripReconnectUi(),
 ) {
     companion object {
         fun placeholder(locale: AppLocale = AppLocale.ID): ActiveTripUiState = activeTripUi(
@@ -86,6 +108,7 @@ internal fun activeTripUi(
     locale: AppLocale,
     stepIndex: Int,
     stepCount: Int,
+    reconnect: ActiveTripReconnectUi = ActiveTripReconnectUi(),
 ): ActiveTripUiState {
     val distTick = NavLinkCodec.encodeDistTick(nav)
     val fullNav = NavLinkCodec.encodeFullNav(nav)
@@ -106,6 +129,7 @@ internal fun activeTripUi(
         paused = snapshot.state == WatchSessionState.SESSION_PAUSED,
         rerouteInFlight = snapshot.navGate == NavGateState.REROUTE_IN_FLIGHT,
         arrived = arrived,
+        reconnect = reconnect,
     )
 }
 
@@ -127,6 +151,9 @@ sealed interface ActiveTripUiAction {
     data object TogglePause : ActiveTripUiAction
     data object SimulateReroute : ActiveTripUiAction
     data object EndTrip : ActiveTripUiAction
+    data object SimulateLinkDrop : ActiveTripUiAction
+    data object RetryReconnect : ActiveTripUiAction
+    data object SimulateWatchStop : ActiveTripUiAction
 }
 
 sealed interface ActiveTripUiEvent {

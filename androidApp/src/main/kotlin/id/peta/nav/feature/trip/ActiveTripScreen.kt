@@ -28,6 +28,7 @@ import id.peta.nav.core.ui.theme.PetaColor
 import id.peta.nav.core.ui.theme.PetaDp
 import id.peta.nav.core.ui.theme.PetaShapes
 import id.peta.nav.core.ui.theme.PetaTheme
+import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.i18n.LangProvider
 
@@ -70,6 +71,14 @@ fun ActiveTripScreen(
                         },
                     ),
                     highlighted = !uiState.paused,
+                )
+            }
+
+            if (uiState.reconnect.active) {
+                ReconnectBanner(
+                    reconnect = uiState.reconnect,
+                    locale = uiState.locale,
+                    onRetry = { onAction(ActiveTripUiAction.RetryReconnect) },
                 )
             }
 
@@ -125,11 +134,62 @@ fun ActiveTripScreen(
                 )
             }
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(PetaDp.md),
+            ) {
+                PetaOutlineButton(
+                    text = t(LangKeys.TRIP_ACTIVE_CTA_SIMULATE_DROP),
+                    onClick = { onAction(ActiveTripUiAction.SimulateLinkDrop) },
+                    enabled = !uiState.reconnect.active,
+                    modifier = Modifier.weight(1f),
+                )
+                PetaOutlineButton(
+                    text = t(LangKeys.TRIP_ACTIVE_CTA_SIMULATE_WATCH_STOP),
+                    onClick = { onAction(ActiveTripUiAction.SimulateWatchStop) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
             PetaOutlineButton(
                 text = t(LangKeys.TRIP_ACTIVE_CTA_END),
                 onClick = { onAction(ActiveTripUiAction.EndTrip) },
             )
         }
+    }
+}
+
+/** Amber, non-destructive banner: the hero above keeps the last valid maneuver readable. */
+@Composable
+private fun ReconnectBanner(
+    reconnect: ActiveTripReconnectUi,
+    locale: AppLocale,
+    onRetry: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(PetaShapes.card)
+            .background(PetaColor.WarnSoft)
+            .border(BorderStroke(PetaDp.border, PetaColor.WarnBorder), PetaShapes.card)
+            .padding(PetaDp.md),
+        verticalArrangement = Arrangement.spacedBy(PetaDp.sm),
+    ) {
+        Text(
+            text = LangProvider.get(LangKeys.TRIP_ACTIVE_RECONNECT_TITLE, locale),
+            style = MaterialTheme.typography.titleMedium,
+            color = PetaColor.StatusWarn,
+        )
+        Text(
+            text = LangProvider.get(LangKeys.TRIP_ACTIVE_RECONNECT_DETAIL, locale)
+                .format(reconnect.attempt + 1, reconnect.retryInMs),
+            style = MaterialTheme.typography.bodyMedium,
+            color = PetaColor.TextSecondary,
+        )
+        PetaOutlineButton(
+            text = LangProvider.get(LangKeys.TRIP_ACTIVE_RECONNECT_CTA, locale),
+            onClick = onRetry,
+        )
     }
 }
 
