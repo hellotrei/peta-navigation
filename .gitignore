@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# IDE & Editors
+.idea/
+.vscode/
+*.iml
+
+# Android / Gradle / JVM
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+
+# iOS / Xcode / Swift
+DerivedData/
+*.xcuserstate
+Pods/
+.build/
+
+# JS / Node / Rust
+node_modules/
+target/
+
+# Secrets & Environment
+.env
+.env.*
+
+# Logs
+*.log
