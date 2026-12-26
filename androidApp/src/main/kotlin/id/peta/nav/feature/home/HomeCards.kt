@@ -33,39 +33,47 @@ import id.peta.nav.core.ui.theme.PetaShapes
 @Composable
 internal fun HomeBellButton(
     pendingCount: Int,
+    contentDescription: String,
     onClick: () -> Unit,
 ) {
-    Box(contentAlignment = Alignment.Center) {
-        Box(
-            modifier = Modifier
-                .size(PetaDp.badge)
-                .clip(PetaShapes.pill)
-                .background(PetaColor.Surface)
-                .border(PetaDp.border, PetaColor.Border, PetaShapes.pill)
-                .clickable(role = Role.Button, onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = PetaIcons.Bell,
-                contentDescription = null,
-                tint = PetaColor.TextPrimary,
-                modifier = Modifier.size(PetaDp.icon),
-            )
-        }
-        if (pendingCount > 0) {
+    Box(
+        modifier = Modifier
+            .size(PetaDp.touchMin)
+            .clip(PetaShapes.pill)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box {
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(PetaDp.lg)
+                    .size(PetaDp.badge)
                     .clip(PetaShapes.pill)
-                    .background(PetaColor.Accent),
+                    .background(PetaColor.Surface)
+                    .border(PetaDp.border, PetaColor.Border, PetaShapes.pill),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = pendingCount.toString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PetaColor.OnAccent,
+                Icon(
+                    imageVector = PetaIcons.Bell,
+                    contentDescription = contentDescription,
+                    tint = PetaColor.TextPrimary,
+                    modifier = Modifier.size(PetaDp.icon),
                 )
+            }
+            if (pendingCount > 0) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(PetaDp.lg)
+                        .clip(PetaShapes.pill)
+                        .background(PetaColor.Accent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = pendingCount.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PetaColor.OnAccent,
+                    )
+                }
             }
         }
     }

@@ -61,6 +61,7 @@ fun NearbyWatchesScreen(
                 NearbyWatchesHeader(
                     title = t(LangKeys.PAIRING_TITLE),
                     subtitle = t(LangKeys.PAIRING_SUBTITLE),
+                    closeContentDescription = t(LangKeys.COMMON_CLOSE),
                     onClose = { onAction(NearbyWatchesUiAction.Close) },
                 )
 
@@ -109,6 +110,7 @@ private fun watchSubtitle(watch: NearbyWatchUi, t: (LangKeys) -> String): String
 private fun NearbyWatchesHeader(
     title: String,
     subtitle: String,
+    closeContentDescription: String,
     onClose: () -> Unit,
 ) {
     Row(
@@ -130,18 +132,25 @@ private fun NearbyWatchesHeader(
         }
         Box(
             modifier = Modifier
-                .size(PetaDp.badge)
+                .size(PetaDp.touchMin)
                 .clip(PetaShapes.pill)
-                .background(PetaColor.TonalSurface)
                 .clickable(role = Role.Button, onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = PetaIcons.Close,
-                contentDescription = null,
-                tint = PetaColor.TextPrimary,
-                modifier = Modifier.size(PetaDp.icon),
-            )
+            Box(
+                modifier = Modifier
+                    .size(PetaDp.badge)
+                    .clip(PetaShapes.pill)
+                    .background(PetaColor.TonalSurface),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = PetaIcons.Close,
+                    contentDescription = closeContentDescription,
+                    tint = PetaColor.TextPrimary,
+                    modifier = Modifier.size(PetaDp.icon),
+                )
+            }
         }
     }
 }

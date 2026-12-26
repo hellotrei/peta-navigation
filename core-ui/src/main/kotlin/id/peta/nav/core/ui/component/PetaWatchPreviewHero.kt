@@ -63,6 +63,7 @@ fun PetaWatchPreviewHero(
     preview: WatchHudPreviewUi,
     modifier: Modifier = Modifier,
     onStopClick: (() -> Unit)? = null,
+    stopContentDescription: String? = null,
 ) {
     Box(modifier = modifier.size(PetaDp.watchHero)) {
         WatchBezelCanvas(modifier = Modifier.fillMaxSize())
@@ -75,6 +76,7 @@ fun PetaWatchPreviewHero(
             WatchHudOverlay(
                 preview = preview,
                 onStopClick = onStopClick,
+                stopContentDescription = stopContentDescription,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -85,6 +87,7 @@ fun PetaWatchPreviewHero(
 private fun WatchHudOverlay(
     preview: WatchHudPreviewUi,
     onStopClick: (() -> Unit)?,
+    stopContentDescription: String?,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
@@ -92,20 +95,27 @@ private fun WatchHudOverlay(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = PetaDp.md, end = PetaDp.lg)
-                    .size(PetaDp.watchHeroStop)
+                    .padding(top = PetaDp.xs, end = PetaDp.sm)
+                    .size(PetaDp.touchMin)
                     .clip(CircleShape)
-                    .background(PetaColor.StopSurface)
-                    .border(PetaDp.border, PetaColor.StopBorder, CircleShape)
                     .clickable(role = Role.Button, onClick = onStopClick),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = PetaIcons.Close,
-                    contentDescription = null,
-                    tint = PetaColor.TextPrimary,
-                    modifier = Modifier.size(PetaDp.sm),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(PetaDp.watchHeroStop)
+                        .clip(CircleShape)
+                        .background(PetaColor.StopSurface)
+                        .border(PetaDp.border, PetaColor.StopBorder, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = PetaIcons.Close,
+                        contentDescription = stopContentDescription,
+                        tint = PetaColor.TextPrimary,
+                        modifier = Modifier.size(PetaDp.sm),
+                    )
+                }
             }
         }
         Column(

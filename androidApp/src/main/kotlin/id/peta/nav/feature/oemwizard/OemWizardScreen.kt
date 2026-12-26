@@ -5,10 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -118,10 +120,7 @@ private fun OemTabRow(
     ) {
         tabs.forEach { tab ->
             val selected = tab.oem == selectedOem
-            Text(
-                text = labelFor(tab.labelKey),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (selected) PetaColor.Accent else PetaColor.TextSecondary,
+            Box(
                 modifier = Modifier
                     .clip(PetaShapes.pill)
                     .background(if (selected) PetaColor.AccentSoft else PetaColor.Surface)
@@ -131,8 +130,16 @@ private fun OemTabRow(
                         PetaShapes.pill,
                     )
                     .clickable(role = Role.Tab) { onSelect(tab.oem) }
-                    .padding(horizontal = PetaDp.md, vertical = PetaDp.sm),
-            )
+                    .heightIn(min = PetaDp.touchMin)
+                    .padding(horizontal = PetaDp.md),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = labelFor(tab.labelKey),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) PetaColor.Accent else PetaColor.TextSecondary,
+                )
+            }
         }
     }
 }

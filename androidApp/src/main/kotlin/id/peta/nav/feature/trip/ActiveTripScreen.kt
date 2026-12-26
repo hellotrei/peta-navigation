@@ -89,6 +89,7 @@ fun ActiveTripScreen(
                 PetaWatchPreviewHero(
                     preview = uiState.hero,
                     onStopClick = { onAction(ActiveTripUiAction.EndTrip) },
+                    stopContentDescription = t(LangKeys.TRIP_ACTIVE_CTA_END),
                 )
             }
 

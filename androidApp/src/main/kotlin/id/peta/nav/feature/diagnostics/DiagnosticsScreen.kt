@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -78,8 +79,10 @@ fun DiagnosticsScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = PetaDp.touchMin)
                             .clickable { onAction(DiagnosticsUiAction.FixRow(row.id)) }
                             .padding(vertical = PetaDp.sm),
+                        verticalArrangement = Arrangement.Center,
                     ) {
                         PetaStatusRow(
                             label = t(row.labelKey),

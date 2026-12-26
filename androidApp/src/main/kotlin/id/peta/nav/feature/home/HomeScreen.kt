@@ -144,7 +144,11 @@ private fun HomeHeaderRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(PetaDp.sm),
         ) {
-            HomeBellButton(pendingCount = pendingCount, onClick = onBellClick)
+            HomeBellButton(
+                pendingCount = pendingCount,
+                contentDescription = t(LangKeys.HOME_WATCH_SECTION_TITLE),
+                onClick = onBellClick,
+            )
             WatchStatusPill(
                 label = t(LangKeys.HOME_HEADER_WATCH_PILL_LABEL),
                 status = t(if (allReady) LangKeys.HOME_HEADER_STATUS_READY else LangKeys.HOME_HEADER_STATUS_NEEDS_SETUP),
