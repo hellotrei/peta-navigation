@@ -100,5 +100,18 @@ Setiap screen terdiri dari:
 - **Ponytail Workflow:** Gunakan `/ponytail` saat menulis fitur, `/ponytail-review` saat review PR, `/ponytail-audit` untuk cek bloat modul, dan `/ponytail-debt` untuk melacak komentar `// ponytail: <limit>, <upgrade trigger>`.
 - **REA (`reverse-engineer-anything` & `crash-triage`):** Gunakan **hanya** untuk analisis artifact/binary (audit ukuran & isi APK/AAB/IPA, inspeksi resource/layout notifikasi Google Maps, analisis SDK Garmin/Huawei/Zepp, atau crash triage native Rust/Ferrostar). Lewati untuk analisis source repo biasa; bersifat strictly read-only (dilarang bypass DRM/proteksi atau ekstraksi kunci privat).
 - **`compose-kotlin-agent-skills`:** Gunakan sebagai referensi Kotlin 2.x K2, Compose 2026 stability/edge-to-edge, Navigation 3, coroutines/Flow, testing, dan `00-banned-antipatterns.md`. Jika ada konflik dengan aturan minimal dependency, `LangKeys`, `:core-ui`, manual DI, atau KMP SQLDelight (mis. default Hilt/Room/Retrofit/Coil di skill tersebut), **aturan `AGENTS.md` & `ponytail` yang menang**.
-- **Commit format:** `<type>(<scope>): short description` — 1 baris, tanpa body, tanpa emoji, tanpa AI co-author (`feat`, `fix`, `chore`, `refactor`, `test`).
+- **Commit format:** `<type>(<scope>): short description` — 1 baris, tanpa body, tanpa emoji, tanpa AI co-author (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`).
 - **Verification:** Android gunakan compile-only check (`:<module>:compileDebugKotlin`) kecuali diminta build penuh.
+
+---
+
+## 7. Single-Door Development Workflow (Wajib Sebelum Eksekusi & PR)
+
+Seluruh developer & agent **wajib** mengikuti [`.agents/skills/dev-workflow/SKILL.md`](./.agents/skills/dev-workflow/SKILL.md) dan [`docs/WORKFLOW.md`](./docs/WORKFLOW.md):
+
+1. **Read First:** Baca `AGENTS.md` + `docs/WORKFLOW.md` sebelum menulis kode.
+2. **Branching:** Dilarang commit/push/merge langsung ke `main`. Wajib buat branch `<type>/<slug>`.
+3. **Mandatory Unit Test:** Perubahan di `shared/src/commonMain/`, `*ViewModel.kt`, `*Engine*.kt`, `*Parser*.kt`, `*Codec*.kt`, atau `*Throttler*.kt` **wajib** disertai `*Test.kt`.
+4. **Mandatory Linter & Checks:** Wajib lulus `./scripts/peta-guard.sh`, `:shared:jvmTest`, `compileDebugKotlin`, dan Android `lintDebug` (plus self-review `/ponytail-review`) sebelum membuka PR.
+5. **Approval Gate:** Semua perubahan masuk ke `main` **hanya melalui PR** dengan CI hijau & approval `@hellotrei` (`.github/CODEOWNERS`). Agent **dilarang self-merge**.
+6. **Local Hooks:** Pastikan `git config core.hooksPath .githooks` aktif di setiap clone.

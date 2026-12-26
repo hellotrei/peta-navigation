@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "id.peta.nav"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "id.peta.nav"

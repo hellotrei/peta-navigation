@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "id.peta.nav.core.platform"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26

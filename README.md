@@ -253,10 +253,14 @@ Struktur modul siap dikembangkan sesuai [`AGENTS.md`](./AGENTS.md):
 - `iosApp/CoreUI` — Local Swift Package mirroring `:core-ui` (`PetaColor`, `PetaSpacing`, `PetaRadius`, `PetaFont`, `PetaCard`, `PetaButton`, `PetaStatusRow`).
 - `wearables/garmin-ciq/` & `backend/` — Catatan starter & kontrak teknis menuju Fase 1A/1B.
 
-Verifikasi unit test KMP & compile-only Android:
+Verifikasi unit test KMP, guardrail linter, & Android Lint:
 ```bash
-./gradlew :shared:jvmTest :core-ui:compileDebugKotlin :core-platform:compileDebugKotlin :androidApp:compileDebugKotlin --no-daemon
+git config core.hooksPath .githooks   # 1x per clone
+./scripts/peta-guard.sh
+./gradlew :shared:jvmTest :core-ui:compileDebugKotlin :core-platform:compileDebugKotlin :androidApp:compileDebugKotlin :core-ui:lintDebug :core-platform:lintDebug :androidApp:lintDebug --no-daemon
 ```
+
+> Aturan satu pintu branching, format commit, unit test wajib, linter, dan approval PR ada di [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) dan skill [`.agents/skills/dev-workflow/SKILL.md`](./.agents/skills/dev-workflow/SKILL.md).
 
 ## 8. Lisensi
 Proyek ini dilisensikan di bawah [MIT License](./LICENSE).
