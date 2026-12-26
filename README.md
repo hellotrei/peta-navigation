@@ -2,7 +2,7 @@
 
 Aplikasi pendamping navigasi *turn-by-turn* lintas platform (**Android & iOS**) untuk smartwatch lintas merek saat layar ponsel terkunci di saku (*pocket-locked*).
 
-- **Dokumen Sumber:** [`Peta Navigation on the smartwatch.docx`](./Peta%20Navigation%20on%20the%20smartwatch.docx)
+- **BRD:** [Peta: Navigation on the smartwatch](./BRD%20-%20Peta%20Navigation%20on%20the%20smartwatch.docx) *(BRD awal)*
 - **Visi Produk:** Menghubungkan kemudahan pencarian tujuan di Google Maps dengan panduan visual ringkas (≤ 2 detik sekali lirik) & haptik di pergelangan tangan — aman dari hujan/panas/jambret, hemat baterai, dan patuh kebijakan store.
 
 ---
