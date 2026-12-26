@@ -1,0 +1,180 @@
+package id.peta.nav.data
+
+import id.peta.nav.shared.i18n.AppLocale
+import id.peta.nav.shared.model.CanonicalNavState
+import id.peta.nav.shared.model.PairedDevice
+import id.peta.nav.shared.model.WatchBrand
+import id.peta.nav.shared.port.LogCategory
+import id.peta.nav.shared.port.MonotonicClock
+import id.peta.nav.shared.port.SafeLogger
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+enum class ThemeMode {
+    SYSTEM,
+    DARK,
+    LIGHT,
+}
+
+/** Non-PII readiness toggles for the home diagnostics checklist. */
+data class SessionReadiness(
+    val notificationAccess: Boolean = false,
+    val batteryUnrestricted: Boolean = false,
+    val watchLinked: Boolean = false,
+)
+
+data class SessionPreferences(
+    val reposterEnabled: Boolean = true,
+    val asciiMode: Boolean = false,
+    val hapticEnabled: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.DARK,
+    val locale: AppLocale = AppLocale.ID,
+)
+
+/** Active demo trip step plus its canonical nav state (RAM-only). */
+data class DemoNavSnapshot(
+    val routeId: String,
+    val stepIndex: Int,
+    val stepCount: Int,
+    val nav: CanonicalNavState,
+)
+
+data class UiSessionState(
+    val pairedWatch: PairedDevice? = null,
+    val readiness: SessionReadiness = SessionReadiness(),
+    val preferences: SessionPreferences = SessionPreferences(),
+    val activeDemo: DemoNavSnapshot? = null,
+)
+
+/**
+ * RAM-only StateFlow store for Android UI previews/demo flow.
+ * ponytail: in-memory only (no SQLDelight/prefs), swap in persistence when onboarding APIs land.
+ */
+class UiSessionStore(
+    private val clock: MonotonicClock,
+    private val logger: SafeLogger,
+    private val demoSessionId: UShort = 1u,
+) {
+
+    private val _state = MutableStateFlow(UiSessionState())
+    val state: StateFlow<UiSessionState> = _state.asStateFlow()
+
+    private var seq: UByte = 0u
+
+    fun pairWatch(
+        id: String,
+        brand: WatchBrand,
+        displayName: String,
+        negotiatedMtu: Int,
+        watchAppVersion: String? = null,
+    ) {
+        _state.update {
+            it.copy(
+                pairedWatch = PairedDevice(
+                    id = id,
+                    brand = brand,
+                    displayName = displayName,
+                    negotiatedMtu = negotiatedMtu,
+                    watchAppVersion = watchAppVersion,
+                ),
+                readiness = it.readiness.copy(watchLinked = true),
+            )
+        }
+        logger.event(
+            LogCategory.LIFECYCLE,
+            "WATCH_PAIRED",
+            mapOf("brand" to brand.ordinal.toLong(), "mtu" to negotiatedMtu.toLong()),
+        )
+    }
+
+    fun unpairWatch() {
+        _state.update {
+            it.copy(
+                pairedWatch = null,
+                readiness = it.readiness.copy(watchLinked = false),
+            )
+        }
+        logger.event(LogCategory.LIFECYCLE, "WATCH_UNPAIRED")
+    }
+
+    fun setNotificationAccess(granted: Boolean) {
+        _state.update { it.copy(readiness = it.readiness.copy(notificationAccess = granted)) }
+    }
+
+    fun setBatteryUnrestricted(granted: Boolean) {
+        _state.update { it.copy(readiness = it.readiness.copy(batteryUnrestricted = granted)) }
+    }
+
+    fun setWatchLinked(linked: Boolean) {
+        _state.update { it.copy(readiness = it.readiness.copy(watchLinked = linked)) }
+    }
+
+    fun updatePreferences(transform: (SessionPreferences) -> SessionPreferences) {
+        _state.update { it.copy(preferences = transform(it.preferences)) }
+    }
+
+    /** Starts simulated navigation for a catalog route; returns false for unknown route ids. */
+    fun startDemo(routeId: String): Boolean {
+        val route = DemoRouteCatalog.find(routeId) ?: return false
+        seq = 0u
+        _state.update {
+            it.copy(activeDemo = snapshot(route, stepIndex = 0, seqValue = seq))
+        }
+        logger.event(
+            LogCategory.LIFECYCLE,
+            "DEMO_STARTED",
+            mapOf("steps" to route.steps.size.toLong()),
+        )
+        return true
+    }
+
+    /** Advances one demo step; returns false when no trip is active or arrival is reached. */
+    fun advanceDemo(): Boolean {
+        val active = _state.value.activeDemo ?: return false
+        val route = DemoRouteCatalog.find(active.routeId) ?: return false
+        val nextIndex = active.stepIndex + 1
+        if (nextIndex >= route.steps.size) return false
+        seq = (seq + 1u).toUByte()
+        _state.update {
+            it.copy(activeDemo = snapshot(route, stepIndex = nextIndex, seqValue = seq))
+        }
+        logger.event(
+            LogCategory.LIFECYCLE,
+            "DEMO_ADVANCED",
+            mapOf("step" to nextIndex.toLong()),
+        )
+        return true
+    }
+
+    /** Zero-PII RAM eviction of the active demo route snapshot. */
+    fun stopDemo() {
+        val hadTrip = _state.value.activeDemo != null
+        _state.update { it.copy(activeDemo = null) }
+        if (hadTrip) {
+            logger.event(LogCategory.LIFECYCLE, "DEMO_STOPPED")
+        }
+    }
+
+    private fun snapshot(route: DemoRoute, stepIndex: Int, seqValue: UByte): DemoNavSnapshot {
+        val step = route.steps[stepIndex]
+        return DemoNavSnapshot(
+            routeId = route.id,
+            stepIndex = stepIndex,
+            stepCount = route.steps.size,
+            nav = CanonicalNavState(
+                sessionId = demoSessionId,
+                seq = seqValue,
+                maneuver = step.maneuver,
+                distToTurnMeters = step.distToTurnMeters,
+                remainingDistMeters = step.remainingDistMeters,
+                etaMinutes = step.etaMinutes,
+                streetName = step.streetName,
+                haptic = step.haptic,
+                flags = step.flags,
+                monoTimestampMs = clock.nowMs(),
+            ),
+        )
+    }
+}
