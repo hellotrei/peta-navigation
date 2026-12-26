@@ -82,6 +82,8 @@ object PetaDp {
     val watchHero = 184.dp
     val watchHeroScreen = 166.dp
     val watchHeroStop = 20.dp
+    val ring = 96.dp
+    val ringStroke = 6.dp
     val switchTrackWidth = 44.dp
     val switchTrackHeight = 26.dp
     val switchThumb = 20.dp
@@ -99,6 +101,12 @@ object PetaShapes {
 }
 
 val PetaTypography = Typography(
+    headlineMedium = TextStyle(
+        fontSize = 34.sp,
+        lineHeight = 40.sp,
+        fontWeight = FontWeight.Bold,
+        color = PetaColor.TextPrimary,
+    ),
     headlineSmall = TextStyle(
         fontSize = 24.sp,
         lineHeight = 30.sp,

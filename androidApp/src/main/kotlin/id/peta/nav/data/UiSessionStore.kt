@@ -26,6 +26,7 @@ data class SessionReadiness(
     val mapsChannelReady: Boolean = false,
     val appNotPaused: Boolean = false,
     val liveUpdatesReady: Boolean = false,
+    val pocketTestPassed: Boolean = false,
 )
 
 data class SessionPreferences(
@@ -130,6 +131,11 @@ class UiSessionStore(
 
     fun setWatchLinked(linked: Boolean) {
         _state.update { it.copy(readiness = it.readiness.copy(watchLinked = linked)) }
+    }
+
+    /** Marks the 10-second pocket lock test as passed; setup is complete once true. */
+    fun setPocketTestPassed(passed: Boolean) {
+        _state.update { it.copy(readiness = it.readiness.copy(pocketTestPassed = passed)) }
     }
 
     /** Simulated readiness checks for UI preview until real system probes land. */
