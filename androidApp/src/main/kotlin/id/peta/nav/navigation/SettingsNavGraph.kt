@@ -20,6 +20,12 @@ import id.peta.nav.feature.settings.display.WatchDisplayViewModel
 import id.peta.nav.feature.settings.guidance.GuidanceSettingsScreen
 import id.peta.nav.feature.settings.guidance.GuidanceSettingsUiEvent
 import id.peta.nav.feature.settings.guidance.GuidanceSettingsViewModel
+import id.peta.nav.feature.settings.language.LanguageSettingsScreen
+import id.peta.nav.feature.settings.language.LanguageSettingsUiEvent
+import id.peta.nav.feature.settings.language.LanguageSettingsViewModel
+import id.peta.nav.feature.settings.reposter.ReposterSettingsScreen
+import id.peta.nav.feature.settings.reposter.ReposterSettingsUiEvent
+import id.peta.nav.feature.settings.reposter.ReposterSettingsViewModel
 
 /** Top-level tab entry kept out of [PetaNavGraph] to stay under the 400-line ceiling. */
 fun NavGraphBuilder.settingsDestination(navController: NavController, appContainer: AppContainer) {
@@ -121,6 +127,70 @@ fun NavGraphBuilder.watchDisplaySettingsDestination(navController: NavController
         }
 
         WatchDisplayScreen(
+            uiState = uiState,
+            onAction = vm::onAction,
+        )
+    }
+}
+
+/** "Notifikasi untuk Jam Lain" route: universal re-poster toggle plus live arrow preview. */
+fun NavGraphBuilder.reposterSettingsDestination(navController: NavController, appContainer: AppContainer) {
+    composable<ReposterSettingsRoute> {
+        val factory = remember(appContainer) {
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    ReposterSettingsViewModel(
+                        dispatchers = appContainer.dispatchers,
+                        logger = appContainer.logger,
+                        sessionStore = appContainer.sessionStore,
+                    ) as T
+            }
+        }
+        val vm: ReposterSettingsViewModel = viewModel(factory = factory)
+        val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(vm) {
+            vm.events.collect { event ->
+                when (event) {
+                    ReposterSettingsUiEvent.Dismiss -> navController.popBackStack()
+                }
+            }
+        }
+
+        ReposterSettingsScreen(
+            uiState = uiState,
+            onAction = vm::onAction,
+        )
+    }
+}
+
+/** "Bahasa & Tampilan" route: live Indonesian / English switch across the whole app. */
+fun NavGraphBuilder.languageSettingsDestination(navController: NavController, appContainer: AppContainer) {
+    composable<LanguageSettingsRoute> {
+        val factory = remember(appContainer) {
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    LanguageSettingsViewModel(
+                        dispatchers = appContainer.dispatchers,
+                        logger = appContainer.logger,
+                        sessionStore = appContainer.sessionStore,
+                    ) as T
+            }
+        }
+        val vm: LanguageSettingsViewModel = viewModel(factory = factory)
+        val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(vm) {
+            vm.events.collect { event ->
+                when (event) {
+                    LanguageSettingsUiEvent.Dismiss -> navController.popBackStack()
+                }
+            }
+        }
+
+        LanguageSettingsScreen(
             uiState = uiState,
             onAction = vm::onAction,
         )
