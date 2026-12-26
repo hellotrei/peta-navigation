@@ -9,6 +9,25 @@ Aplikasi pendamping navigasi *turn-by-turn* lintas platform (**Android & iOS**) 
 
 ---
 
+## UI/UX Design Preview (Locked Baseline)
+
+> Acuan visual resmi terkunci di [`design/peta-navigation-ui.figcraft`](./design/peta-navigation-ui.figcraft) · rincian kontrak token & komponen di [`docs/ARCHITECTURE.md` §7](./docs/ARCHITECTURE.md#7-uiux-design-pattern--visual-baseline-locked).
+
+![Peta Navigation — Mobile App UI (6 Screens)](./design/previews/mobile-app-screens.png)
+*6 layar Dark OLED `#000000` + Neon Emerald `#00E676` · Zero-Login · Zero-GPS Fase 1A · Bahasa ramah pengguna awam (`LangKeys`)*
+
+![Peta Navigation — Smartwatch HUD, AOD & Universal Re-Poster](./design/previews/smartwatch-hud-aod.png)
+*Wear OS Active & AOD (`≤ 15%` piksel) · Garmin Connect IQ (`≤ 200 KB`) · Universal Re-Poster (Unicode & ASCII `<-`)*
+
+<details>
+<summary>Lihat Design System — <code>PetaTokens</code> & Reusable Components</summary>
+
+![Peta Navigation — Design Tokens & Reusable Components](./design/previews/design-tokens-components.png)
+
+</details>
+
+---
+
 ## 1. Target Persona & Business KPIs
 
 ### Persona Utama
