@@ -341,7 +341,7 @@ fun PetaNavGraph(appContainer: AppContainer) {
             }
             pocketTestDestination(navController, appContainer)
             tripStartDestination(navController, appContainer)
-            composable<ActiveTripRoute> { PetaRoutePlaceholder(locale) }
+            activeTripDestination(navController, appContainer)
             composable<ArrivalSummaryRoute> { PetaRoutePlaceholder(locale) }
             composable<PaywallRoute> { PetaRoutePlaceholder(locale) }
             composable<GuidanceSettingsRoute> { PetaRoutePlaceholder(locale) }
