@@ -1,0 +1,157 @@
+package id.peta.nav.feature.pairing
+
+import id.peta.nav.data.UiSessionStore
+import id.peta.nav.shared.engine.WatchSessionState
+import id.peta.nav.shared.engine.WatchSessionStateMachine
+import id.peta.nav.shared.port.DispatcherProvider
+import id.peta.nav.shared.port.LogCategory
+import id.peta.nav.shared.port.MonotonicClock
+import id.peta.nav.shared.port.SafeLogger
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class NearbyWatchesViewModelTest {
+
+    private lateinit var testDispatcher: TestDispatcher
+    private lateinit var fakeLogger: FakeSafeLogger
+    private lateinit var sessionStore: UiSessionStore
+    private lateinit var stateMachine: WatchSessionStateMachine
+    private lateinit var viewModel: NearbyWatchesViewModel
+
+    @Before
+    fun setUp() {
+        testDispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(testDispatcher)
+        fakeLogger = FakeSafeLogger()
+        sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        stateMachine = WatchSessionStateMachine()
+        viewModel = buildViewModel()
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun buildViewModel(): NearbyWatchesViewModel = NearbyWatchesViewModel(
+        dispatchers = FakeDispatcherProvider(testDispatcher),
+        clock = FakeClock(),
+        logger = fakeLogger,
+        sessionStore = sessionStore,
+        sessionStateMachine = stateMachine,
+    )
+
+    @Test
+    fun `starts scanning with simulated nearby watches`() {
+        val state = viewModel.uiState.value
+        assertTrue(state.scanning)
+        assertEquals(5, state.watches.size)
+        assertNull(state.selectedId)
+    }
+
+    @Test
+    fun `selecting a watch pairs device, completes handshake, and opens disclosure`() = runTest {
+        viewModel.onAction(NearbyWatchesUiAction.SelectWatch("watch-wear"))
+        advanceUntilIdle()
+
+        val paired = sessionStore.state.value.pairedWatch
+        assertNotNull(paired)
+        assertEquals("watch-wear:…BE:00", paired?.id)
+        assertEquals("Galaxy Watch 7", paired?.displayName)
+        assertEquals(247, paired?.negotiatedMtu)
+        assertTrue(sessionStore.state.value.readiness.watchLinked)
+        assertEquals(WatchSessionState.READY, stateMachine.current().state)
+
+        val state = viewModel.uiState.value
+        assertEquals("watch-wear", state.selectedId)
+        assertFalse(state.scanning)
+        assertEquals(NearbyWatchesUiEvent.OpenDisclosure, viewModel.events.first())
+    }
+
+    @Test
+    fun `selecting a watch with notification access granted opens connection`() = runTest {
+        sessionStore.setNotificationAccess(true)
+        viewModel = buildViewModel()
+
+        viewModel.onAction(NearbyWatchesUiAction.SelectWatch("watch-lite"))
+        advanceUntilIdle()
+
+        assertEquals("Redmi Watch 4", sessionStore.state.value.pairedWatch?.displayName)
+        assertEquals(NearbyWatchesUiEvent.OpenConnection, viewModel.events.first())
+    }
+
+    @Test
+    fun `rescan resets selection and returns to scanning`() = runTest {
+        viewModel.onAction(NearbyWatchesUiAction.SelectWatch("watch-sport"))
+        advanceUntilIdle()
+        viewModel.events.first()
+
+        viewModel.onAction(NearbyWatchesUiAction.Rescan)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.scanning)
+        assertNull(state.selectedId)
+        assertEquals(5, state.watches.size)
+        assertEquals("PAIRING_RESCAN", fakeLogger.records.last().code)
+    }
+
+    @Test
+    fun `skip advances onboarding without pairing`() = runTest {
+        viewModel.onAction(NearbyWatchesUiAction.Skip)
+        advanceUntilIdle()
+
+        assertNull(sessionStore.state.value.pairedWatch)
+        assertEquals(NearbyWatchesUiEvent.OpenDisclosure, viewModel.events.first())
+        assertEquals("PAIRING_SKIPPED", fakeLogger.records.single().code)
+    }
+
+    @Test
+    fun `close emits dismiss event`() = runTest {
+        viewModel.onAction(NearbyWatchesUiAction.Close)
+        advanceUntilIdle()
+
+        assertEquals(NearbyWatchesUiEvent.Dismiss, viewModel.events.first())
+        assertEquals("PAIRING_DISMISSED", fakeLogger.records.single().code)
+    }
+
+    private class FakeClock(var now: Long = 1_000L) : MonotonicClock {
+        override fun nowMs(): Long = now
+    }
+
+    private class FakeDispatcherProvider(dispatcher: CoroutineDispatcher) : DispatcherProvider {
+        override val main: CoroutineDispatcher = dispatcher
+        override val io: CoroutineDispatcher = dispatcher
+        override val default: CoroutineDispatcher = dispatcher
+    }
+
+    private data class LogRecord(
+        val category: LogCategory,
+        val code: String,
+        val metrics: Map<String, Long>,
+    )
+
+    private class FakeSafeLogger : SafeLogger {
+        val records = mutableListOf<LogRecord>()
+        override fun event(category: LogCategory, code: String, metrics: Map<String, Long>) {
+            records.add(LogRecord(category, code, metrics))
+        }
+    }
+}

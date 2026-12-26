@@ -33,6 +33,9 @@ import id.peta.nav.di.AppContainer
 import id.peta.nav.feature.home.HomeScreen
 import id.peta.nav.feature.home.HomeUiEvent
 import id.peta.nav.feature.home.HomeViewModel
+import id.peta.nav.feature.pairing.NearbyWatchesScreen
+import id.peta.nav.feature.pairing.NearbyWatchesUiEvent
+import id.peta.nav.feature.pairing.NearbyWatchesViewModel
 import id.peta.nav.feature.welcome.WelcomeScreen
 import id.peta.nav.feature.welcome.WelcomeUiEvent
 import id.peta.nav.feature.welcome.WelcomeViewModel
@@ -142,7 +145,38 @@ fun PetaNavGraph(appContainer: AppContainer) {
                     onAction = vm::onAction,
                 )
             }
-            composable<NearbyWatchesRoute> { PetaRoutePlaceholder(locale) }
+            composable<NearbyWatchesRoute> {
+                val factory = remember(appContainer) {
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            NearbyWatchesViewModel(
+                                dispatchers = appContainer.dispatchers,
+                                clock = appContainer.clock,
+                                logger = appContainer.logger,
+                                sessionStore = appContainer.sessionStore,
+                                sessionStateMachine = appContainer.watchSessionStateMachine,
+                            ) as T
+                    }
+                }
+                val vm: NearbyWatchesViewModel = viewModel(factory = factory)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            NearbyWatchesUiEvent.OpenDisclosure -> navController.navigate(DisclosureRoute)
+                            NearbyWatchesUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
+                            NearbyWatchesUiEvent.Dismiss -> navController.popBackStack()
+                        }
+                    }
+                }
+
+                NearbyWatchesScreen(
+                    uiState = uiState,
+                    onAction = vm::onAction,
+                )
+            }
             composable<WatchBrandRoute> { PetaRoutePlaceholder(locale) }
             composable<DisclosureRoute> { PetaRoutePlaceholder(locale) }
             composable<ConnectionRoute> { PetaRoutePlaceholder(locale) }
