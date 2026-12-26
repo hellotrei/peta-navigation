@@ -24,6 +24,21 @@ android {
         compose = true
     }
 
+    androidResources {
+        localeFilters += listOf("id", "en")
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
     lint {
         lintConfig = rootProject.file("lint.xml")
     }

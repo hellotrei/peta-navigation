@@ -262,7 +262,7 @@ Onboarding 1 perintah & verifikasi penuh:
   :core-ui:lintDebug :core-platform:lintDebug :androidApp:lintDebug :wearApp:lintDebug --no-daemon
 ```
 
-> Aturan satu pintu branching, format commit, unit test wajib, linter, dan approval PR ada di [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) dan skill [`.agents/skills/dev-workflow/SKILL.md`](./.agents/skills/dev-workflow/SKILL.md).
+> Aturan satu pintu branching, format commit, unit test wajib, linter, dan approval PR ada di [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) dan skill [`.agents/skills/dev-workflow/SKILL.md`](./.agents/skills/dev-workflow/SKILL.md). Budget ukuran binary, asset, dependency ceiling, dan guardrail baterai/runtime ada di [`docs/LIGHTWEIGHT_GUARDRAILS.md`](./docs/LIGHTWEIGHT_GUARDRAILS.md).
 
 ## 8. Lisensi
 Proyek ini dilisensikan di bawah [MIT License](./LICENSE).

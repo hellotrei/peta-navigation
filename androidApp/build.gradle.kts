@@ -25,6 +25,10 @@ android {
         compose = true
     }
 
+    androidResources {
+        localeFilters += listOf("id", "en")
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
