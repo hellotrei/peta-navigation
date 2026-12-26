@@ -36,6 +36,9 @@ import id.peta.nav.feature.disclosure.DisclosureViewModel
 import id.peta.nav.feature.home.HomeScreen
 import id.peta.nav.feature.home.HomeUiEvent
 import id.peta.nav.feature.home.HomeViewModel
+import id.peta.nav.feature.onboarding.WatchBrandScreen
+import id.peta.nav.feature.onboarding.WatchBrandUiEvent
+import id.peta.nav.feature.onboarding.WatchBrandViewModel
 import id.peta.nav.feature.pairing.NearbyWatchesScreen
 import id.peta.nav.feature.pairing.NearbyWatchesUiEvent
 import id.peta.nav.feature.pairing.NearbyWatchesViewModel
@@ -180,7 +183,35 @@ fun PetaNavGraph(appContainer: AppContainer) {
                     onAction = vm::onAction,
                 )
             }
-            composable<WatchBrandRoute> { PetaRoutePlaceholder(locale) }
+            composable<WatchBrandRoute> {
+                val factory = remember(appContainer) {
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            WatchBrandViewModel(
+                                dispatchers = appContainer.dispatchers,
+                                logger = appContainer.logger,
+                                sessionStore = appContainer.sessionStore,
+                            ) as T
+                    }
+                }
+                val vm: WatchBrandViewModel = viewModel(factory = factory)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            WatchBrandUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
+                            WatchBrandUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
+                        }
+                    }
+                }
+
+                WatchBrandScreen(
+                    uiState = uiState,
+                    onAction = vm::onAction,
+                )
+            }
             composable<DisclosureRoute> {
                 val factory = remember(appContainer) {
                     object : ViewModelProvider.Factory {

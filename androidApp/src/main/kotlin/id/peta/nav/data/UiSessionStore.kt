@@ -43,6 +43,7 @@ data class DemoNavSnapshot(
 
 data class UiSessionState(
     val pairedWatch: PairedDevice? = null,
+    val selectedBrand: WatchBrand? = null,
     val readiness: SessionReadiness = SessionReadiness(),
     val preferences: SessionPreferences = SessionPreferences(),
     val activeDemo: DemoNavSnapshot? = null,
@@ -97,6 +98,23 @@ class UiSessionStore(
             )
         }
         logger.event(LogCategory.LIFECYCLE, "WATCH_UNPAIRED")
+    }
+
+    /** Records the picked watch family; only the universal re-poster brand turns re-poster on. */
+    fun selectBrand(brand: WatchBrand) {
+        _state.update {
+            it.copy(
+                selectedBrand = brand,
+                preferences = it.preferences.copy(
+                    reposterEnabled = brand == WatchBrand.UNIVERSAL_REPOSTER,
+                ),
+            )
+        }
+        logger.event(
+            LogCategory.LIFECYCLE,
+            "BRAND_SELECTED",
+            mapOf("brand" to brand.ordinal.toLong()),
+        )
     }
 
     fun setNotificationAccess(granted: Boolean) {
