@@ -217,5 +217,19 @@
   "TRIP_ACTIVE_CTA_RESUME": "Lanjutkan",
   "TRIP_ACTIVE_CTA_REROUTE": "Simulasi Rute Ulang",
   "TRIP_ACTIVE_CTA_REROUTE_BUSY": "Rute ulang diproses",
-  "TRIP_ACTIVE_CTA_END": "Akhiri Perjalanan"
+  "TRIP_ACTIVE_CTA_END": "Akhiri Perjalanan",
+  "TRIP_ARRIVAL_TITLE": "Anda Telah Tiba",
+  "TRIP_ARRIVAL_SUBTITLE": "Ringkasan perjalanan ini hanya berisi angka anonim.",
+  "TRIP_ARRIVAL_STOPPED_ARRIVED": "Tiba di tujuan",
+  "TRIP_ARRIVAL_STOPPED_PHONE": "Dihentikan dari HP",
+  "TRIP_ARRIVAL_STOPPED_WATCH": "Dihentikan dari jam",
+  "TRIP_ARRIVAL_STOPPED_SOURCE": "Navigasi di aplikasi sumber berhenti",
+  "TRIP_ARRIVAL_METRIC_DURATION_LABEL": "Durasi",
+  "TRIP_ARRIVAL_METRIC_DURATION": "%d mnt",
+  "TRIP_ARRIVAL_METRIC_DURATION_SEC": "%d dtk",
+  "TRIP_ARRIVAL_METRIC_DISTANCE_LABEL": "Jarak tempuh",
+  "TRIP_ARRIVAL_METRIC_TURNS_LABEL": "Jumlah belokan",
+  "TRIP_ARRIVAL_METRIC_TURNS": "%d belokan",
+  "TRIP_ARRIVAL_PII_BADGE": "Data jalan telah dibersihkan dari RAM",
+  "TRIP_ARRIVAL_CTA_HOME": "Kembali ke Beranda"
 }

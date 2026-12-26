@@ -217,5 +217,19 @@
   "TRIP_ACTIVE_CTA_RESUME": "Resume",
   "TRIP_ACTIVE_CTA_REROUTE": "Simulate Reroute",
   "TRIP_ACTIVE_CTA_REROUTE_BUSY": "Reroute in flight",
-  "TRIP_ACTIVE_CTA_END": "End Trip"
+  "TRIP_ACTIVE_CTA_END": "End Trip",
+  "TRIP_ARRIVAL_TITLE": "You Have Arrived",
+  "TRIP_ARRIVAL_SUBTITLE": "This trip summary holds anonymous numbers only.",
+  "TRIP_ARRIVAL_STOPPED_ARRIVED": "Arrived at destination",
+  "TRIP_ARRIVAL_STOPPED_PHONE": "Stopped from phone",
+  "TRIP_ARRIVAL_STOPPED_WATCH": "Stopped from watch",
+  "TRIP_ARRIVAL_STOPPED_SOURCE": "Source navigation ended",
+  "TRIP_ARRIVAL_METRIC_DURATION_LABEL": "Duration",
+  "TRIP_ARRIVAL_METRIC_DURATION": "%d min",
+  "TRIP_ARRIVAL_METRIC_DURATION_SEC": "%d s",
+  "TRIP_ARRIVAL_METRIC_DISTANCE_LABEL": "Distance",
+  "TRIP_ARRIVAL_METRIC_TURNS_LABEL": "Turn count",
+  "TRIP_ARRIVAL_METRIC_TURNS": "%d turns",
+  "TRIP_ARRIVAL_PII_BADGE": "Street data cleared from RAM",
+  "TRIP_ARRIVAL_CTA_HOME": "Back to Home"
 }

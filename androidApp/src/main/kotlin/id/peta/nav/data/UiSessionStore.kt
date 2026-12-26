@@ -1,5 +1,6 @@
 package id.peta.nav.data
 
+import id.peta.nav.shared.engine.StoppedBy
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.CanonicalNavState
 import id.peta.nav.shared.model.PairedDevice
@@ -43,6 +44,15 @@ data class DemoNavSnapshot(
     val stepIndex: Int,
     val stepCount: Int,
     val nav: CanonicalNavState,
+    val startedMonoMs: Long = 0L,
+)
+
+/** Anonymous end-of-trip metrics kept after the route steps leave RAM. */
+data class TripSummary(
+    val durationMs: Long,
+    val distanceMeters: UInt,
+    val turnCount: Int,
+    val stoppedBy: StoppedBy,
 )
 
 data class UiSessionState(
@@ -51,6 +61,7 @@ data class UiSessionState(
     val readiness: SessionReadiness = SessionReadiness(),
     val preferences: SessionPreferences = SessionPreferences(),
     val activeDemo: DemoNavSnapshot? = null,
+    val tripSummary: TripSummary? = null,
 )
 
 /**
@@ -166,8 +177,9 @@ class UiSessionStore(
     fun startDemo(routeId: String): Boolean {
         val route = DemoRouteCatalog.find(routeId) ?: return false
         seq = 0u
+        val startedAt = clock.nowMs()
         _state.update {
-            it.copy(activeDemo = snapshot(route, stepIndex = 0, seqValue = seq))
+            it.copy(activeDemo = snapshot(route, stepIndex = 0, seqValue = seq, startedMonoMs = startedAt))
         }
         logger.event(
             LogCategory.LIFECYCLE,
@@ -185,7 +197,14 @@ class UiSessionStore(
         if (nextIndex >= route.steps.size) return false
         seq = (seq + 1u).toUByte()
         _state.update {
-            it.copy(activeDemo = snapshot(route, stepIndex = nextIndex, seqValue = seq))
+            it.copy(
+                activeDemo = snapshot(
+                    route = route,
+                    stepIndex = nextIndex,
+                    seqValue = seq,
+                    startedMonoMs = active.startedMonoMs,
+                ),
+            )
         }
         logger.event(
             LogCategory.LIFECYCLE,
@@ -204,7 +223,38 @@ class UiSessionStore(
         }
     }
 
-    private fun snapshot(route: DemoRoute, stepIndex: Int, seqValue: UByte): DemoNavSnapshot {
+    /**
+     * Aggregates anonymous trip metrics (duration, distance, turn count, stop reason)
+     * then evicts every street name / route step from RAM. Returns the stored summary.
+     */
+    fun finishDemo(stoppedBy: StoppedBy): TripSummary? {
+        val active = _state.value.activeDemo
+        val route = active?.let { DemoRouteCatalog.find(it.routeId) }
+        if (active != null && route != null) {
+            val summary = TripSummary(
+                durationMs = (clock.nowMs() - active.startedMonoMs).coerceAtLeast(0L),
+                distanceMeters = route.steps.first().remainingDistMeters,
+                turnCount = route.steps.size,
+                stoppedBy = stoppedBy,
+            )
+            _state.update { it.copy(activeDemo = null, tripSummary = summary) }
+            logger.event(
+                LogCategory.LIFECYCLE,
+                "DEMO_FINISHED",
+                mapOf("turns" to summary.turnCount.toLong()),
+            )
+        } else if (active != null) {
+            _state.update { it.copy(activeDemo = null) }
+        }
+        return _state.value.tripSummary
+    }
+
+    private fun snapshot(
+        route: DemoRoute,
+        stepIndex: Int,
+        seqValue: UByte,
+        startedMonoMs: Long,
+    ): DemoNavSnapshot {
         val step = route.steps[stepIndex]
         return DemoNavSnapshot(
             routeId = route.id,
@@ -222,6 +272,7 @@ class UiSessionStore(
                 flags = step.flags,
                 monoTimestampMs = clock.nowMs(),
             ),
+            startedMonoMs = startedMonoMs,
         )
     }
 }
