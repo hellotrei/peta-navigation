@@ -181,5 +181,20 @@
   "POCKET_TEST_STEP_TURN_2": "Signal 2",
   "POCKET_TEST_PASSED_TITLE": "Watch received both signals",
   "POCKET_TEST_PASSED_BODY": "Pocket lock is safe. Navigation alerts keep reaching the watch.",
-  "POCKET_TEST_FINISH_CTA": "Done"
+  "POCKET_TEST_FINISH_CTA": "Done",
+  "TRIP_START_TITLE": "Start a Trip",
+  "TRIP_START_SUBTITLE": "Pick a vehicle, then start from Google Maps or a simulated route.",
+  "TRIP_START_MODE_LABEL": "Vehicle",
+  "TRIP_START_MODE_MOTOR": "Motorbike",
+  "TRIP_START_MODE_CAR": "Car",
+  "TRIP_START_MODE_BICYCLE": "Bicycle",
+  "TRIP_START_MODE_WALK": "Walk",
+  "TRIP_START_HANDOFF_TITLE": "Open Google Maps",
+  "TRIP_START_HANDOFF_BODY": "Google Maps directions are mirrored to your watch even with the screen off.",
+  "TRIP_START_HANDOFF_CTA": "Open Google Maps",
+  "TRIP_START_ROUTES_LABEL": "Simulated routes",
+  "TRIP_START_ROUTE_SUDIRMAN_TITLE": "Jl. Sudirman → Monas",
+  "TRIP_START_ROUTE_SUDIRMAN_SUBTITLE": "4 turns · 6 min",
+  "TRIP_START_ROUTE_CITY_TITLE": "Bundaran HI → Senayan",
+  "TRIP_START_ROUTE_CITY_SUBTITLE": "5 turns · 11 min"
 }

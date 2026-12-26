@@ -181,5 +181,20 @@
   "POCKET_TEST_STEP_TURN_2": "Sinyal 2",
   "POCKET_TEST_PASSED_TITLE": "Jam menerima dua sinyal",
   "POCKET_TEST_PASSED_BODY": "Kunci layar aman. Notifikasi navigasi tetap sampai ke jam.",
-  "POCKET_TEST_FINISH_CTA": "Selesai"
+  "POCKET_TEST_FINISH_CTA": "Selesai",
+  "TRIP_START_TITLE": "Mulai Perjalanan",
+  "TRIP_START_SUBTITLE": "Pilih kendaraan, lalu mulai dari Google Maps atau rute simulasi.",
+  "TRIP_START_MODE_LABEL": "Kendaraan",
+  "TRIP_START_MODE_MOTOR": "Motor",
+  "TRIP_START_MODE_CAR": "Mobil",
+  "TRIP_START_MODE_BICYCLE": "Sepeda",
+  "TRIP_START_MODE_WALK": "Jalan Kaki",
+  "TRIP_START_HANDOFF_TITLE": "Buka Google Maps",
+  "TRIP_START_HANDOFF_BODY": "Petunjuk Google Maps diteruskan ke jam walau layar HP mati.",
+  "TRIP_START_HANDOFF_CTA": "Buka Google Maps",
+  "TRIP_START_ROUTES_LABEL": "Rute simulasi",
+  "TRIP_START_ROUTE_SUDIRMAN_TITLE": "Jl. Sudirman → Monas",
+  "TRIP_START_ROUTE_SUDIRMAN_SUBTITLE": "4 belokan · 6 menit",
+  "TRIP_START_ROUTE_CITY_TITLE": "Bundaran HI → Senayan",
+  "TRIP_START_ROUTE_CITY_SUBTITLE": "5 belokan · 11 menit"
 }

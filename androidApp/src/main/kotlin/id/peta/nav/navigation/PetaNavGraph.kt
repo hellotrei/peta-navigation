@@ -340,7 +340,7 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 DiagnosticsScreen(uiState = uiState, onAction = vm::onAction)
             }
             pocketTestDestination(navController, appContainer)
-            composable<TripStartRoute> { PetaRoutePlaceholder(locale) }
+            tripStartDestination(navController, appContainer)
             composable<ActiveTripRoute> { PetaRoutePlaceholder(locale) }
             composable<ArrivalSummaryRoute> { PetaRoutePlaceholder(locale) }
             composable<PaywallRoute> { PetaRoutePlaceholder(locale) }
