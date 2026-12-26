@@ -129,5 +129,17 @@
   "OEM_WIZARD_GENERIC_STEP2_TITLE": "Allow background data",
   "OEM_WIZARD_GENERIC_STEP2_BODY": "Open Settings › Apps › Peta › Data, then turn on Background data.",
   "OEM_WIZARD_GENERIC_STEP3_TITLE": "Keep it open",
-  "OEM_WIZARD_GENERIC_STEP3_BODY": "In recent apps, press and hold the Peta card, then choose Keep open."
+  "OEM_WIZARD_GENERIC_STEP3_BODY": "In recent apps, press and hold the Peta card, then choose Keep open.",
+  "DIAG_TITLE": "Readiness Diagnostics",
+  "DIAG_SUBTITLE": "Six checks that keep navigation running even when the phone screen is off.",
+  "DIAG_SUMMARY_LABEL": "Ready",
+  "DIAG_STATUS_READY": "Ready",
+  "DIAG_STATUS_NEEDS_FIX": "Needs fix",
+  "DIAG_HINT_TAP_FIX": "Tap an amber row to fix it.",
+  "DIAG_ROW_WATCH_LINK": "Smartwatch link",
+  "DIAG_ROW_NOTIF_ACCESS": "Notification access",
+  "DIAG_ROW_BATTERY_OEM": "OEM battery",
+  "DIAG_ROW_MAPS_CHANNEL": "Google Maps channel",
+  "DIAG_ROW_APP_NOT_PAUSED": "Unused app pause",
+  "DIAG_ROW_LIVE_UPDATES": "Android 16 live updates"
 }

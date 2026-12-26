@@ -129,5 +129,17 @@
   "OEM_WIZARD_GENERIC_STEP2_TITLE": "Izinkan data latar belakang",
   "OEM_WIZARD_GENERIC_STEP2_BODY": "Buka Pengaturan › Aplikasi › Peta › Data, lalu aktifkan Data latar belakang.",
   "OEM_WIZARD_GENERIC_STEP3_TITLE": "Biarkan tetap terbuka",
-  "OEM_WIZARD_GENERIC_STEP3_BODY": "Di daftar aplikasi terbaru, tahan kartu Peta, lalu pilih Tetap buka."
+  "OEM_WIZARD_GENERIC_STEP3_BODY": "Di daftar aplikasi terbaru, tahan kartu Peta, lalu pilih Tetap buka.",
+  "DIAG_TITLE": "Diagnostik Kesiapan",
+  "DIAG_SUBTITLE": "Enam hal yang menjaga navigasi tetap jalan walau layar HP mati.",
+  "DIAG_SUMMARY_LABEL": "Siap",
+  "DIAG_STATUS_READY": "Siap",
+  "DIAG_STATUS_NEEDS_FIX": "Perlu diperbaiki",
+  "DIAG_HINT_TAP_FIX": "Ketuk baris berwarna kuning untuk memperbaiki.",
+  "DIAG_ROW_WATCH_LINK": "Tautan Smartwatch",
+  "DIAG_ROW_NOTIF_ACCESS": "Akses Notifikasi",
+  "DIAG_ROW_BATTERY_OEM": "Baterai OEM",
+  "DIAG_ROW_MAPS_CHANNEL": "Channel Google Maps",
+  "DIAG_ROW_APP_NOT_PAUSED": "Jeda Aplikasi Tidak Dipakai",
+  "DIAG_ROW_LIVE_UPDATES": "Live Updates Android 16"
 }

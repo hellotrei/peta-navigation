@@ -33,6 +33,9 @@ import id.peta.nav.di.AppContainer
 import id.peta.nav.feature.connection.ConnectionScreen
 import id.peta.nav.feature.connection.ConnectionUiEvent
 import id.peta.nav.feature.connection.ConnectionViewModel
+import id.peta.nav.feature.diagnostics.DiagnosticsScreen
+import id.peta.nav.feature.diagnostics.DiagnosticsUiEvent
+import id.peta.nav.feature.diagnostics.DiagnosticsViewModel
 import id.peta.nav.feature.disclosure.DisclosureScreen
 import id.peta.nav.feature.disclosure.DisclosureUiEvent
 import id.peta.nav.feature.disclosure.DisclosureViewModel
@@ -309,7 +312,34 @@ fun PetaNavGraph(appContainer: AppContainer) {
                     onAction = vm::onAction,
                 )
             }
-            composable<DiagnosticsRoute> { PetaRoutePlaceholder(locale) }
+            composable<DiagnosticsRoute> {
+                val factory = remember(appContainer) {
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            DiagnosticsViewModel(
+                                dispatchers = appContainer.dispatchers,
+                                clock = appContainer.clock,
+                                logger = appContainer.logger,
+                                sessionStore = appContainer.sessionStore,
+                            ) as T
+                    }
+                }
+                val vm: DiagnosticsViewModel = viewModel(factory = factory)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            DiagnosticsUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
+                            DiagnosticsUiEvent.OpenDisclosure -> navController.navigate(DisclosureRoute)
+                            DiagnosticsUiEvent.OpenOemWizard -> navController.navigate(OemWizardRoute)
+                        }
+                    }
+                }
+
+                DiagnosticsScreen(uiState = uiState, onAction = vm::onAction)
+            }
             composable<PocketTestRoute> { PetaRoutePlaceholder(locale) }
             composable<TripStartRoute> { PetaRoutePlaceholder(locale) }
             composable<ActiveTripRoute> { PetaRoutePlaceholder(locale) }

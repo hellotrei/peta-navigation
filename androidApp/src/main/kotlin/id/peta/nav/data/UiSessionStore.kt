@@ -23,6 +23,9 @@ data class SessionReadiness(
     val notificationAccess: Boolean = false,
     val batteryUnrestricted: Boolean = false,
     val watchLinked: Boolean = false,
+    val mapsChannelReady: Boolean = false,
+    val appNotPaused: Boolean = false,
+    val liveUpdatesReady: Boolean = false,
 )
 
 data class SessionPreferences(
@@ -127,6 +130,11 @@ class UiSessionStore(
 
     fun setWatchLinked(linked: Boolean) {
         _state.update { it.copy(readiness = it.readiness.copy(watchLinked = linked)) }
+    }
+
+    /** Simulated readiness checks for UI preview until real system probes land. */
+    fun updateReadiness(transform: (SessionReadiness) -> SessionReadiness) {
+        _state.update { it.copy(readiness = transform(it.readiness)) }
     }
 
     /**
