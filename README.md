@@ -30,6 +30,8 @@ Aplikasi pendamping navigasi *turn-by-turn* lintas platform (**Android & iOS**) 
 
 ## 2. Arsitektur Sistem Dual-Mode & Tech Stack
 
+> Spesifikasi teknis mikro (*wire format* `NavLink v1.1`, *perceptual arrow matching*, *threading/memory budget*, *state restoration*, *thin backend* 4 endpoint, dan *CI guardrails*) tersedia di [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
+
 Karena Google Maps tidak menyediakan API publik untuk membaca sesi navigasi aktif dan sandbox iOS memblokir pembacaan notifikasi lintas aplikasi, sistem memakai **Dual-Mode Ingestion** yang bertemu di kontrak data tunggal **`CanonicalNavState`**.
 
 ```mermaid
