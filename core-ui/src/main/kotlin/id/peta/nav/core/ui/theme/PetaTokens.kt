@@ -44,6 +44,22 @@ object PetaColor {
     val BadgeCyan = Color(0xFF38D9E8)
     val BadgeSlate = Color(0xFFA0AAB8)
     val TrackOff = Color(0xFF3A424D)
+    val Divider = Color(0xFF1E2530)
+    val AccentOutlineSurface = Color(0xFF0D1914)
+    val NavBarSurface = Color(0xFF13181F)
+    val NavBarBorder = Color(0xFF2B3442)
+    val SheetBorder = Color(0xFF2E3847)
+    val SheetGrabber = Color(0xFF3D4859)
+    val WatchBezel = Color(0xFF627082)
+    val WatchScreen = Color(0xFF05080B)
+    val WatchScreenBorder = Color(0xFF1B232D)
+    val WatchCrown = Color(0xFF333D4A)
+    val WatchCrownBorder = Color(0xFF4A5666)
+    val WatchSideButton = Color(0xFF262F3A)
+    val WatchRoad = Color(0xFF151D27)
+    val WatchRoadAlt = Color(0xFF19222E)
+    val StopSurface = Color(0xFF1D242E)
+    val StopBorder = Color(0xFF384352)
 }
 
 object PetaDp {
@@ -59,6 +75,13 @@ object PetaDp {
     val badge = 34.dp
     val touchMin = 48.dp
     val bottomNavHeight = 66.dp
+    val bottomNavInset = 6.dp
+    val bottomNavMargin = 20.dp
+    val sheetGrabberWidth = 40.dp
+    val sheetGrabberHeight = 4.dp
+    val watchHero = 184.dp
+    val watchHeroScreen = 166.dp
+    val watchHeroStop = 20.dp
     val switchTrackWidth = 44.dp
     val switchTrackHeight = 26.dp
     val switchThumb = 20.dp
@@ -113,6 +136,26 @@ object PetaHudTypography {
         lineHeight = 52.sp,
         fontWeight = FontWeight.Bold,
         color = PetaColor.Accent,
+    )
+
+    /** Mobile preview hero styles, scaled down from the 384px watch HUD. */
+    val heroDistance = TextStyle(
+        fontSize = 18.sp,
+        lineHeight = 22.sp,
+        fontWeight = FontWeight.Bold,
+        color = PetaColor.Accent,
+    )
+    val heroStreet = TextStyle(
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = PetaColor.TextPrimary,
+    )
+    val heroEta = TextStyle(
+        fontSize = 10.sp,
+        lineHeight = 13.sp,
+        fontWeight = FontWeight.Normal,
+        color = PetaColor.TextSecondary,
     )
 }
 
