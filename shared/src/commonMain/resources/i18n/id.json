@@ -26,6 +26,13 @@
   "DISCLOSURE_NOTIF_TITLE": "Izin Akses Notifikasi",
   "DISCLOSURE_NOTIF_BODY": "Peta hanya membaca notifikasi navigasi aktif di RAM lokal untuk dikirim ke jam. Tidak ada nama jalan atau alamat yang disimpan maupun diunggah.",
   "DISCLOSURE_NOTIF_ACCEPT": "Lanjutkan",
+  "WELCOME_TITLE": "Navigasi di pergelangan",
+  "WELCOME_SUBTITLE": "Cocok untuk jam pintar populer dan jam generik, tanpa login.",
+  "WELCOME_CTA_CONNECT": "Hubungkan Smartwatch",
+  "WELCOME_OPTIONS_BRAND_TITLE": "Pilih merek jam lainnya",
+  "WELCOME_OPTIONS_REPOSTER_TITLE": "Mode Re-Poster Universal",
+  "WELCOME_OPTIONS_REPOSTER_SUBTITLE": "Untuk jam tanpa aplikasi pendamping",
+  "WELCOME_DEMO_CTA": "Belum punya jam? Coba Mode Demo",
   "WEAR_HUD_READY": "Siap Navigasi",
   "WEAR_HUD_WAITING": "Menunggu Rute",
   "COMMON_COMING_SOON": "Layar ini segera hadir."

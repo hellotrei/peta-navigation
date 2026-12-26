@@ -26,6 +26,13 @@
   "DISCLOSURE_NOTIF_TITLE": "Notification Access Disclosure",
   "DISCLOSURE_NOTIF_BODY": "Peta reads active turn-by-turn notifications strictly in local RAM to mirror to your watch. No street names or addresses are stored or uploaded.",
   "DISCLOSURE_NOTIF_ACCEPT": "Continue",
+  "WELCOME_TITLE": "Navigation on your wrist",
+  "WELCOME_SUBTITLE": "Works with any smartwatch, no login needed.",
+  "WELCOME_CTA_CONNECT": "Connect Smartwatch",
+  "WELCOME_OPTIONS_BRAND_TITLE": "Choose another watch brand",
+  "WELCOME_OPTIONS_REPOSTER_TITLE": "Universal Re-Poster Mode",
+  "WELCOME_OPTIONS_REPOSTER_SUBTITLE": "For watches without a companion app",
+  "WELCOME_DEMO_CTA": "No watch yet? Try Demo Mode",
   "WEAR_HUD_READY": "Nav Ready",
   "WEAR_HUD_WAITING": "Waiting for Route",
   "COMMON_COMING_SOON": "This screen is coming soon."

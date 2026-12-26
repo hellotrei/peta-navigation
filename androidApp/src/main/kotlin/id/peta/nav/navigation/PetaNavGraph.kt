@@ -33,6 +33,9 @@ import id.peta.nav.di.AppContainer
 import id.peta.nav.feature.home.HomeScreen
 import id.peta.nav.feature.home.HomeUiEvent
 import id.peta.nav.feature.home.HomeViewModel
+import id.peta.nav.feature.welcome.WelcomeScreen
+import id.peta.nav.feature.welcome.WelcomeUiEvent
+import id.peta.nav.feature.welcome.WelcomeViewModel
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.i18n.LangProvider
@@ -109,7 +112,36 @@ fun PetaNavGraph(appContainer: AppContainer) {
                     onAction = vm::onAction,
                 )
             }
-            composable<WelcomeRoute> { PetaRoutePlaceholder(locale) }
+            composable<WelcomeRoute> {
+                val factory = remember(appContainer) {
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            WelcomeViewModel(
+                                dispatchers = appContainer.dispatchers,
+                                logger = appContainer.logger,
+                            ) as T
+                    }
+                }
+                val vm: WelcomeViewModel = viewModel(factory = factory)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            WelcomeUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
+                            WelcomeUiEvent.OpenWatchBrand -> navController.navigate(WatchBrandRoute)
+                            WelcomeUiEvent.OpenReposterSettings -> navController.navigate(ReposterSettingsRoute)
+                            WelcomeUiEvent.OpenDemoMode -> navController.navigate(DemoModeRoute)
+                        }
+                    }
+                }
+
+                WelcomeScreen(
+                    uiState = uiState,
+                    onAction = vm::onAction,
+                )
+            }
             composable<NearbyWatchesRoute> { PetaRoutePlaceholder(locale) }
             composable<WatchBrandRoute> { PetaRoutePlaceholder(locale) }
             composable<DisclosureRoute> { PetaRoutePlaceholder(locale) }
