@@ -43,6 +43,7 @@ object PetaColor {
     val BadgePurple = Color(0xFFC084FC)
     val BadgeCyan = Color(0xFF38D9E8)
     val BadgeSlate = Color(0xFFA0AAB8)
+    val TrackOff = Color(0xFF3A424D)
 }
 
 object PetaDp {
@@ -53,9 +54,16 @@ object PetaDp {
     val xl = 24.dp
     val xxl = 32.dp
     val border = 1.dp
+    val icon = 24.dp
+    val iconStroke = 2.dp
     val badge = 34.dp
     val touchMin = 48.dp
     val bottomNavHeight = 66.dp
+    val switchTrackWidth = 44.dp
+    val switchTrackHeight = 26.dp
+    val switchThumb = 20.dp
+    val switchThumbInset = 3.dp
+    val switchThumbTravel = switchTrackWidth - switchThumb - switchThumbInset * 2
 }
 
 object PetaShapes {
