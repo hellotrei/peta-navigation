@@ -115,3 +115,12 @@ Seluruh developer & agent **wajib** mengikuti [`.agents/skills/dev-workflow/SKIL
 4. **Mandatory Linter & Checks:** Wajib lulus `./scripts/peta-guard.sh`, `:shared:jvmTest`, `compileDebugKotlin`, dan Android `lintDebug` (plus self-review `/ponytail-review`) sebelum membuka PR.
 5. **Approval Gate:** Semua perubahan masuk ke `main` **hanya melalui PR** dengan CI hijau & approval `@hellotrei` (`.github/CODEOWNERS`). Agent **dilarang self-merge**.
 6. **Local Hooks:** Pastikan `git config core.hooksPath .githooks` aktif di setiap clone.
+
+---
+
+## 8. Lightweight Application Guardrails
+
+Seluruh batas efisiensi & ukuran binary terdokumentasi di [`docs/LIGHTWEIGHT_GUARDRAILS.md`](./docs/LIGHTWEIGHT_GUARDRAILS.md) dan ditegakkan otomatis oleh `scripts/peta-guard.sh` + `scripts/size-guard.sh` di CI:
+- **Release Size Gate:** `androidApp` ≤ `35 MB`, `wearApp` ≤ `5 MB`, `iosApp` ≤ `45 MB`, `garmin-ciq` ≤ `200 KB` (R8 + `isShrinkResources` + `localeFilters = ["id", "en"]`).
+- **Dependency & Asset Ceiling:** Maks `25` library non-test di `gradle/libs.versions.toml`, zero hardcoded versions, mobile asset ≤ `200 KB`, wear asset ≤ `30 KB`, max `400` baris/file produksi.
+- **Runtime/Battery Bans:** Zero `GlobalScope`, `runBlocking`, `Thread.sleep`, `System.currentTimeMillis()` di domain/throttler/service, `.collectAsState()` (wajib `collectAsStateWithLifecycle()`), dan `basicMarquee` di Wear OS.

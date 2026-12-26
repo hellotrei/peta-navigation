@@ -17,8 +17,12 @@
 - [ ] `DispatcherProvider` & monotonic clock dipakai untuk concurrency/timeout
 - [ ] Zero-PII — `CanonicalNavState`/street/coords/URLs RAM-only, logging via `SafeLogger` saja
 
-## Size Gate Impact
-- Android AAB (≤ 35 MB): 
-- iOS IPA (≤ 45 MB): 
+## Lightweight & Size Gate Impact (`docs/LIGHTWEIGHT_GUARDRAILS.md`)
+- [ ] Zero `GlobalScope`, `runBlocking`, `Thread.sleep`, `.collectAsState()`, `basicMarquee`
+- [ ] Dependency non-test ≤ `25` & asset dalam batas (mobile ≤ `200 KB`, wear ≤ `30 KB`)
+- [ ] File produksi baru/berubah ≤ `400` baris
+- [ ] `./scripts/size-guard.sh --require-android` PASS (lampirkan angka CI bila menyentuh dep/asset/UI besar)
+- Android AAB/APK (≤ 35 MB): 
 - Wear OS APK (≤ 5 MB): 
+- iOS IPA (≤ 45 MB): 
 - Garmin `.prg` (≤ 200 KB): 

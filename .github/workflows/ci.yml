@@ -95,3 +95,7 @@ jobs:
           :androidApp:lintDebug
           :wearApp:lintDebug
           --no-daemon
+      - name: Build release APKs and enforce lightweight size budgets
+        run: |
+          ./gradlew :androidApp:assembleRelease :wearApp:assembleRelease --no-daemon
+          ./scripts/size-guard.sh --require-android
