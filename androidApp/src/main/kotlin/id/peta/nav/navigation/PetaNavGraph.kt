@@ -1,66 +1,164 @@
 package id.peta.nav.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import id.peta.nav.core.ui.component.PetaFloatingBottomNav
+import id.peta.nav.core.ui.component.PetaTab
+import id.peta.nav.core.ui.theme.PetaColor
+import id.peta.nav.core.ui.theme.PetaDp
 import id.peta.nav.di.AppContainer
 import id.peta.nav.feature.home.HomeScreen
 import id.peta.nav.feature.home.HomeUiEvent
 import id.peta.nav.feature.home.HomeViewModel
+import id.peta.nav.shared.i18n.AppLocale
+import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.i18n.LangProvider
-import kotlinx.serialization.Serializable
-
-@Serializable
-data object HomeRoute
 
 @Composable
 fun PetaNavGraph(appContainer: AppContainer) {
     val navController = rememberNavController()
+    val sessionState by appContainer.sessionStore.state.collectAsStateWithLifecycle()
+    val locale = sessionState.preferences.locale
+    val startDestination = remember(appContainer) {
+        PetaRoutes.startDestination(hasPairedWatch = appContainer.sessionStore.state.value.pairedWatch != null)
+    }
+    val currentTab = navController.currentBackStackEntryAsState().value?.destination?.petaTab()
 
-    NavHost(
-        navController = navController,
-        startDestination = HomeRoute,
-    ) {
-        composable<HomeRoute> {
-            val factory = remember(appContainer) {
-                object : ViewModelProvider.Factory {
-                    @Suppress("UNCHECKED_CAST")
-                    override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                        HomeViewModel(
-                            dispatchers = appContainer.dispatchers,
-                            clock = appContainer.clock,
-                            logger = appContainer.logger,
-                            oemManufacturer = appContainer.oemManufacturer,
-                        ) as T
-                }
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = PetaColor.Background,
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (currentTab != null) {
+                PetaFloatingBottomNav(
+                    selectedTab = currentTab,
+                    labels = mapOf(
+                        PetaTab.HOME to LangProvider.get(LangKeys.NAV_TAB_HOME, locale),
+                        PetaTab.CONNECTION to LangProvider.get(LangKeys.NAV_TAB_CONNECTION, locale),
+                        PetaTab.SETTINGS to LangProvider.get(LangKeys.NAV_TAB_SETTINGS, locale),
+                    ),
+                    onSelectTab = { tab ->
+                        navController.navigate(PetaRoutes.routeForTab(tab)) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
             }
-            val vm: HomeViewModel = viewModel(factory = factory)
-            val uiState by vm.uiState.collectAsStateWithLifecycle()
-            val snackbarHostState = remember { SnackbarHostState() }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            composable<HomeRoute> {
+                val factory = remember(appContainer) {
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            HomeViewModel(
+                                dispatchers = appContainer.dispatchers,
+                                clock = appContainer.clock,
+                                logger = appContainer.logger,
+                                oemManufacturer = appContainer.oemManufacturer,
+                            ) as T
+                    }
+                }
+                val vm: HomeViewModel = viewModel(factory = factory)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                val snackbarHostState = remember { SnackbarHostState() }
 
-            LaunchedEffect(vm, uiState.locale) {
-                vm.events.collect { event ->
-                    when (event) {
-                        is HomeUiEvent.ShowMessage -> {
-                            snackbarHostState.showSnackbar(LangProvider.get(event.key, uiState.locale))
+                LaunchedEffect(vm, uiState.locale) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            is HomeUiEvent.ShowMessage -> {
+                                snackbarHostState.showSnackbar(LangProvider.get(event.key, uiState.locale))
+                            }
                         }
                     }
                 }
-            }
 
-            HomeScreen(
-                uiState = uiState,
-                snackbarHostState = snackbarHostState,
-                onAction = vm::onAction,
+                HomeScreen(
+                    uiState = uiState,
+                    snackbarHostState = snackbarHostState,
+                    onAction = vm::onAction,
+                )
+            }
+            composable<WelcomeRoute> { PetaRoutePlaceholder(locale) }
+            composable<NearbyWatchesRoute> { PetaRoutePlaceholder(locale) }
+            composable<WatchBrandRoute> { PetaRoutePlaceholder(locale) }
+            composable<DisclosureRoute> { PetaRoutePlaceholder(locale) }
+            composable<ConnectionRoute> { PetaRoutePlaceholder(locale) }
+            composable<SettingsRoute> { PetaRoutePlaceholder(locale) }
+            composable<OemWizardRoute> { PetaRoutePlaceholder(locale) }
+            composable<DiagnosticsRoute> { PetaRoutePlaceholder(locale) }
+            composable<PocketTestRoute> { PetaRoutePlaceholder(locale) }
+            composable<TripStartRoute> { PetaRoutePlaceholder(locale) }
+            composable<ActiveTripRoute> { PetaRoutePlaceholder(locale) }
+            composable<ArrivalSummaryRoute> { PetaRoutePlaceholder(locale) }
+            composable<PaywallRoute> { PetaRoutePlaceholder(locale) }
+            composable<GuidanceSettingsRoute> { PetaRoutePlaceholder(locale) }
+            composable<WatchDisplaySettingsRoute> { PetaRoutePlaceholder(locale) }
+            composable<ReposterSettingsRoute> { PetaRoutePlaceholder(locale) }
+            composable<LanguageSettingsRoute> { PetaRoutePlaceholder(locale) }
+            composable<PrivacySettingsRoute> { PetaRoutePlaceholder(locale) }
+            composable<OtaUpdatesRoute> { PetaRoutePlaceholder(locale) }
+            composable<AboutRoute> { PetaRoutePlaceholder(locale) }
+            composable<DemoModeRoute> { PetaRoutePlaceholder(locale) }
+        }
+    }
+}
+
+private fun NavDestination.petaTab(): PetaTab? = when {
+    hasRoute<HomeRoute>() -> PetaTab.HOME
+    hasRoute<ConnectionRoute>() -> PetaTab.CONNECTION
+    hasRoute<SettingsRoute>() -> PetaTab.SETTINGS
+    else -> null
+}
+
+// ponytail: shared placeholder until each [UI-06]-[UI-25] issue swaps in its real screen
+@Composable
+private fun PetaRoutePlaceholder(locale: AppLocale, modifier: Modifier = Modifier) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = PetaColor.Background,
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(PetaDp.lg),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = LangProvider.get(LangKeys.COMMON_COMING_SOON, locale),
+                style = MaterialTheme.typography.bodyMedium,
+                color = PetaColor.TextSecondary,
             )
         }
     }

@@ -197,6 +197,43 @@ class UiSessionStoreTest {
     }
 
     @Test
+    fun `on app resumed is a no-op before pairing`() {
+        val logger = FakeLogger()
+        val store = store(logger = logger)
+
+        store.onAppResumed()
+
+        assertTrue(logger.records.isEmpty())
+    }
+
+    @Test
+    fun `on app resumed logs watch link dropped for unlinked paired watch`() {
+        val logger = FakeLogger()
+        val store = store(logger = logger)
+        store.pairWatch("watch-01", WatchBrand.WEAR_OS, "Jam", 247)
+        store.setWatchLinked(false)
+        logger.records.clear()
+
+        store.onAppResumed()
+
+        assertEquals(1, logger.records.size)
+        assertEquals("WATCH_LINK_DROPPED", logger.records.single().code)
+        assertEquals(LogCategory.LIFECYCLE, logger.records.single().category)
+    }
+
+    @Test
+    fun `on app resumed stays quiet while paired watch stays linked`() {
+        val logger = FakeLogger()
+        val store = store(logger = logger)
+        store.pairWatch("watch-01", WatchBrand.WEAR_OS, "Jam", 247)
+        logger.records.clear()
+
+        store.onAppResumed()
+
+        assertTrue(logger.records.isEmpty())
+    }
+
+    @Test
     fun `restart demo resets step index and sequence`() {
         val store = store()
         store.startDemo(DemoRouteCatalog.CITY_MULTI_TURN)

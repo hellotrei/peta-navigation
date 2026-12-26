@@ -27,5 +27,6 @@
   "DISCLOSURE_NOTIF_BODY": "Peta hanya membaca notifikasi navigasi aktif di RAM lokal untuk dikirim ke jam. Tidak ada nama jalan atau alamat yang disimpan maupun diunggah.",
   "DISCLOSURE_NOTIF_ACCEPT": "Lanjutkan",
   "WEAR_HUD_READY": "Siap Navigasi",
-  "WEAR_HUD_WAITING": "Menunggu Rute"
+  "WEAR_HUD_WAITING": "Menunggu Rute",
+  "COMMON_COMING_SOON": "Layar ini segera hadir."
 }

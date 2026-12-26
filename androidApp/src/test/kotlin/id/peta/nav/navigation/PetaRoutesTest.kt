@@ -1,0 +1,60 @@
+package id.peta.nav.navigation
+
+import id.peta.nav.core.ui.component.PetaTab
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class PetaRoutesTest {
+
+    @Test
+    fun `first launch starts at welcome route`() {
+        assertEquals(WelcomeRoute, PetaRoutes.startDestination(hasPairedWatch = false))
+    }
+
+    @Test
+    fun `paired watch starts at home route`() {
+        assertEquals(HomeRoute, PetaRoutes.startDestination(hasPairedWatch = true))
+    }
+
+    @Test
+    fun `bottom nav shows only on top level tabs`() {
+        assertEquals(PetaTab.HOME, PetaRoutes.topLevelTab(HomeRoute))
+        assertEquals(PetaTab.CONNECTION, PetaRoutes.topLevelTab(ConnectionRoute))
+        assertEquals(PetaTab.SETTINGS, PetaRoutes.topLevelTab(SettingsRoute))
+    }
+
+    @Test
+    fun `bottom nav hides on secondary and onboarding routes`() {
+        val hiddenRoutes = listOf(
+            WelcomeRoute,
+            NearbyWatchesRoute,
+            WatchBrandRoute,
+            DisclosureRoute,
+            OemWizardRoute,
+            DiagnosticsRoute,
+            PocketTestRoute,
+            TripStartRoute,
+            ActiveTripRoute,
+            ArrivalSummaryRoute,
+            PaywallRoute,
+            GuidanceSettingsRoute,
+            WatchDisplaySettingsRoute,
+            ReposterSettingsRoute,
+            LanguageSettingsRoute,
+            PrivacySettingsRoute,
+            OtaUpdatesRoute,
+            AboutRoute,
+            DemoModeRoute,
+            null,
+        )
+        hiddenRoutes.forEach { route -> assertNull("tab should hide for $route", PetaRoutes.topLevelTab(route)) }
+    }
+
+    @Test
+    fun `tab routes round trip through top level predicate`() {
+        PetaTab.entries.forEach { tab ->
+            assertEquals(tab, PetaRoutes.topLevelTab(PetaRoutes.routeForTab(tab)))
+        }
+    }
+}

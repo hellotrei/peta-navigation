@@ -39,6 +39,7 @@ enum class LangKeys {
     DISCLOSURE_NOTIF_ACCEPT,
     WEAR_HUD_READY,
     WEAR_HUD_WAITING,
+    COMMON_COMING_SOON,
 }
 
 object LangProvider {

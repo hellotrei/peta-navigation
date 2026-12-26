@@ -31,4 +31,5 @@ internal fun enStrings(key: LangKeys): String = when (key) {
     LangKeys.DISCLOSURE_NOTIF_ACCEPT -> "Continue"
     LangKeys.WEAR_HUD_READY -> "Nav Ready"
     LangKeys.WEAR_HUD_WAITING -> "Waiting for Route"
+    LangKeys.COMMON_COMING_SOON -> "This screen is coming soon."
 }

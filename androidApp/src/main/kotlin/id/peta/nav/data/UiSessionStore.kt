@@ -111,6 +111,21 @@ class UiSessionStore(
         _state.update { it.copy(readiness = it.readiness.copy(watchLinked = linked)) }
     }
 
+    /**
+     * Non-blocking onResume probe: logs an anonymous event when a paired watch
+     * is no longer reported linked. Safe before pairing.
+     */
+    fun onAppResumed() {
+        val current = _state.value
+        if (current.pairedWatch != null && !current.readiness.watchLinked) {
+            logger.event(
+                LogCategory.LIFECYCLE,
+                "WATCH_LINK_DROPPED",
+                mapOf("mono_ms" to clock.nowMs()),
+            )
+        }
+    }
+
     fun updatePreferences(transform: (SessionPreferences) -> SessionPreferences) {
         _state.update { it.copy(preferences = transform(it.preferences)) }
     }

@@ -31,4 +31,5 @@ internal fun idStrings(key: LangKeys): String = when (key) {
     LangKeys.DISCLOSURE_NOTIF_ACCEPT -> "Lanjutkan"
     LangKeys.WEAR_HUD_READY -> "Siap Navigasi"
     LangKeys.WEAR_HUD_WAITING -> "Menunggu Rute"
+    LangKeys.COMMON_COMING_SOON -> "Layar ini segera hadir."
 }
