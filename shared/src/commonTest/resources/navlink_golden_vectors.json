@@ -45,5 +45,57 @@
       "5902010b2800000020030000030003010b42756e",
       "7912646172616e2048496e4b"
     ]
+  },
+  {
+    "name": "full_nav_max_23b_street_3chunks",
+    "kind": "FULL_NAV",
+    "msgId": 12,
+    "maneuver": "SHARP_RIGHT",
+    "distToTurnMeters": 250,
+    "remainingDistMeters": 8900,
+    "etaMinutes": 18,
+    "haptic": "RIGHT",
+    "flags": 1,
+    "streetName": "Jl. Jenderal Sudirman 1",
+    "expectedInnerHex": "0107fa000000c422000012000201174a6c2e204a656e646572616c2053756469726d616e2031a4e7",
+    "expectedChunksHex": [
+      "5c030107fa000000c422000012000201174a6c2e",
+      "6c13204a656e646572616c2053756469726d616e",
+      "7c232031a4e7"
+    ]
+  },
+  {
+    "name": "status_rerouting",
+    "kind": "STATUS_EVENT",
+    "msgId": 13,
+    "flags": 2,
+    "haptic": "NONE",
+    "expectedInnerHex": "030200aef3",
+    "expectedChunksHex": [
+      "4d01030200aef3"
+    ]
+  },
+  {
+    "name": "status_nav_ended",
+    "kind": "STATUS_EVENT",
+    "msgId": 14,
+    "flags": 8,
+    "haptic": "NONE",
+    "expectedInnerHex": "030800651c",
+    "expectedChunksHex": [
+      "4e01030800651c"
+    ]
+  },
+  {
+    "name": "ping_test_pocket_lock",
+    "kind": "PING_TEST",
+    "msgId": 15,
+    "nonce": 42,
+    "maneuver": "TURN_RIGHT",
+    "haptic": "RIGHT",
+    "expectedInnerHex": "042a0006020b4d",
+    "expectedChunksHex": [
+      "4f01042a0006020b4d"
+    ]
   }
 ]

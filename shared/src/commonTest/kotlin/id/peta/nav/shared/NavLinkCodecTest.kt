@@ -96,4 +96,43 @@ class NavLinkCodecTest {
         assertTrue(decoded.streetName.encodeToByteArray().size <= NavLinkCodec.MAX_STREET_BYTES)
         assertTrue(decoded.streetName.all { it != '\uFFFD' })
     }
+
+    @Test
+    fun `status event and ping test round trip in single chunk`() {
+        val statusBytes = NavLinkCodec.encodeStatusEvent(NavStateFlags.REROUTING, HapticCode.NONE)
+        assertEquals(NavLinkCodec.STATUS_EVENT_SIZE, statusBytes.size)
+        val statusChunks = NavLinkChunker.chunk(statusBytes, msgId = 13, mtu = 20)
+        assertEquals(1, statusChunks.size)
+        val status = assertIs<NavLinkFrame.StatusEvent>(NavLinkCodec.decode(statusBytes))
+        assertEquals(NavStateFlags.REROUTING, status.flags)
+        assertEquals(HapticCode.NONE, status.haptic)
+
+        val pingBytes = NavLinkCodec.encodePingTest(nonce = 42u, maneuver = ManeuverCode.TURN_RIGHT, haptic = HapticCode.RIGHT)
+        assertEquals(NavLinkCodec.PING_TEST_SIZE, pingBytes.size)
+        val pingChunks = NavLinkChunker.chunk(pingBytes, msgId = 15, mtu = 20)
+        assertEquals(1, pingChunks.size)
+        val ping = assertIs<NavLinkFrame.PingTest>(NavLinkCodec.decode(pingBytes))
+        assertEquals(42u.toUShort(), ping.nonce)
+        assertEquals(ManeuverCode.TURN_RIGHT, ping.maneuver)
+        assertEquals(HapticCode.RIGHT, ping.haptic)
+    }
+
+    @Test
+    fun `short or unknown opcode frame returns null`() {
+        assertNull(NavLinkCodec.decode(byteArrayOf(0x03, 0x01, 0x00, 0x00)))
+        val unknown = byteArrayOf(0x7F, 0x00, 0x00, 0x00, 0x00)
+        assertNull(NavLinkCodec.decode(unknown))
+    }
+
+    @Test
+    fun `reassembler discards stale chunks after monotonic timeout`() {
+        val chunks = NavLinkChunker.chunk(NavLinkCodec.encodeFullNav(sampleState(streetName = "Jl. Jenderal Sudirman 1")), msgId = 7, mtu = 20)
+        assertEquals(3, chunks.size)
+        val reassembler = NavLinkReassembler(timeoutMs = 1_500L)
+
+        assertNull(reassembler.accept(chunks[0], nowMonoMs = 0L))
+        assertNull(reassembler.accept(chunks[1], nowMonoMs = 200L))
+        // Exceed 1500ms timeout before last chunk arrives -> must reset and stay incomplete
+        assertNull(reassembler.accept(chunks[2], nowMonoMs = 2_000L))
+    }
 }
