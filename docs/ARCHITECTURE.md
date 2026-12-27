@@ -188,7 +188,7 @@ Cukup **1 layanan ringan** (Cloudflare Workers atau Go/Hono + Postgres + R2/CDN)
 
 ## 7. UI/UX Design Pattern & Visual Baseline (Locked)
 
-Acuan resmi awal *design pattern* dan *component library* **Peta Navigation** dikunci di [`design/peta-navigation-ui.figcraft`](../design/peta-navigation-ui.figcraft) (**4 halaman**, **17 native `PetaTokens` variables**), tersinkronisasi 1:1 dengan `:core-ui` (`PetaTokens.kt`, `PetaComponents.kt`) dan `iosApp/CoreUI`.
+Acuan resmi awal *design pattern* dan *component library* **Peta Navigation** dikunci di [`design/peta-navigation-ui.figcraft`](../design/peta-navigation-ui.figcraft) (**5 halaman**, **17 native `PetaTokens` variables**), tersinkronisasi 1:1 dengan `:core-ui` (`PetaTokens.kt`, `PetaComponents.kt`) dan `iosApp/CoreUI`.
 
 ### 7.1 Kontrak Sistem Visual (`PetaTokens`)
 - **Canvas & Surfaces:** Dark OLED pitch black (`#000000`), grouped cards (`#111418`, radius `20dp`, hairline border `1dp` `#2B323D`), elevated modal sheets (`#181D24` / `#1A1F26`, radius `28–30dp`).
@@ -221,7 +221,17 @@ Acuan resmi awal *design pattern* dan *component library* **Peta Navigation** di
 | **11** | **Watch Display · Mode Peta (Kotak)** | `Rute Peta` · mode `Peta` pada bezel squircle (`HUAWEI Watch Fit 3`) dengan peta vektor gelap + grid penuh `Sesuaikan Tampilan` (`Mode & Peta`, `Teks & Warna`, `Info di Layar`, `Getaran Belokan`, `Hemat Layar`, `Satuan Jarak`). |
 | **12** | **Pilih Model Jam (Modal)** | Modal multi-brand (`Wear OS`, `Garmin Connect IQ`, `HUAWEI & Amazfit`) dengan pemilih bentuk `Bulat`/`Kotak`, indikator aktif emerald, tombol `×` & scroll hint `⌄` terpisah tanpa tabrakan teks. |
 
-### 7.5 Aturan Wajib Design Pattern untuk Contributor
+### 7.5 Customization, Guides & Edge-Case States Terkunci (`Page 5: 05 — Customization & Guides`)
+| # | Layar (`390×844`) | Peran & Fokus Utama |
+| :--- | :--- | :--- |
+| **13** | **Teks & Warna** | Mini preview OLED bulat, ukuran teks (`Normal`/`Besar`), 4 aksen kontras tinggi (`Emerald`, `Cyan`, `Amber`, `Putih`), toggle `Nama jalan 2 baris` & `Huruf tebal pada jarak`. |
+| **14** | **Info di Layar** | Checklist 5 elemen `CanonicalNavState` (jam, ETA, sisa jarak, urutan belokan, badge pengingat getar `150m/40m`) + panduan keterbacaan `≤ 2 detik`. |
+| **15** | **Mode & Peta *(Fase 1B)*** | Preview peta squircle + kompas `U`, orientasi (`Ikuti Arah`/`Utara di Atas`), zoom (`Jauh`/`Sedang`/`Dekat`), gaya (`Gelap`/`Kontras`/`Hemat`), auto-AOD & sembunyikan label kecil. |
+| **16** | **Panduan Bergambar (OEM)** | Tab merek (`Xiaomi`, `Samsung`, `OPPO`, `vivo`), ilustrasi layar baterai ponsel dengan sorotan `Tanpa batasan` & tap target bersih, langkah `1/3`, CTA `Lewati` / `Lanjut`. |
+| **17** | **Status & Pemulihan** | 4 kartu nyata ramah pengguna awam: `Izin notifikasi mati`, `Koneksi jam terputus`, `Aturan baca dikembalikan` (`Aman · v1.0`), dan empty state `Belum ada jam terpasang`. |
+| **18** | **Pratinjau Penuh *(Bulat & Kotak)*** | Switch `Bulat`/`Kotak`/`AOD`, hero preview `256×256`, thumbnail selector 4 gaya (`Ringkas`, `Jalur`, `Kapsul`, `Dial`), kartu paritas kotak/AOD, CTA `Uji Getar` & `Putar Simulasi`. |
+
+### 7.6 Aturan Wajib Design Pattern untuk Contributor
 1. **Center-to-Center Icon Box:** Seluruh ikon vektor wajib berada dalam frame `24×24` dengan pusat geometri tepat di `(12, 12)`. Offset di dalam badge lingkaran dihitung otomatis: `(badgeSize - 24 * iconScale) / 2`.
 2. **Satu Ikon Unik per Menu:** Dilarang menduplikasi ikon yang sama pada baris menu berbeda di satu layar (contoh: `Pengaturan` memiliki 9 ikon berbeda untuk 9 baris).
 3. **Copywriting Ramah User Awam (`LangKeys`):** Istilah teknis internal (`Ed25519`, `AOD`, `Zero-PII`, `LangKeys`, `NavLink`, `OTA`) hanya boleh tampil di dokumentasi/halaman diagnostik — label menu utama wajib memakai Bahasa Indonesia sehari-hari (mis. `Bahasa & Tampilan`, `Privasi & Keamanan`, `Pembaruan Otomatis`, `Agar Koneksi Tetap Stabil`).
