@@ -36,10 +36,7 @@ fun NavGraphBuilder.pocketTestDestination(navController: NavController, appConta
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    PocketTestUiEvent.OpenHome -> navController.navigate(HomeRoute) {
-                        popUpTo(HomeRoute) { inclusive = true }
-                        launchSingleTop = true
-                    }
+                    PocketTestUiEvent.OpenHome -> navController.resetToHome()
                 }
             }
         }

@@ -1,5 +1,6 @@
 package id.peta.nav.feature.connection
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import id.peta.nav.core.ui.component.PetaAccentOutlineButton
 import id.peta.nav.core.ui.component.PetaBadgeIcon
@@ -89,6 +91,7 @@ fun ConnectionScreen(
                     title = t(LangKeys.CONN_PHONE_WARNING_TITLE),
                     body = t(LangKeys.CONN_PHONE_WARNING_BODY),
                     accent = PetaColor.StatusWarn,
+                    onClick = { onAction(ConnectionUiAction.OpenRecovery) },
                 )
             }
             if (uiState.linkDropped) {
@@ -96,6 +99,7 @@ fun ConnectionScreen(
                     title = t(LangKeys.CONN_LINK_DROPPED_TITLE),
                     body = t(LangKeys.CONN_LINK_DROPPED_BODY),
                     accent = PetaColor.StatusError,
+                    onClick = { onAction(ConnectionUiAction.OpenRecovery) },
                 )
             }
 
@@ -185,8 +189,9 @@ private fun ConnectionNoticeCard(
     title: String,
     body: String,
     accent: Color,
+    onClick: () -> Unit,
 ) {
-    PetaCard {
+    PetaCard(modifier = Modifier.clickable(role = Role.Button, onClick = onClick)) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,

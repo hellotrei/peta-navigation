@@ -36,7 +36,7 @@ fun NavGraphBuilder.demoModeDestination(navController: NavController, appContain
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    DemoModeUiEvent.Dismiss -> navController.popBackStack()
+                    DemoModeUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }

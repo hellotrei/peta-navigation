@@ -39,6 +39,7 @@ sealed interface ConnectionUiAction {
     data object OpenWatchPicker : ConnectionUiAction
     data object OpenOemWizard : ConnectionUiAction
     data object OpenIllustratedGuide : ConnectionUiAction
+    data object OpenRecovery : ConnectionUiAction
     data object RunPocketPing : ConnectionUiAction
     data class SetReposterEnabled(val enabled: Boolean) : ConnectionUiAction
 }
@@ -49,4 +50,5 @@ sealed interface ConnectionUiEvent {
     data object OpenPocketTest : ConnectionUiEvent
     data object OpenDisclosure : ConnectionUiEvent
     data object OpenIllustratedGuide : ConnectionUiEvent
+    data object OpenRecovery : ConnectionUiEvent
 }

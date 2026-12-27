@@ -37,7 +37,7 @@ fun NavGraphBuilder.activeTripDestination(navController: NavController, appConta
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    ActiveTripUiEvent.ArrivalSummary -> navController.navigate(ArrivalSummaryRoute)
+                    ActiveTripUiEvent.ArrivalSummary -> navController.navigateSingleTop(ArrivalSummaryRoute)
                 }
             }
         }

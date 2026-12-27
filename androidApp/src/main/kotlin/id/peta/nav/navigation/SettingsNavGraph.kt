@@ -57,15 +57,15 @@ fun NavGraphBuilder.settingsDestination(navController: NavController, appContain
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    SettingsUiEvent.OpenPaywall -> navController.navigate(PaywallRoute)
-                    SettingsUiEvent.OpenGuidance -> navController.navigate(GuidanceSettingsRoute)
-                    SettingsUiEvent.OpenWatchDisplay -> navController.navigate(WatchDisplaySettingsRoute)
-                    SettingsUiEvent.OpenReposter -> navController.navigate(ReposterSettingsRoute)
-                    SettingsUiEvent.OpenStability -> navController.navigate(DiagnosticsRoute)
-                    SettingsUiEvent.OpenLanguage -> navController.navigate(LanguageSettingsRoute)
-                    SettingsUiEvent.OpenPrivacy -> navController.navigate(PrivacySettingsRoute)
-                    SettingsUiEvent.OpenUpdates -> navController.navigate(OtaUpdatesRoute)
-                    SettingsUiEvent.OpenAbout -> navController.navigate(AboutRoute)
+                    SettingsUiEvent.OpenPaywall -> navController.navigateSingleTop(PaywallRoute)
+                    SettingsUiEvent.OpenGuidance -> navController.navigateSingleTop(GuidanceSettingsRoute)
+                    SettingsUiEvent.OpenWatchDisplay -> navController.navigateSingleTop(WatchDisplaySettingsRoute)
+                    SettingsUiEvent.OpenReposter -> navController.navigateSingleTop(ReposterSettingsRoute)
+                    SettingsUiEvent.OpenStability -> navController.navigateSingleTop(DiagnosticsRoute)
+                    SettingsUiEvent.OpenLanguage -> navController.navigateSingleTop(LanguageSettingsRoute)
+                    SettingsUiEvent.OpenPrivacy -> navController.navigateSingleTop(PrivacySettingsRoute)
+                    SettingsUiEvent.OpenUpdates -> navController.navigateSingleTop(OtaUpdatesRoute)
+                    SettingsUiEvent.OpenAbout -> navController.navigateSingleTop(AboutRoute)
                 }
             }
         }
@@ -99,7 +99,7 @@ fun NavGraphBuilder.guidanceSettingsDestination(navController: NavController, ap
                 when (event) {
                     // ponytail: simulated vibration until the paired watch haptic transport lands
                     is GuidanceSettingsUiEvent.Vibrate -> Unit
-                    GuidanceSettingsUiEvent.Dismiss -> navController.popBackStack()
+                    GuidanceSettingsUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }
@@ -131,13 +131,13 @@ fun NavGraphBuilder.watchDisplaySettingsDestination(navController: NavController
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    WatchDisplayUiEvent.OpenFullPreview -> navController.navigate(FullWatchPreviewRoute)
-                    WatchDisplayUiEvent.OpenTextColor -> navController.navigate(TextColorSettingsRoute)
-                    WatchDisplayUiEvent.OpenScreenInfo -> navController.navigate(ScreenInfoSettingsRoute)
-                    WatchDisplayUiEvent.OpenMapMode -> navController.navigate(MapModeSettingsRoute)
-                    WatchDisplayUiEvent.OpenDemoPreview -> navController.navigate(DemoModeRoute)
-                    WatchDisplayUiEvent.OpenGuidance -> navController.navigate(GuidanceSettingsRoute)
-                    WatchDisplayUiEvent.Dismiss -> navController.popBackStack()
+                    WatchDisplayUiEvent.OpenFullPreview -> navController.navigateSingleTop(FullWatchPreviewRoute)
+                    WatchDisplayUiEvent.OpenTextColor -> navController.navigateSingleTop(TextColorSettingsRoute)
+                    WatchDisplayUiEvent.OpenScreenInfo -> navController.navigateSingleTop(ScreenInfoSettingsRoute)
+                    WatchDisplayUiEvent.OpenMapMode -> navController.navigateSingleTop(MapModeSettingsRoute)
+                    WatchDisplayUiEvent.OpenDemoPreview -> navController.navigateSingleTop(DemoModeRoute)
+                    WatchDisplayUiEvent.OpenGuidance -> navController.navigateSingleTop(GuidanceSettingsRoute)
+                    WatchDisplayUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }
@@ -169,7 +169,7 @@ fun NavGraphBuilder.reposterSettingsDestination(navController: NavController, ap
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    ReposterSettingsUiEvent.Dismiss -> navController.popBackStack()
+                    ReposterSettingsUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }
@@ -201,7 +201,7 @@ fun NavGraphBuilder.languageSettingsDestination(navController: NavController, ap
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    LanguageSettingsUiEvent.Dismiss -> navController.popBackStack()
+                    LanguageSettingsUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }
@@ -233,7 +233,7 @@ fun NavGraphBuilder.privacySettingsDestination(navController: NavController, app
         LaunchedEffect(vm) {
             vm.privacyEvents.collect { event ->
                 when (event) {
-                    PrivacySettingsUiEvent.Dismiss -> navController.popBackStack()
+                    PrivacySettingsUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }
@@ -265,7 +265,7 @@ fun NavGraphBuilder.otaUpdatesDestination(navController: NavController, appConta
         LaunchedEffect(vm) {
             vm.otaEvents.collect { event ->
                 when (event) {
-                    OtaUpdatesUiEvent.Dismiss -> navController.popBackStack()
+                    OtaUpdatesUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }
@@ -297,7 +297,7 @@ fun NavGraphBuilder.aboutDestination(navController: NavController, appContainer:
         LaunchedEffect(vm) {
             vm.aboutEvents.collect { event ->
                 when (event) {
-                    AboutUiEvent.Dismiss -> navController.popBackStack()
+                    AboutUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }

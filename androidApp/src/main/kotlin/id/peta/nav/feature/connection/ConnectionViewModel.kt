@@ -49,6 +49,10 @@ class ConnectionViewModel(
                 logger.event(LogCategory.LIFECYCLE, "NAVLINK_GUIDE_OPENED")
                 emit(ConnectionUiEvent.OpenIllustratedGuide)
             }
+            ConnectionUiAction.OpenRecovery -> {
+                logger.event(LogCategory.LIFECYCLE, "RECOVERY_OPENED")
+                emit(ConnectionUiEvent.OpenRecovery)
+            }
             ConnectionUiAction.RunPocketPing -> {
                 logger.event(LogCategory.DIAGNOSTICS, "PING_REQUESTED", mapOf("mono_ms" to clock.nowMs()))
                 emit(ConnectionUiEvent.OpenPocketTest)

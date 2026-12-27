@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import id.peta.nav.di.AppContainer
@@ -37,10 +36,7 @@ fun NavGraphBuilder.arrivalSummaryDestination(navController: NavController, appC
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    ArrivalSummaryUiEvent.ReturnHome -> navController.navigate(HomeRoute) {
-                        popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
-                        launchSingleTop = true
-                    }
+                    ArrivalSummaryUiEvent.ReturnHome -> navController.resetToHome()
                 }
             }
         }

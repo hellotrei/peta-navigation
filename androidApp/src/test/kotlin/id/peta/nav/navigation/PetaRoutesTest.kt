@@ -87,4 +87,12 @@ class PetaRoutesTest {
             PetaRoutes.mirroringDestination(notificationAccess = true, hasActiveTrip = false),
         )
     }
+
+    @Test
+    fun `nav transition durations stay snappy and ordered`() {
+        assertEquals(false, PetaNavTransitions.isTabSwitch(null, null))
+        assertEquals(true, PetaNavTransitions.TAB_FADE_MS in 120..220)
+        assertEquals(true, PetaNavTransitions.PUSH_MS in 180..300)
+        assertEquals(true, PetaNavTransitions.BAR_EXIT_MS <= PetaNavTransitions.BAR_ENTER_MS)
+    }
 }

@@ -66,7 +66,7 @@ fun NavGraphBuilder.watchCustomizationDestinations(navController: NavController,
                 when (event) {
                     IllustratedGuideUiEvent.Finished,
                     IllustratedGuideUiEvent.Dismiss,
-                    -> navController.popBackStack()
+                    -> navController.safePopBackStack()
                 }
             }
         }
@@ -91,10 +91,10 @@ fun NavGraphBuilder.watchCustomizationDestinations(navController: NavController,
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
-                    RecoveryStatusUiEvent.OpenDisclosure -> navController.navigate(DisclosureRoute)
-                    RecoveryStatusUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
-                    RecoveryStatusUiEvent.OpenDemoMode -> navController.navigate(DemoModeRoute)
-                    RecoveryStatusUiEvent.Dismiss -> navController.popBackStack()
+                    RecoveryStatusUiEvent.OpenDisclosure -> navController.navigateSingleTop(DisclosureRoute)
+                    RecoveryStatusUiEvent.OpenNearbyWatches -> navController.navigateSingleTop(NearbyWatchesRoute)
+                    RecoveryStatusUiEvent.OpenDemoMode -> navController.navigateSingleTop(DemoModeRoute)
+                    RecoveryStatusUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }
@@ -131,9 +131,9 @@ private fun HandleCustomizationEvents(
     LaunchedEffect(vm) {
         vm.events.collect { event ->
             when (event) {
-                WatchCustomizationUiEvent.OpenGuidance -> navController.navigate(GuidanceSettingsRoute)
-                WatchCustomizationUiEvent.OpenDemoMode -> navController.navigate(DemoModeRoute)
-                WatchCustomizationUiEvent.Dismiss -> navController.popBackStack()
+                WatchCustomizationUiEvent.OpenGuidance -> navController.navigateSingleTop(GuidanceSettingsRoute)
+                WatchCustomizationUiEvent.OpenDemoMode -> navController.navigateSingleTop(DemoModeRoute)
+                WatchCustomizationUiEvent.Dismiss -> navController.safePopBackStack()
             }
         }
     }

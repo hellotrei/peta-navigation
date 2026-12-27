@@ -38,14 +38,14 @@ fun NavGraphBuilder.tripStartDestination(navController: NavController, appContai
             vm.events.collect { event ->
                 when (event) {
                     // ponytail: handoff lands on the mirroring screen; real Maps intent lands with the mirroring service
-                    TripStartUiEvent.LaunchMapsHandoff -> navController.navigate(
+                    TripStartUiEvent.LaunchMapsHandoff -> navController.navigateSingleTop(
                         if (appContainer.sessionStore.state.value.readiness.notificationAccess) {
                             ActiveTripRoute
                         } else {
                             DisclosureRoute
                         },
                     )
-                    TripStartUiEvent.OpenActiveTrip -> navController.navigate(ActiveTripRoute)
+                    TripStartUiEvent.OpenActiveTrip -> navController.navigateSingleTop(ActiveTripRoute)
                 }
             }
         }

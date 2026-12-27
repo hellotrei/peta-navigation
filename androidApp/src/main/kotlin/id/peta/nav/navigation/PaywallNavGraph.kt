@@ -37,7 +37,7 @@ fun NavGraphBuilder.paywallDestination(navController: NavController, appContaine
                 when (event) {
                     is PaywallUiEvent.EntitlementSimulated -> Unit
                     PaywallUiEvent.RestoreRequested -> Unit
-                    PaywallUiEvent.Dismiss -> navController.popBackStack()
+                    PaywallUiEvent.Dismiss -> navController.safePopBackStack()
                 }
             }
         }

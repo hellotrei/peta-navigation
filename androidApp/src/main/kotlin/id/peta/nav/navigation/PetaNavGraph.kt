@@ -1,5 +1,11 @@
 package id.peta.nav.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,7 +21,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -66,21 +71,21 @@ fun PetaNavGraph(appContainer: AppContainer) {
         containerColor = PetaColor.Background,
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            if (currentTab != null) {
+            AnimatedVisibility(
+                visible = currentTab != null,
+                enter = fadeIn(tween(PetaNavTransitions.BAR_ENTER_MS)) +
+                    slideInVertically(tween(PetaNavTransitions.BAR_ENTER_MS)) { it / 2 },
+                exit = fadeOut(tween(PetaNavTransitions.BAR_EXIT_MS)) +
+                    slideOutVertically(tween(PetaNavTransitions.BAR_EXIT_MS)) { it / 2 },
+            ) {
                 PetaFloatingBottomNav(
-                    selectedTab = currentTab,
+                    selectedTab = currentTab ?: PetaTab.HOME,
                     labels = mapOf(
                         PetaTab.HOME to LangProvider.get(LangKeys.NAV_TAB_HOME, locale),
                         PetaTab.CONNECTION to LangProvider.get(LangKeys.NAV_TAB_CONNECTION, locale),
                         PetaTab.SETTINGS to LangProvider.get(LangKeys.NAV_TAB_SETTINGS, locale),
                     ),
-                    onSelectTab = { tab ->
-                        navController.navigate(PetaRoutes.routeForTab(tab)) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onSelectTab = { tab -> navController.navigateToTab(tab) },
                 )
             }
         },
@@ -89,6 +94,10 @@ fun PetaNavGraph(appContainer: AppContainer) {
             navController = navController,
             startDestination = startDestination,
             modifier = Modifier.padding(innerPadding),
+            enterTransition = { PetaNavTransitions.enter(this) },
+            exitTransition = { PetaNavTransitions.exit(this) },
+            popEnterTransition = { PetaNavTransitions.popEnter(this) },
+            popExitTransition = { PetaNavTransitions.popExit(this) },
         ) {
             composable<HomeRoute> {
                 val factory = remember(appContainer) {
@@ -108,10 +117,10 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            HomeUiEvent.OpenTripStart -> navController.navigate(TripStartRoute)
-                            HomeUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
-                            HomeUiEvent.OpenDiagnostics -> navController.navigate(DiagnosticsRoute)
-                            HomeUiEvent.OpenMirroring -> navController.navigate(
+                            HomeUiEvent.OpenTripStart -> navController.navigateSingleTop(TripStartRoute)
+                            HomeUiEvent.OpenConnection -> navController.navigateToTab(PetaTab.CONNECTION)
+                            HomeUiEvent.OpenDiagnostics -> navController.navigateSingleTop(DiagnosticsRoute)
+                            HomeUiEvent.OpenMirroring -> navController.navigateSingleTop(
                                 PetaRoutes.mirroringDestination(
                                     notificationAccess = vm.uiState.value.notificationAccess,
                                     hasActiveTrip = appContainer.sessionStore.state.value.activeDemo != null,
@@ -144,10 +153,10 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            WelcomeUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
-                            WelcomeUiEvent.OpenWatchBrand -> navController.navigate(WatchBrandRoute)
-                            WelcomeUiEvent.OpenReposterSettings -> navController.navigate(ReposterSettingsRoute)
-                            WelcomeUiEvent.OpenDemoMode -> navController.navigate(DemoModeRoute)
+                            WelcomeUiEvent.OpenNearbyWatches -> navController.navigateSingleTop(NearbyWatchesRoute)
+                            WelcomeUiEvent.OpenWatchBrand -> navController.navigateSingleTop(WatchBrandRoute)
+                            WelcomeUiEvent.OpenReposterSettings -> navController.navigateSingleTop(ReposterSettingsRoute)
+                            WelcomeUiEvent.OpenDemoMode -> navController.navigateSingleTop(DemoModeRoute)
                         }
                     }
                 }
@@ -177,9 +186,9 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            NearbyWatchesUiEvent.OpenDisclosure -> navController.navigate(DisclosureRoute)
-                            NearbyWatchesUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
-                            NearbyWatchesUiEvent.Dismiss -> navController.popBackStack()
+                            NearbyWatchesUiEvent.OpenDisclosure -> navController.navigateSingleTop(DisclosureRoute)
+                            NearbyWatchesUiEvent.OpenConnection -> navController.navigateToTab(PetaTab.CONNECTION)
+                            NearbyWatchesUiEvent.Dismiss -> navController.safePopBackStack()
                         }
                     }
                 }
@@ -207,8 +216,8 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            WatchBrandUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
-                            WatchBrandUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
+                            WatchBrandUiEvent.OpenNearbyWatches -> navController.navigateSingleTop(NearbyWatchesRoute)
+                            WatchBrandUiEvent.OpenConnection -> navController.navigateToTab(PetaTab.CONNECTION)
                         }
                     }
                 }
@@ -236,8 +245,8 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            DisclosureUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
-                            DisclosureUiEvent.Dismiss -> navController.popBackStack()
+                            DisclosureUiEvent.OpenConnection -> navController.navigateToTab(PetaTab.CONNECTION)
+                            DisclosureUiEvent.Dismiss -> navController.safePopBackStack()
                         }
                     }
                 }
@@ -266,11 +275,12 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            ConnectionUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
-                            ConnectionUiEvent.OpenOemWizard -> navController.navigate(OemWizardRoute)
-                            ConnectionUiEvent.OpenPocketTest -> navController.navigate(PocketTestRoute)
-                            ConnectionUiEvent.OpenDisclosure -> navController.navigate(DisclosureRoute)
-                            ConnectionUiEvent.OpenIllustratedGuide -> navController.navigate(IllustratedGuideRoute)
+                            ConnectionUiEvent.OpenNearbyWatches -> navController.navigateSingleTop(NearbyWatchesRoute)
+                            ConnectionUiEvent.OpenOemWizard -> navController.navigateSingleTop(OemWizardRoute)
+                            ConnectionUiEvent.OpenPocketTest -> navController.navigateSingleTop(PocketTestRoute)
+                            ConnectionUiEvent.OpenDisclosure -> navController.navigateSingleTop(DisclosureRoute)
+                            ConnectionUiEvent.OpenIllustratedGuide -> navController.navigateSingleTop(IllustratedGuideRoute)
+                            ConnectionUiEvent.OpenRecovery -> navController.navigateSingleTop(RecoveryStatusRoute)
                         }
                     }
                 }
@@ -300,7 +310,7 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            OemWizardUiEvent.Completed -> navController.popBackStack()
+                            OemWizardUiEvent.Completed -> navController.safePopBackStack()
                         }
                     }
                 }
@@ -329,9 +339,9 @@ fun PetaNavGraph(appContainer: AppContainer) {
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            DiagnosticsUiEvent.OpenNearbyWatches -> navController.navigate(NearbyWatchesRoute)
-                            DiagnosticsUiEvent.OpenDisclosure -> navController.navigate(DisclosureRoute)
-                            DiagnosticsUiEvent.OpenOemWizard -> navController.navigate(OemWizardRoute)
+                            DiagnosticsUiEvent.OpenNearbyWatches -> navController.navigateSingleTop(NearbyWatchesRoute)
+                            DiagnosticsUiEvent.OpenDisclosure -> navController.navigateSingleTop(DisclosureRoute)
+                            DiagnosticsUiEvent.OpenOemWizard -> navController.navigateSingleTop(OemWizardRoute)
                         }
                     }
                 }
