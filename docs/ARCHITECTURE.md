@@ -188,7 +188,7 @@ Cukup **1 layanan ringan** (Cloudflare Workers atau Go/Hono + Postgres + R2/CDN)
 
 ## 7. UI/UX Design Pattern & Visual Baseline (Locked)
 
-Acuan resmi awal *design pattern* dan *component library* **Peta Navigation** dikunci di [`design/peta-navigation-ui.figcraft`](../design/peta-navigation-ui.figcraft) (**3 halaman**, **17 native `PetaTokens` variables**), tersinkronisasi 1:1 dengan `:core-ui` (`PetaTokens.kt`, `PetaComponents.kt`) dan `iosApp/CoreUI`.
+Acuan resmi awal *design pattern* dan *component library* **Peta Navigation** dikunci di [`design/peta-navigation-ui.figcraft`](../design/peta-navigation-ui.figcraft) (**4 halaman**, **17 native `PetaTokens` variables**), tersinkronisasi 1:1 dengan `:core-ui` (`PetaTokens.kt`, `PetaComponents.kt`) dan `iosApp/CoreUI`.
 
 ### 7.1 Kontrak Sistem Visual (`PetaTokens`)
 - **Canvas & Surfaces:** Dark OLED pitch black (`#000000`), grouped cards (`#111418`, radius `20dp`, hairline border `1dp` `#2B323D`), elevated modal sheets (`#181D24` / `#1A1F26`, radius `28–30dp`).
@@ -211,7 +211,17 @@ Acuan resmi awal *design pattern* dan *component library* **Peta Navigation** di
 - **Garmin Connect IQ (`≤ 200 KB`):** Panah poligon integer (tanpa PNG), zero-GC render loop, `DIST_TICK` `14B` = 1 chunk MTU `20B`.
 - **Universal Re-Poster Cards:** Kartu kontras tinggi **Mode Unicode** (`← 150 m · Jl. Sudirman`) dan **Mode ASCII Fallback** (`<- 150 m | Jl. Sudirman`, nonaktifkan OpenType `calt`/`liga` saat preview) untuk Xiaomi/Redmi/Fitbit.
 
-### 7.4 Aturan Wajib Design Pattern untuk Contributor
+### 7.4 Watch Display & Customization Terkunci (`Page 4: 04 — Watch Display & Customization`)
+| # | Layar (`390×844`) | Mode & Fokus Utama |
+| :--- | :--- | :--- |
+| **07** | **Watch Display · Ringkas** | `Mirroring Maps` *(Zero-GPS Fase 1A)* · mode `Ringkas` (bulat) dengan panah belok, jarak `#00E676`, nama jalan 2 baris, ETA, dan badge pengingat getar `150 m` / `40 m` + grid 2×2 `Teks & Warna`, `Info di Layar`, `Getaran Belokan`, `Hemat Layar`. |
+| **08** | **Watch Display · HUD Jalur** | `Mirroring Maps` · `HUD` sub-gaya `Jalur`: perspektif jalur melengkung Neon Emerald + 3 chevron arah + rider puck + pill `CanonicalNavState` (`2,4 km` & `7 mnt`, tanpa GPS/kamera/speedometer palsu). |
+| **09** | **Watch Display · HUD Kapsul** | `Mirroring Maps` · `HUD` sub-gaya `Kapsul`: 3 kapsul vertikal (`2,4 km`, hero `150 m / 7 mnt`, getar `150m / 2/4`) + 2 toggle inline (`Tampilkan ETA di tengah`, `Nama jalan di bawah`). |
+| **10** | **Watch Display · HUD Dial** | `Rute Peta` *(Fase 1B Turn-by-Turn)* · `HUD` sub-gaya `Dial`: cincin progres radial halus (Cyan sisa segmen, Amber jendela getar, Emerald progres belokan) + 2 toggle inline (`Progres jarak di cincin`, `Nama jalan di bawah`). |
+| **11** | **Watch Display · Mode Peta (Kotak)** | `Rute Peta` · mode `Peta` pada bezel squircle (`HUAWEI Watch Fit 3`) dengan peta vektor gelap + grid penuh `Sesuaikan Tampilan` (`Mode & Peta`, `Teks & Warna`, `Info di Layar`, `Getaran Belokan`, `Hemat Layar`, `Satuan Jarak`). |
+| **12** | **Pilih Model Jam (Modal)** | Modal multi-brand (`Wear OS`, `Garmin Connect IQ`, `HUAWEI & Amazfit`) dengan pemilih bentuk `Bulat`/`Kotak`, indikator aktif emerald, tombol `×` & scroll hint `⌄` terpisah tanpa tabrakan teks. |
+
+### 7.5 Aturan Wajib Design Pattern untuk Contributor
 1. **Center-to-Center Icon Box:** Seluruh ikon vektor wajib berada dalam frame `24×24` dengan pusat geometri tepat di `(12, 12)`. Offset di dalam badge lingkaran dihitung otomatis: `(badgeSize - 24 * iconScale) / 2`.
 2. **Satu Ikon Unik per Menu:** Dilarang menduplikasi ikon yang sama pada baris menu berbeda di satu layar (contoh: `Pengaturan` memiliki 9 ikon berbeda untuk 9 baris).
 3. **Copywriting Ramah User Awam (`LangKeys`):** Istilah teknis internal (`Ed25519`, `AOD`, `Zero-PII`, `LangKeys`, `NavLink`, `OTA`) hanya boleh tampil di dokumentasi/halaman diagnostik — label menu utama wajib memakai Bahasa Indonesia sehari-hari (mis. `Bahasa & Tampilan`, `Privasi & Keamanan`, `Pembaruan Otomatis`, `Agar Koneksi Tetap Stabil`).

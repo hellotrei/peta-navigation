@@ -3,7 +3,7 @@
 Aplikasi pendamping navigasi *turn-by-turn* lintas platform (**Android & iOS**) untuk smartwatch lintas merek saat layar ponsel terkunci di saku (*pocket-locked*).
 
 - **BRD:** [Peta: Navigation on the smartwatch](./docs/BRD%20-%20Peta%20Navigation%20on%20the%20smartwatch.docx) *(BRD awal)*
-- **UI/UX Design Baseline:** [peta-navigation-ui.figcraft](./design/peta-navigation-ui.figcraft) *(acuan awal terkunci: 6 layar mobile Dark OLED, 4 HUD/AOD smartwatch, `PetaTokens`)*
+- **UI/UX Design Baseline:** [peta-navigation-ui.figcraft](./design/peta-navigation-ui.figcraft) *(acuan resmi terkunci: 4 halaman — 6 layar mobile utama, 6 layar Watch Display & kustomisasi, 4 HUD/AOD smartwatch, `PetaTokens`)*
 - **Lisensi:** [MIT](./LICENSE)
 - **Visi Produk:** Menghubungkan kemudahan pencarian tujuan di Google Maps dengan panduan visual ringkas (≤ 2 detik sekali lirik) & haptik di pergelangan tangan — aman dari hujan/panas/jambret, hemat baterai, dan patuh kebijakan store.
 
@@ -15,6 +15,9 @@ Aplikasi pendamping navigasi *turn-by-turn* lintas platform (**Android & iOS**) 
 
 ![Peta Navigation — Mobile App UI (6 Screens)](./design/previews/mobile-app-screens.png)
 *6 layar Dark OLED `#000000` + Neon Emerald `#00E676` · Zero-Login · Zero-GPS Fase 1A · Bahasa ramah pengguna awam (`LangKeys`)*
+
+![Peta Navigation — Watch Display & Customization (6 Screens)](./design/previews/watch-display-customization.png)
+*6 layar Watch Display & kustomisasi (`Ringkas`, `HUD Jalur/Kapsul/Dial`, `Mode Peta Kotak`, `Pilih Model Jam` multi-brand) · Dual-Mode (`Mirroring Maps` Zero-GPS & `Rute Peta` Fase 1B)*
 
 ![Peta Navigation — Smartwatch HUD, AOD & Universal Re-Poster](./design/previews/smartwatch-hud-aod.png)
 *Wear OS Active & AOD (`≤ 15%` piksel) · Garmin Connect IQ (`≤ 200 KB`) · Universal Re-Poster (Unicode & ASCII `<-`)*
