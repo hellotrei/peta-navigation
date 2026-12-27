@@ -2,6 +2,7 @@ package id.peta.nav.wear
 
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.ManeuverCode
+import id.peta.nav.shared.model.WatchHudStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -72,5 +73,16 @@ class WearHudStateTest {
         assertEquals("150 m", formatHudDistance(150u, AppLocale.ID))
         assertEquals("1,0 km", formatHudDistance(1000u, AppLocale.ID))
         assertEquals("2.4 km", formatHudDistance(2400u, AppLocale.EN))
+    }
+
+    @Test
+    fun hudStyleSurvivesPhaseAndAmbientConversion() {
+        WatchHudStyle.entries.forEach { style ->
+            val active = WearHudUiState.placeholder(phase = WearHudPhase.NAVIGATING, hudStyle = style)
+            val ambient = WearHudUiState.from(SampleNav, WearHudPhase.NAVIGATING, ambient = true, hudStyle = style)
+            assertEquals(style, active.hudStyle)
+            assertEquals(style, ambient.hudStyle)
+            assertTrue(ambient.ambient)
+        }
     }
 }

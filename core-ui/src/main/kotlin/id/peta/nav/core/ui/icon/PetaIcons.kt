@@ -135,11 +135,65 @@ object PetaIcons {
         moveTo(15.0f, 15.0f); lineTo(19.4f, 19.4f)
     }
 
-    /** Canonical 16-glyph roster, used by galleries and guard tests. */
+    val ChevronLeft = icon("PetaChevronLeft") {
+        moveTo(15.0f, 5.4f); lineTo(9.0f, 12f); lineTo(15.0f, 18.6f)
+    }
+
+    val ChevronDown = icon("PetaChevronDown") {
+        moveTo(6.0f, 9.2f); lineTo(12f, 15.2f); lineTo(18.0f, 9.2f)
+    }
+
+    val TextAa = icon("PetaTextAa") {
+        moveTo(3.6f, 17.6f); lineTo(7.8f, 6.2f); lineTo(12.0f, 17.6f)
+        moveTo(5.0f, 14.2f); lineTo(10.6f, 14.2f)
+        ring(16.6f, 14.2f, 3.3f)
+        moveTo(19.9f, 10.8f); lineTo(19.9f, 17.6f)
+    }
+
+    val Clock = icon("PetaClock") {
+        ring(12f, 12f, 8.2f)
+        moveTo(12f, 7.2f); lineTo(12f, 12.0f); lineTo(15.6f, 13.8f)
+    }
+
+    val Vibration = icon("PetaVibration") {
+        moveTo(4.6f, 9.0f); lineTo(4.6f, 15.0f)
+        moveTo(8.3f, 6.2f); lineTo(8.3f, 17.8f)
+        moveTo(12.0f, 3.8f); lineTo(12.0f, 20.2f)
+        moveTo(15.7f, 6.2f); lineTo(15.7f, 17.8f)
+        moveTo(19.4f, 9.0f); lineTo(19.4f, 15.0f)
+    }
+
+    val Moon = icon("PetaMoon") {
+        moveTo(14.4f, 4.0f)
+        curveTo(9.4f, 4.4f, 5.6f, 8.4f, 5.6f, 13.1f)
+        curveTo(5.6f, 17.8f, 9.5f, 20.8f, 14.2f, 20.2f)
+        curveTo(16.6f, 19.9f, 18.7f, 18.6f, 19.8f, 16.6f)
+        curveTo(16.3f, 17.4f, 12.7f, 15.2f, 11.9f, 11.6f)
+        curveTo(11.3f, 8.7f, 12.4f, 5.8f, 14.4f, 4.0f)
+        close()
+    }
+
+    val MapFold = icon("PetaMapFold") {
+        moveTo(3.4f, 6.6f); lineTo(9.2f, 4.4f); lineTo(14.8f, 6.8f); lineTo(20.6f, 4.6f)
+        lineTo(20.6f, 17.4f); lineTo(14.8f, 19.6f); lineTo(9.2f, 17.2f); lineTo(3.4f, 19.4f)
+        close()
+        moveTo(9.2f, 4.4f); lineTo(9.2f, 17.2f)
+        moveTo(14.8f, 6.8f); lineTo(14.8f, 19.6f)
+    }
+
+    val Ruler = icon("PetaRuler") {
+        moveTo(3.2f, 8.0f); lineTo(20.8f, 8.0f); lineTo(20.8f, 16.0f); lineTo(3.2f, 16.0f); close()
+        moveTo(7.6f, 8.0f); lineTo(7.6f, 12.0f)
+        moveTo(12.0f, 8.0f); lineTo(12.0f, 13.4f)
+        moveTo(16.4f, 8.0f); lineTo(16.4f, 12.0f)
+    }
+
+    /** Canonical 24-glyph roster, used by galleries and guard tests. */
     val all: List<ImageVector>
         get() = listOf(
             Watch, Bell, Home, Signal, Gear, ChevronRight, Close, NavArrow,
             RouteSign, ShieldCheck, Lock, Star, Globe, Refresh, Info, Search,
+            ChevronLeft, ChevronDown, TextAa, Clock, Vibration, Moon, MapFold, Ruler,
         )
 }
 

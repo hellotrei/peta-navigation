@@ -10,10 +10,10 @@ import org.junit.Test
 
 class PetaIconsTest {
     @Test
-    fun rosterHasSixteenUniqueCenteredVectors() {
+    fun rosterHasTwentyFourUniqueCenteredVectors() {
         val icons = PetaIcons.all
-        assertEquals(16, icons.size)
-        assertEquals(16, icons.map { it.name }.toSet().size)
+        assertEquals(24, icons.size)
+        assertEquals(24, icons.map { it.name }.toSet().size)
         icons.forEach { icon ->
             assertEquals(ICON_VIEWPORT, icon.viewportWidth, 0f)
             assertEquals(ICON_VIEWPORT, icon.viewportHeight, 0f)

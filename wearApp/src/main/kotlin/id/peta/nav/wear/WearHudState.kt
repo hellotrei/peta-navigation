@@ -8,6 +8,7 @@ import id.peta.nav.shared.model.CanonicalNavState
 import id.peta.nav.shared.model.HapticCode
 import id.peta.nav.shared.model.ManeuverCode
 import id.peta.nav.shared.model.NavStateFlags
+import id.peta.nav.shared.model.WatchHudStyle
 
 /** HUD phases the watch renders off the last NavLink frame (docs/ARCHITECTURE.md §7.3). */
 enum class WearHudPhase {
@@ -31,6 +32,7 @@ data class WearHudUiState(
     val streetName: String = "",
     val etaText: String = "",
     val ambient: Boolean = false,
+    val hudStyle: WatchHudStyle = WatchHudStyle.LANE,
 ) {
     val hasRoute: Boolean get() = phase != WearHudPhase.WAITING
     val showsStop: Boolean get() = phase == WearHudPhase.NAVIGATING || phase == WearHudPhase.RECONNECTING
@@ -40,15 +42,17 @@ data class WearHudUiState(
             locale: AppLocale = AppLocale.ID,
             phase: WearHudPhase = WearHudPhase.NAVIGATING,
             ambient: Boolean = false,
-        ): WearHudUiState = from(nav = SampleNav, phase = phase, locale = locale, ambient = ambient)
+            hudStyle: WatchHudStyle = WatchHudStyle.LANE,
+        ): WearHudUiState = from(nav = SampleNav, phase = phase, locale = locale, ambient = ambient, hudStyle = hudStyle)
 
         fun from(
             nav: CanonicalNavState,
             phase: WearHudPhase,
             locale: AppLocale = AppLocale.ID,
             ambient: Boolean = false,
+            hudStyle: WatchHudStyle = WatchHudStyle.LANE,
         ): WearHudUiState = when (phase) {
-            WearHudPhase.WAITING -> WearHudUiState(locale = locale, phase = phase, ambient = ambient)
+            WearHudPhase.WAITING -> WearHudUiState(locale = locale, phase = phase, ambient = ambient, hudStyle = hudStyle)
             WearHudPhase.ARRIVED -> WearHudUiState(
                 locale = locale,
                 phase = phase,
@@ -56,6 +60,7 @@ data class WearHudUiState(
                 distanceText = LangProvider.get(LangKeys.TRIP_ACTIVE_HERO_ARRIVED, locale),
                 streetName = nav.streetName,
                 ambient = ambient,
+                hudStyle = hudStyle,
             )
             WearHudPhase.NAVIGATING, WearHudPhase.RECONNECTING -> WearHudUiState(
                 locale = locale,
@@ -65,6 +70,7 @@ data class WearHudUiState(
                 streetName = nav.streetName,
                 etaText = formatHudEta(nav.etaMinutes, nav.remainingDistMeters, locale),
                 ambient = ambient,
+                hudStyle = hudStyle,
             )
         }
     }

@@ -60,6 +60,27 @@ object PetaColor {
     val WatchRoadAlt = Color(0xFF19222E)
     val StopSurface = Color(0xFF1D242E)
     val StopBorder = Color(0xFF384352)
+    val HudCyanLight = Color(0xFF7DD3FC)
+    val HudLaneSurface = Color(0xFF0B1F16)
+    val HudDialTrack = Color(0xFF1A242F)
+    val HudProgressTrack = Color(0xFF1B2823)
+    val HudBadgeCyanSurface = Color(0xFF11222A)
+    val HudBadgeWarnSurface = Color(0xFF261F10)
+    val HudHapticSurface = Color(0xFF172420)
+    val SegmentSurface = Color(0xFF141920)
+    val SegmentActive = Color(0xFF26303D)
+    val SegmentActiveBorder = Color(0xFF364457)
+    val WatchSelectorSurface = Color(0xFF181F28)
+    val WatchSelectorBorder = Color(0xFF2C3644)
+    val CapsuleSurface = Color(0xFF12171E)
+    val CapsuleBorder = Color(0xFF25303C)
+    val CapsuleHeroSurface = Color(0xFF0B1813)
+    val CapsuleHeroBorder = Color(0xFF1F5C3F)
+    val BezelTop = Color(0xFF384352)
+    val BezelBottom = Color(0xFF0A0E13)
+    val BezelStroke = Color(0xFF4B5869)
+    val ModalActionSurface = Color(0xFF252E3A)
+    val ModalActionBorder = Color(0xFF334052)
 }
 
 object PetaDp {
@@ -92,14 +113,52 @@ object PetaDp {
     val hudArrow = 160.dp
     val hudArrowAmbient = 128.dp
     val hudMargin = 22.dp
+    val watchPreviewRound = 204.dp
+    val watchPreviewSquareW = 176.dp
+    val watchPreviewSquareH = 200.dp
+    val watchPreviewInset = 8.dp
+    val watchCloseBtn = 40.dp
+    val segmentTopHeight = 46.dp
+    val segmentHeight = 38.dp
+    val segmentSubHeight = 36.dp
+    val watchPillHeight = 36.dp
+    val watchShapeDot = 13.dp
+    val tileBadge = 38.dp
+    val tileHeight = 98.dp
+    val hapticBadge = 36.dp
+    val hudCapsuleW = 44.dp
+    val hudCapsuleH = 78.dp
+    val hudCapsuleHeroW = 64.dp
+    val hudCapsuleHeroH = 104.dp
+    val dialBadgeW = 34.dp
+    val dialBadgeH = 32.dp
+    val modalRowHeight = 46.dp
+    val modalScrollHint = 30.dp
+    val modalBackdropAlpha = 0.6f
+    val smallArrow = 30.dp
+    val heroArrow = 42.dp
+    val microClose = 18.dp
+    val microCloseIcon = 8.dp
+    val progressBarW = 24.dp
+    val progressBarH = 5.dp
+    val dialOuterStroke = 3.dp
+    val dialProgressStroke = 6.dp
+    val hairline = 1.dp
 }
 
 object PetaShapes {
     val card = RoundedCornerShape(PetaDp.lg)
     val cardLarge = RoundedCornerShape(20.dp)
+    val cardPreview = RoundedCornerShape(26.dp)
     val sheet = RoundedCornerShape(28.dp)
     val chip = RoundedCornerShape(13.dp)
     val button = RoundedCornerShape(PetaDp.md)
+    val tile = RoundedCornerShape(20.dp)
+    val watchSquare = RoundedCornerShape(42.dp)
+    val watchSquareInner = RoundedCornerShape(35.dp)
+    val capsule = RoundedCornerShape(22.dp)
+    val capsuleHero = RoundedCornerShape(28.dp)
+    val dialBadge = RoundedCornerShape(12.dp)
     val pill = RoundedCornerShape(percent = 50)
 }
 
@@ -185,6 +244,36 @@ object PetaHudTypography {
         lineHeight = 13.sp,
         fontWeight = FontWeight.Normal,
         color = PetaColor.TextSecondary,
+    )
+    val watchBadgeValue = TextStyle(
+        fontSize = 10.sp,
+        lineHeight = 12.sp,
+        fontWeight = FontWeight.Bold,
+        color = PetaColor.TextPrimary,
+    )
+    val watchBadgeLabel = TextStyle(
+        fontSize = 8.sp,
+        lineHeight = 10.sp,
+        fontWeight = FontWeight.Medium,
+        color = PetaColor.TextSecondary,
+    )
+    val watchMeta = TextStyle(
+        fontSize = 9.sp,
+        lineHeight = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = PetaColor.HudCyanLight,
+    )
+    val watchCompactDistance = TextStyle(
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.Bold,
+        color = PetaColor.Accent,
+    )
+    val wearCapsuleDistance = TextStyle(
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+        fontWeight = FontWeight.Bold,
+        color = PetaColor.Accent,
     )
 }
 

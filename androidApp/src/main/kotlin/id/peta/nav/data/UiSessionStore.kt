@@ -5,6 +5,10 @@ import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.CanonicalNavState
 import id.peta.nav.shared.model.PairedDevice
 import id.peta.nav.shared.model.WatchBrand
+import id.peta.nav.shared.model.WatchDisplayMode
+import id.peta.nav.shared.model.WatchHudStyle
+import id.peta.nav.shared.model.WatchModelCatalog
+import id.peta.nav.shared.model.WatchSourceMode
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
 import id.peta.nav.shared.port.SafeLogger
@@ -48,6 +52,13 @@ data class SessionPreferences(
     val streetTwoLines: Boolean = true,
     val useMiles: Boolean = false,
     val telemetryOptIn: Boolean = false,
+    val watchSourceMode: WatchSourceMode = WatchSourceMode.MIRRORING_MAPS,
+    val watchDisplayMode: WatchDisplayMode = WatchDisplayMode.COMPACT,
+    val watchHudStyle: WatchHudStyle = WatchHudStyle.LANE,
+    val showCenterEta: Boolean = true,
+    val showRingProgress: Boolean = true,
+    val showStreetBottom: Boolean = true,
+    val selectedWatchModelId: String = WatchModelCatalog.default.id,
 )
 
 /** Active demo trip step plus its canonical nav state (RAM-only). */
