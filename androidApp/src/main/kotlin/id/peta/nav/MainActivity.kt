@@ -40,6 +40,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        appContainer.sessionStore.onAppResumed()
+        appContainer.syncSystemReadiness()
     }
 }

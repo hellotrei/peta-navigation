@@ -18,3 +18,7 @@ sealed interface DisclosureUiAction {
     data object Accept : DisclosureUiAction
     data object Dismiss : DisclosureUiAction
 }
+
+sealed interface DisclosureUiEvent {
+    data object OpenNotificationListenerSettings : DisclosureUiEvent
+}

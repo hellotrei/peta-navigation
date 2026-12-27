@@ -26,6 +26,7 @@ data class OemWizardUiState(
     val selectedOem: OemManufacturer = OemManufacturer.OTHER,
     val steps: List<OemStepUi> = emptyList(),
     val completed: Boolean = false,
+    val systemBatteryExempt: Boolean = false,
 ) {
     companion object {
         fun placeholder(
@@ -44,9 +45,14 @@ data class OemWizardUiState(
 sealed interface OemWizardUiAction {
     data class SelectOem(val oem: OemManufacturer) : OemWizardUiAction
     data class ToggleStep(val stepId: Int) : OemWizardUiAction
+    data object OpenSystemSettings : OemWizardUiAction
 }
 
-/** Static OEM tab + step copy mapping. Simulated steps only; never launches system intents. */
+sealed interface OemWizardUiEvent {
+    data class OpenBatterySettings(val oem: OemManufacturer) : OemWizardUiEvent
+}
+
+/** Static OEM tab + step copy mapping paired with safe OEM battery settings launch intents. */
 internal object OemWizardContent {
     const val STEP_COUNT = 3
 

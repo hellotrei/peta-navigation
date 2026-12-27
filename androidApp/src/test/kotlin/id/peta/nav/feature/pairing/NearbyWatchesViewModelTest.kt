@@ -1,6 +1,9 @@
 package id.peta.nav.feature.pairing
 
+import android.Manifest
 import id.peta.nav.core.navigation.Navigator
+import id.peta.nav.core.platform.PermissionSnapshot
+import id.peta.nav.core.platform.SystemPermissionProbe
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.navigation.ConnectionRoute
 import id.peta.nav.navigation.DisclosureRoute
@@ -16,6 +19,7 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -37,6 +41,7 @@ class NearbyWatchesViewModelTest {
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
     private lateinit var stateMachine: WatchSessionStateMachine
+    private lateinit var fakeProbe: FakePermissionProbe
     private lateinit var navigator: Navigator
     private lateinit var viewModel: NearbyWatchesViewModel
 
@@ -47,6 +52,7 @@ class NearbyWatchesViewModelTest {
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
         stateMachine = WatchSessionStateMachine()
+        fakeProbe = FakePermissionProbe()
         navigator = testNavigator(startRoute = WelcomeRoute)
         navigator.navigate(NearbyWatchesRoute)
         viewModel = buildViewModel()
@@ -63,6 +69,7 @@ class NearbyWatchesViewModelTest {
         logger = fakeLogger,
         sessionStore = sessionStore,
         sessionStateMachine = stateMachine,
+        permissionProbe = fakeProbe,
         navigator = navigator,
     )
 
@@ -70,8 +77,66 @@ class NearbyWatchesViewModelTest {
     fun `starts scanning with simulated nearby watches`() {
         val state = viewModel.uiState.value
         assertTrue(state.scanning)
+        assertFalse(state.bluetoothPermissionRequired)
         assertEquals(5, state.watches.size)
         assertNull(state.selectedId)
+    }
+
+    @Test
+    fun `missing bluetooth permissions emit request event and pause scanning`() = runTest {
+        fakeProbe.missingBt = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        val vm = buildViewModel()
+
+        assertFalse(vm.uiState.value.scanning)
+        assertTrue(vm.uiState.value.bluetoothPermissionRequired)
+        val event = vm.events.first() as NearbyWatchesUiEvent.RequestBluetoothPermissions
+        assertEquals(
+            listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT),
+            event.permissions,
+        )
+        assertEquals("PAIRING_BT_PERM_REQUESTED", fakeLogger.records.last().code)
+    }
+
+    @Test
+    fun `selecting wear watch without bluetooth permission re-requests instead of pairing`() = runTest {
+        fakeProbe.missingBt = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        val vm = buildViewModel()
+        vm.events.first()
+
+        vm.onAction(NearbyWatchesUiAction.SelectWatch("watch-wear"))
+
+        assertNull(sessionStore.state.value.pairedWatch)
+        assertEquals(NearbyWatchesRoute, navigator.currentRoute)
+        assertTrue(vm.events.first() is NearbyWatchesUiEvent.RequestBluetoothPermissions)
+    }
+
+    @Test
+    fun `selecting universal reposter succeeds even without bluetooth permissions`() = runTest {
+        fakeProbe.missingBt = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        val vm = buildViewModel()
+
+        vm.onAction(NearbyWatchesUiAction.SelectWatch("watch-lite"))
+
+        assertEquals("Redmi Watch 4", sessionStore.state.value.pairedWatch?.displayName)
+        assertEquals(DisclosureRoute, navigator.currentRoute)
+    }
+
+    @Test
+    fun `permission result updates scanning state and logs outcome`() = runTest {
+        fakeProbe.missingBt = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        val vm = buildViewModel()
+
+        vm.onAction(NearbyWatchesUiAction.PermissionResult(allGranted = false))
+        assertFalse(vm.uiState.value.scanning)
+        assertTrue(vm.uiState.value.bluetoothPermissionRequired)
+        assertFalse(sessionStore.state.value.readiness.bluetoothPermissionsGranted)
+        assertEquals("PAIRING_BT_PERM_DENIED", fakeLogger.records.last().code)
+
+        vm.onAction(NearbyWatchesUiAction.PermissionResult(allGranted = true))
+        assertTrue(vm.uiState.value.scanning)
+        assertFalse(vm.uiState.value.bluetoothPermissionRequired)
+        assertTrue(sessionStore.state.value.readiness.bluetoothPermissionsGranted)
+        assertEquals("PAIRING_BT_PERM_GRANTED", fakeLogger.records.last().code)
     }
 
     @Test
@@ -130,6 +195,24 @@ class NearbyWatchesViewModelTest {
 
         assertEquals(WelcomeRoute, navigator.currentRoute)
         assertEquals("PAIRING_DISMISSED", fakeLogger.records.single().code)
+    }
+
+    private class FakePermissionProbe(
+        var missingBt: List<String> = emptyList(),
+    ) : SystemPermissionProbe {
+        override fun snapshot() = PermissionSnapshot(
+            notificationAccess = false,
+            postNotificationsGranted = true,
+            promotedNotificationsAllowed = true,
+            bluetoothGranted = missingBt.isEmpty(),
+            batteryUnrestricted = false,
+            appNotPaused = false,
+            mapsInstalled = false,
+        )
+
+        override fun isGranted(permission: String): Boolean = permission !in missingBt
+        override fun missingBluetoothPermissions(): List<String> = missingBt
+        override fun missingNotificationPermissions(): List<String> = emptyList()
     }
 
     private class FakeClock(var now: Long = 1_000L) : MonotonicClock {

@@ -7,9 +7,12 @@ import id.peta.nav.navigation.ConnectionRoute
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
 class DisclosureViewModel(
@@ -24,6 +27,9 @@ class DisclosureViewModel(
     )
     val uiState: StateFlow<DisclosureUiState> = _uiState.asStateFlow()
 
+    private val _events = Channel<DisclosureUiEvent>(Channel.BUFFERED)
+    val events: Flow<DisclosureUiEvent> = _events.receiveAsFlow()
+
     fun onAction(action: DisclosureUiAction) {
         when (action) {
             DisclosureUiAction.Accept -> accept()
@@ -32,7 +38,9 @@ class DisclosureViewModel(
     }
 
     private fun accept() {
-        sessionStore.setNotificationAccess(true)
+        if (!sessionStore.state.value.readiness.notificationAccess) {
+            _events.trySend(DisclosureUiEvent.OpenNotificationListenerSettings)
+        }
         _uiState.update { it.copy(acknowledged = true) }
         logger.event(LogCategory.LIFECYCLE, "DISCLOSURE_ACCEPTED")
         navigator.navigate(ConnectionRoute)

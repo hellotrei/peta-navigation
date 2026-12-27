@@ -1,5 +1,6 @@
 package id.peta.nav.data
 
+import id.peta.nav.core.platform.PermissionSnapshot
 import id.peta.nav.shared.model.DemoRouteCatalog
 
 import id.peta.nav.shared.i18n.AppLocale
@@ -248,5 +249,48 @@ class UiSessionStoreTest {
         assertEquals(DemoRouteCatalog.SUDIRMAN_ROUNDABOUT, active?.routeId)
         assertEquals(0, active?.stepIndex)
         assertEquals(0u.toUByte(), active?.nav?.seq)
+    }
+
+    @Test
+    fun `set bluetooth permissions granted updates readiness flag`() {
+        val store = store()
+        assertFalse(store.state.value.readiness.bluetoothPermissionsGranted)
+
+        store.setBluetoothPermissionsGranted(true)
+        assertTrue(store.state.value.readiness.bluetoothPermissionsGranted)
+
+        store.setBluetoothPermissionsGranted(false)
+        assertFalse(store.state.value.readiness.bluetoothPermissionsGranted)
+    }
+
+    @Test
+    fun `sync from system updates all readiness fields and logs anonymized metrics`() {
+        val logger = FakeLogger()
+        val store = store(logger = logger)
+
+        store.syncFromSystem(
+            PermissionSnapshot(
+                notificationAccess = true,
+                postNotificationsGranted = true,
+                promotedNotificationsAllowed = true,
+                bluetoothGranted = true,
+                batteryUnrestricted = true,
+                appNotPaused = true,
+                mapsInstalled = true,
+            ),
+        )
+
+        val readiness = store.state.value.readiness
+        assertTrue(readiness.notificationAccess)
+        assertTrue(readiness.batteryUnrestricted)
+        assertTrue(readiness.mapsChannelReady)
+        assertTrue(readiness.appNotPaused)
+        assertTrue(readiness.liveUpdatesReady)
+        assertTrue(readiness.bluetoothPermissionsGranted)
+        val record = logger.records.last()
+        assertEquals(LogCategory.DIAGNOSTICS, record.category)
+        assertEquals("SYSTEM_READINESS_SYNCED", record.code)
+        assertEquals(mapOf("notif" to 1L, "battery" to 1L, "bt" to 1L, "live" to 1L), record.metrics)
+        assertFalse(record.metrics.containsKey("streetName"))
     }
 }

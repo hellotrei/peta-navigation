@@ -60,3 +60,10 @@ internal fun UiSessionState.toDiagnosticsUiState(): DiagnosticsUiState {
 sealed interface DiagnosticsUiAction {
     data class FixRow(val id: DiagnosticsId) : DiagnosticsUiAction
 }
+
+sealed interface DiagnosticsUiEvent {
+    data object OpenMapsNotificationSettings : DiagnosticsUiEvent
+    data object OpenAppDetails : DiagnosticsUiEvent
+    data class RequestNotificationPermissions(val permissions: List<String>) : DiagnosticsUiEvent
+    data object OpenPromotedNotificationSettings : DiagnosticsUiEvent
+}

@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import id.peta.nav.core.platform.OemManufacturer
+import id.peta.nav.core.ui.component.PetaButton
 import id.peta.nav.core.ui.component.PetaCard
 import id.peta.nav.core.ui.component.PetaStatusRow
 import id.peta.nav.core.ui.theme.PetaColor
@@ -74,13 +75,19 @@ fun OemWizardScreen(
                 onSelect = { oem -> onAction(OemWizardUiAction.SelectOem(oem)) },
             )
 
+            val isReady = uiState.completed || uiState.systemBatteryExempt
             PetaCard {
                 PetaStatusRow(
                     label = t(LangKeys.OEM_WIZARD_STATUS_LABEL),
-                    statusText = t(statusKey(uiState.completed)),
-                    isHealthy = uiState.completed,
+                    statusText = t(statusKey(isReady)),
+                    isHealthy = isReady,
                 )
             }
+
+            PetaButton(
+                text = t(LangKeys.OEM_WIZARD_OPEN_SETTINGS_CTA),
+                onClick = { onAction(OemWizardUiAction.OpenSystemSettings) },
+            )
 
             uiState.steps.forEach { step ->
                 OemStepCard(

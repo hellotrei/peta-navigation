@@ -26,6 +26,7 @@ data class NearbyWatchesUiState(
     val watches: List<NearbyWatchUi> = defaultWatches,
     val scanning: Boolean = true,
     val selectedId: String? = null,
+    val bluetoothPermissionRequired: Boolean = false,
 ) {
     companion object {
         fun placeholder(locale: AppLocale = AppLocale.ID): NearbyWatchesUiState =
@@ -83,7 +84,12 @@ private val defaultWatches: List<NearbyWatchUi> = listOf(
 
 sealed interface NearbyWatchesUiAction {
     data class SelectWatch(val watchId: String) : NearbyWatchesUiAction
+    data class PermissionResult(val allGranted: Boolean) : NearbyWatchesUiAction
     data object Rescan : NearbyWatchesUiAction
     data object Skip : NearbyWatchesUiAction
     data object Close : NearbyWatchesUiAction
+}
+
+sealed interface NearbyWatchesUiEvent {
+    data class RequestBluetoothPermissions(val permissions: List<String>) : NearbyWatchesUiEvent
 }

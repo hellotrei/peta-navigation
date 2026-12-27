@@ -9,9 +9,12 @@ import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -28,12 +31,16 @@ class OemWizardViewModel(
     private val _uiState = MutableStateFlow(stateFor(detectedOem, sessionStore.state.value.preferences.locale))
     val uiState: StateFlow<OemWizardUiState> = _uiState.asStateFlow()
 
+    private val _events = Channel<OemWizardUiEvent>(Channel.BUFFERED)
+    val events: Flow<OemWizardUiEvent> = _events.receiveAsFlow()
+
     init {
         viewModelScope.launch(dispatchers.default) {
             sessionStore.state.collect { state ->
                 val locale = state.preferences.locale
-                if (locale != _uiState.value.locale) {
-                    _uiState.update { it.copy(locale = locale) }
+                val exempt = state.readiness.batteryUnrestricted
+                if (locale != _uiState.value.locale || exempt != _uiState.value.systemBatteryExempt) {
+                    _uiState.update { it.copy(locale = locale, systemBatteryExempt = exempt) }
                 }
             }
         }
@@ -43,7 +50,18 @@ class OemWizardViewModel(
         when (action) {
             is OemWizardUiAction.SelectOem -> selectOem(action.oem)
             is OemWizardUiAction.ToggleStep -> toggleStep(action.stepId)
+            OemWizardUiAction.OpenSystemSettings -> openSystemSettings()
         }
+    }
+
+    private fun openSystemSettings() {
+        val oem = _uiState.value.selectedOem
+        _events.trySend(OemWizardUiEvent.OpenBatterySettings(oem))
+        logger.event(
+            LogCategory.LIFECYCLE,
+            "OEM_WIZARD_OPEN_SETTINGS",
+            mapOf("oem" to oem.ordinal.toLong()),
+        )
     }
 
     private fun stateFor(oem: OemManufacturer, locale: AppLocale): OemWizardUiState {
@@ -53,6 +71,7 @@ class OemWizardViewModel(
             selectedOem = oem,
             steps = OemWizardContent.stepsFor(oem, checked),
             completed = checked.size == OemWizardContent.STEP_COUNT,
+            systemBatteryExempt = sessionStore.state.value.readiness.batteryUnrestricted,
         )
     }
 

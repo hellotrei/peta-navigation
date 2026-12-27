@@ -13,6 +13,7 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -56,14 +57,27 @@ class DisclosureViewModelTest {
     }
 
     @Test
-    fun `accept records notification access and opens connection`() = runTest {
+    fun `accept emits settings event without faking access and opens connection`() = runTest {
+        viewModel.onAction(DisclosureUiAction.Accept)
+
+        assertFalse(sessionStore.state.value.readiness.notificationAccess)
+        assertTrue(viewModel.uiState.value.acknowledged)
+        assertEquals(DisclosureUiEvent.OpenNotificationListenerSettings, viewModel.events.first())
+        assertEquals(ConnectionRoute, navigator.currentRoute)
+        assertEquals("DISCLOSURE_ACCEPTED", fakeLogger.records.single().code)
+        assertEquals(LogCategory.LIFECYCLE, fakeLogger.records.single().category)
+    }
+
+    @Test
+    fun `accept skips settings event when notification access is already granted`() = runTest {
+        sessionStore.setNotificationAccess(true)
+
         viewModel.onAction(DisclosureUiAction.Accept)
 
         assertTrue(sessionStore.state.value.readiness.notificationAccess)
         assertTrue(viewModel.uiState.value.acknowledged)
         assertEquals(ConnectionRoute, navigator.currentRoute)
         assertEquals("DISCLOSURE_ACCEPTED", fakeLogger.records.single().code)
-        assertEquals(LogCategory.LIFECYCLE, fakeLogger.records.single().category)
     }
 
     @Test

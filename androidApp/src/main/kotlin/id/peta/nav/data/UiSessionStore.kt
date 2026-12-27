@@ -1,5 +1,6 @@
 package id.peta.nav.data
 
+import id.peta.nav.core.platform.PermissionSnapshot
 import id.peta.nav.shared.engine.StoppedBy
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.CanonicalNavState
@@ -48,6 +49,7 @@ data class SessionReadiness(
     val appNotPaused: Boolean = false,
     val liveUpdatesReady: Boolean = false,
     val pocketTestPassed: Boolean = false,
+    val bluetoothPermissionsGranted: Boolean = false,
 )
 
 data class SessionPreferences(
@@ -189,6 +191,36 @@ class UiSessionStore(
 
     fun setWatchLinked(linked: Boolean) {
         _state.update { it.copy(readiness = it.readiness.copy(watchLinked = linked)) }
+    }
+
+    fun setBluetoothPermissionsGranted(granted: Boolean) {
+        _state.update { it.copy(readiness = it.readiness.copy(bluetoothPermissionsGranted = granted)) }
+    }
+
+    /** Syncs readiness indicators from a live read-only OS [PermissionSnapshot]. */
+    fun syncFromSystem(snapshot: PermissionSnapshot) {
+        _state.update {
+            it.copy(
+                readiness = it.readiness.copy(
+                    notificationAccess = snapshot.notificationAccess,
+                    batteryUnrestricted = snapshot.batteryUnrestricted,
+                    mapsChannelReady = snapshot.mapsInstalled,
+                    appNotPaused = snapshot.appNotPaused,
+                    liveUpdatesReady = snapshot.liveUpdatesReady,
+                    bluetoothPermissionsGranted = snapshot.bluetoothGranted,
+                ),
+            )
+        }
+        logger.event(
+            LogCategory.DIAGNOSTICS,
+            "SYSTEM_READINESS_SYNCED",
+            mapOf(
+                "notif" to if (snapshot.notificationAccess) 1L else 0L,
+                "battery" to if (snapshot.batteryUnrestricted) 1L else 0L,
+                "bt" to if (snapshot.bluetoothGranted) 1L else 0L,
+                "live" to if (snapshot.liveUpdatesReady) 1L else 0L,
+            ),
+        )
     }
 
     /** Marks the 10-second pocket lock test as passed; setup is complete once true. */

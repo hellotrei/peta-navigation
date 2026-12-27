@@ -2,6 +2,7 @@ package id.peta.nav.feature.oemwizard
 
 import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.core.platform.OemManufacturer
+import id.peta.nav.core.platform.PermissionSnapshot
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.navigation.ConnectionRoute
 import id.peta.nav.navigation.OemWizardRoute
@@ -14,6 +15,7 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -130,6 +132,36 @@ class OemWizardViewModelTest {
             assertTrue(steps.all { it.titleKey.name.startsWith("OEM_WIZARD_") })
             assertTrue(steps.all { it.bodyKey.name.startsWith("OEM_WIZARD_") })
         }
+    }
+
+    @Test
+    fun `open system settings emits battery settings event for selected oem`() = runTest {
+        viewModel.onAction(OemWizardUiAction.SelectOem(OemManufacturer.SAMSUNG))
+        viewModel.onAction(OemWizardUiAction.OpenSystemSettings)
+
+        assertEquals(
+            OemWizardUiEvent.OpenBatterySettings(OemManufacturer.SAMSUNG),
+            viewModel.events.first(),
+        )
+        assertEquals("OEM_WIZARD_OPEN_SETTINGS", fakeLogger.records.last().code)
+    }
+
+    @Test
+    fun `system battery exemption updates wizard state`() = runTest {
+        sessionStore.syncFromSystem(
+            PermissionSnapshot(
+                notificationAccess = false,
+                postNotificationsGranted = false,
+                promotedNotificationsAllowed = false,
+                bluetoothGranted = false,
+                batteryUnrestricted = true,
+                appNotPaused = false,
+                mapsInstalled = false,
+            ),
+        )
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.systemBatteryExempt)
     }
 
     private class FakeClock(var now: Long = 1_000L) : MonotonicClock {

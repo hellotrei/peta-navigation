@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import id.peta.nav.core.ui.component.PetaBadgeIcon
+import id.peta.nav.core.ui.component.PetaButton
 import id.peta.nav.core.ui.component.PetaTonalButton
 import id.peta.nav.core.ui.icon.PetaIcons
 import id.peta.nav.core.ui.theme.PetaColor
@@ -87,7 +88,13 @@ fun NearbyWatchesScreen(
                         onClick = { onAction(NearbyWatchesUiAction.Skip) },
                         modifier = Modifier.weight(1f),
                     )
-                    if (uiState.scanning) {
+                    if (uiState.bluetoothPermissionRequired) {
+                        PetaButton(
+                            text = t(LangKeys.PAIRING_BT_PERM_CTA),
+                            onClick = { onAction(NearbyWatchesUiAction.Rescan) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else if (uiState.scanning) {
                         ScanningPill(
                             text = t(LangKeys.PAIRING_SCANNING),
                             modifier = Modifier.weight(1f),

@@ -2,6 +2,8 @@ package id.peta.nav.e2e
 
 import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.core.platform.OemManufacturer
+import id.peta.nav.core.platform.PermissionSnapshot
+import id.peta.nav.core.platform.SystemPermissionProbe
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.feature.connection.ConnectionUiAction
 import id.peta.nav.feature.connection.ConnectionViewModel
@@ -87,6 +89,7 @@ class EndToEndUiJourneyTest {
     private lateinit var logger: FakeLogger
     private lateinit var sessionStore: UiSessionStore
     private lateinit var stateMachine: WatchSessionStateMachine
+    private lateinit var permissionProbe: FakePermissionProbe
     private lateinit var navigator: Navigator
 
     private val dispatchers = object : DispatcherProvider {
@@ -103,6 +106,7 @@ class EndToEndUiJourneyTest {
         logger = FakeLogger()
         sessionStore = UiSessionStore(clock = clock, logger = logger)
         stateMachine = WatchSessionStateMachine()
+        permissionProbe = FakePermissionProbe()
         navigator = testNavigator(startRoute = WelcomeRoute)
     }
 
@@ -122,7 +126,7 @@ class EndToEndUiJourneyTest {
         assertEquals(NearbyWatchesRoute, navigator.currentRoute)
         assertEquals(WatchBrand.WEAR_OS, sessionStore.state.value.selectedBrand)
 
-        val pairing = NearbyWatchesViewModel(dispatchers, clock, logger, sessionStore, stateMachine, navigator)
+        val pairing = NearbyWatchesViewModel(dispatchers, clock, logger, sessionStore, stateMachine, permissionProbe, navigator)
         pairing.onAction(NearbyWatchesUiAction.SelectWatch("watch-wear"))
         assertEquals(DisclosureRoute, navigator.currentRoute)
         assertTrue(sessionStore.state.value.readiness.watchLinked)
@@ -131,6 +135,18 @@ class EndToEndUiJourneyTest {
         val disclosure = DisclosureViewModel(dispatchers, logger, sessionStore, navigator)
         disclosure.onAction(DisclosureUiAction.Accept)
         assertEquals(ConnectionRoute, navigator.currentRoute)
+        // Simulate OS granting Notification Access before onResume re-probes.
+        sessionStore.syncFromSystem(
+            PermissionSnapshot(
+                notificationAccess = true,
+                postNotificationsGranted = false,
+                promotedNotificationsAllowed = false,
+                bluetoothGranted = true,
+                batteryUnrestricted = false,
+                appNotPaused = false,
+                mapsInstalled = false,
+            ),
+        )
         assertTrue(sessionStore.state.value.readiness.notificationAccess)
 
         val connection = ConnectionViewModel(dispatchers, clock, logger, sessionStore, navigator)
@@ -171,11 +187,22 @@ class EndToEndUiJourneyTest {
         home.onAction(HomeUiAction.StartTrip)
         assertEquals(TripStartRoute, navigator.currentRoute)
 
-        val diagnostics = DiagnosticsViewModel(dispatchers, clock, logger, sessionStore, navigator)
+        val diagnostics = DiagnosticsViewModel(dispatchers, clock, logger, sessionStore, permissionProbe, navigator)
         advanceUntilIdle()
         assertEquals(3, diagnostics.uiState.value.readyCount)
         listOf(DiagnosticsId.MAPS_CHANNEL, DiagnosticsId.APP_NOT_PAUSED, DiagnosticsId.LIVE_UPDATES)
             .forEach { diagnostics.onAction(DiagnosticsUiAction.FixRow(it)) }
+        sessionStore.syncFromSystem(
+            PermissionSnapshot(
+                notificationAccess = true,
+                postNotificationsGranted = true,
+                promotedNotificationsAllowed = true,
+                bluetoothGranted = true,
+                batteryUnrestricted = true,
+                appNotPaused = true,
+                mapsInstalled = true,
+            ),
+        )
         advanceUntilIdle()
         assertEquals(6, diagnostics.uiState.value.readyCount)
         assertEquals(6, home.uiState.value.diagReadyCount)
@@ -313,6 +340,22 @@ class EndToEndUiJourneyTest {
         assertNull(sessionStore.state.value.pairedWatch)
         assertNull(sessionStore.state.value.activeDemo)
         assertEquals(WatchSessionState.DISCONNECTED, stateMachine.current().state)
+    }
+
+    private class FakePermissionProbe : SystemPermissionProbe {
+        override fun snapshot() = PermissionSnapshot(
+            notificationAccess = false,
+            postNotificationsGranted = true,
+            promotedNotificationsAllowed = true,
+            bluetoothGranted = true,
+            batteryUnrestricted = false,
+            appNotPaused = false,
+            mapsInstalled = false,
+        )
+
+        override fun isGranted(permission: String): Boolean = true
+        override fun missingBluetoothPermissions(): List<String> = emptyList()
+        override fun missingNotificationPermissions(): List<String> = emptyList()
     }
 
     private class FakeClock(var now: Long = 1_000L) : MonotonicClock {

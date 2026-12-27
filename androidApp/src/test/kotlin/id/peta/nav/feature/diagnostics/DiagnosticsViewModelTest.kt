@@ -1,6 +1,9 @@
 package id.peta.nav.feature.diagnostics
 
+import android.Manifest
 import id.peta.nav.core.navigation.Navigator
+import id.peta.nav.core.platform.PermissionSnapshot
+import id.peta.nav.core.platform.SystemPermissionProbe
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.navigation.DiagnosticsRoute
 import id.peta.nav.navigation.DisclosureRoute
@@ -16,6 +19,7 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -35,6 +39,7 @@ class DiagnosticsViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var fakeProbe: FakePermissionProbe
     private lateinit var navigator: Navigator
     private lateinit var viewModel: DiagnosticsViewModel
 
@@ -44,6 +49,7 @@ class DiagnosticsViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        fakeProbe = FakePermissionProbe()
         navigator = testNavigator(startRoute = HomeRoute)
         navigator.navigate(DiagnosticsRoute)
         viewModel = DiagnosticsViewModel(
@@ -51,6 +57,7 @@ class DiagnosticsViewModelTest {
             clock = FakeClock(),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            permissionProbe = fakeProbe,
             navigator = navigator,
         )
     }
@@ -113,18 +120,60 @@ class DiagnosticsViewModelTest {
     }
 
     @Test
-    fun `simulated checks toggle and raise the score`() = runTest {
+    fun `system probe rows emit settings and runtime permission events`() = runTest {
         viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.MAPS_CHANNEL))
-        advanceUntilIdle()
-        viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.APP_NOT_PAUSED))
-        advanceUntilIdle()
-        viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.LIVE_UPDATES))
-        advanceUntilIdle()
-        assertEquals(3, viewModel.uiState.value.readyCount)
+        assertEquals(DiagnosticsUiEvent.OpenMapsNotificationSettings, viewModel.events.first())
 
-        viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.MAPS_CHANNEL))
+        viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.APP_NOT_PAUSED))
+        assertEquals(DiagnosticsUiEvent.OpenAppDetails, viewModel.events.first())
+
+        fakeProbe.missingNotif = listOf(Manifest.permission.POST_NOTIFICATIONS)
+        viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.LIVE_UPDATES))
+        assertEquals(
+            DiagnosticsUiEvent.RequestNotificationPermissions(listOf(Manifest.permission.POST_NOTIFICATIONS)),
+            viewModel.events.first(),
+        )
+
+        fakeProbe.missingNotif = emptyList()
+        viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.LIVE_UPDATES))
+        assertEquals(DiagnosticsUiEvent.OpenPromotedNotificationSettings, viewModel.events.first())
+    }
+
+    @Test
+    fun `sync from system raises score to 6 of 6 once paired`() = runTest {
+        sessionStore.pairWatch("watch-1", WatchBrand.WEAR_OS, "Galaxy Watch 7", 247)
+        sessionStore.syncFromSystem(
+            PermissionSnapshot(
+                notificationAccess = true,
+                postNotificationsGranted = true,
+                promotedNotificationsAllowed = true,
+                bluetoothGranted = true,
+                batteryUnrestricted = true,
+                appNotPaused = true,
+                mapsInstalled = true,
+            ),
+        )
         advanceUntilIdle()
-        assertEquals(2, viewModel.uiState.value.readyCount)
+
+        assertEquals(6, viewModel.uiState.value.readyCount)
+    }
+
+    private class FakePermissionProbe(
+        var missingNotif: List<String> = emptyList(),
+    ) : SystemPermissionProbe {
+        override fun snapshot() = PermissionSnapshot(
+            notificationAccess = false,
+            postNotificationsGranted = missingNotif.isEmpty(),
+            promotedNotificationsAllowed = true,
+            bluetoothGranted = true,
+            batteryUnrestricted = false,
+            appNotPaused = false,
+            mapsInstalled = false,
+        )
+
+        override fun isGranted(permission: String): Boolean = permission !in missingNotif
+        override fun missingBluetoothPermissions(): List<String> = emptyList()
+        override fun missingNotificationPermissions(): List<String> = missingNotif
     }
 
     private class FakeClock(var now: Long = 1_000L) : MonotonicClock {

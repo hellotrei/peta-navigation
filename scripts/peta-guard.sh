@@ -59,7 +59,7 @@ check_pattern "banned-deps" \
   'gradle/libs.versions.toml' 'iosApp/CoreUI/Package.swift'
 
 # 5. Zero restricted permissions/services in Phase 1A AndroidManifest (ignore comments)
-manifest_hits="$(grep -nE '(ACCESS_FINE_LOCATION|AccessibilityService|BIND_ACCESSIBILITY_SERVICE)' androidApp/src/main/AndroidManifest.xml | grep -v '<!--' || true)"
+manifest_hits="$(grep -nE '(ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|AccessibilityService|BIND_ACCESSIBILITY_SERVICE|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS|SYSTEM_ALERT_WINDOW)' androidApp/src/main/AndroidManifest.xml | grep -v '<!--' || true)"
 if [[ -n "$manifest_hits" ]]; then
   echo "FAIL [manifest-restrictions]:"
   echo "$manifest_hits"

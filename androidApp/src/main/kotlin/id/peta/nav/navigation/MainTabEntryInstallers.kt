@@ -1,5 +1,8 @@
 package id.peta.nav.navigation
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -7,16 +10,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import id.peta.nav.core.navigation.EntryProviderInstaller
 import id.peta.nav.core.navigation.PetaAdaptiveMetadata
 import id.peta.nav.core.navigation.PetaNavTransitions
+import id.peta.nav.core.platform.RuntimePermissions
 import id.peta.nav.di.AppContainer
 import id.peta.nav.feature.connection.ConnectionScreen
 import id.peta.nav.feature.connection.ConnectionViewModel
 import id.peta.nav.feature.diagnostics.DiagnosticsScreen
+import id.peta.nav.feature.diagnostics.DiagnosticsUiEvent
 import id.peta.nav.feature.diagnostics.DiagnosticsViewModel
 import id.peta.nav.feature.guide.IllustratedGuideScreen
 import id.peta.nav.feature.guide.IllustratedGuideViewModel
 import id.peta.nav.feature.home.HomeScreen
 import id.peta.nav.feature.home.HomeViewModel
 import id.peta.nav.feature.oemwizard.OemWizardScreen
+import id.peta.nav.feature.oemwizard.OemWizardUiEvent
 import id.peta.nav.feature.oemwizard.OemWizardViewModel
 import id.peta.nav.feature.pockettest.PocketLockTestScreen
 import id.peta.nav.feature.pockettest.PocketLockTestViewModel
@@ -80,12 +86,34 @@ fun mainTabEntryInstaller(appContainer: AppContainer): EntryProviderInstaller = 
                     clock = appContainer.clock,
                     logger = appContainer.logger,
                     sessionStore = appContainer.sessionStore,
+                    permissionProbe = appContainer.permissionProbe,
                     navigator = appContainer.navigator,
                 )
             }
         }
         val vm: DiagnosticsViewModel = viewModel(factory = factory)
         val uiState by vm.uiState.collectAsStateWithLifecycle()
+        val notifLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions(),
+        ) {
+            appContainer.syncSystemReadiness()
+        }
+        LaunchedEffect(vm) {
+            vm.events.collect { event ->
+                when (event) {
+                    DiagnosticsUiEvent.OpenMapsNotificationSettings ->
+                        appContainer.settingsLauncher.openAppNotificationSettings(
+                            RuntimePermissions.PACKAGE_GOOGLE_MAPS,
+                        )
+                    DiagnosticsUiEvent.OpenAppDetails ->
+                        appContainer.settingsLauncher.openAppDetails()
+                    is DiagnosticsUiEvent.RequestNotificationPermissions ->
+                        notifLauncher.launch(event.permissions.toTypedArray())
+                    DiagnosticsUiEvent.OpenPromotedNotificationSettings ->
+                        appContainer.settingsLauncher.openPromotedNotificationSettings()
+                }
+            }
+        }
         DiagnosticsScreen(uiState = uiState, onAction = vm::onAction)
     }
     entry<OemWizardRoute>(metadata = PetaAdaptiveMetadata.detailPane()) {
@@ -102,6 +130,14 @@ fun mainTabEntryInstaller(appContainer: AppContainer): EntryProviderInstaller = 
         }
         val vm: OemWizardViewModel = viewModel(factory = factory)
         val uiState by vm.uiState.collectAsStateWithLifecycle()
+        LaunchedEffect(vm) {
+            vm.events.collect { event ->
+                when (event) {
+                    is OemWizardUiEvent.OpenBatterySettings ->
+                        appContainer.settingsLauncher.openBatterySettings(event.oem)
+                }
+            }
+        }
         OemWizardScreen(uiState = uiState, onAction = vm::onAction)
     }
     entry<PocketTestRoute>(metadata = PetaAdaptiveMetadata.detailPane()) {
