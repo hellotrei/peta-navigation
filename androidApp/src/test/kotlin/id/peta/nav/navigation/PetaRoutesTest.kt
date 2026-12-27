@@ -57,4 +57,28 @@ class PetaRoutesTest {
             assertEquals(tab, PetaRoutes.topLevelTab(PetaRoutes.routeForTab(tab)))
         }
     }
+
+    @Test
+    fun `mirroring destination requires disclosure when notification access is off`() {
+        assertEquals(
+            DisclosureRoute,
+            PetaRoutes.mirroringDestination(notificationAccess = false, hasActiveTrip = false),
+        )
+        assertEquals(
+            DisclosureRoute,
+            PetaRoutes.mirroringDestination(notificationAccess = false, hasActiveTrip = true),
+        )
+    }
+
+    @Test
+    fun `mirroring destination opens active trip only when a trip is active`() {
+        assertEquals(
+            ActiveTripRoute,
+            PetaRoutes.mirroringDestination(notificationAccess = true, hasActiveTrip = true),
+        )
+        assertEquals(
+            TripStartRoute,
+            PetaRoutes.mirroringDestination(notificationAccess = true, hasActiveTrip = false),
+        )
+    }
 }

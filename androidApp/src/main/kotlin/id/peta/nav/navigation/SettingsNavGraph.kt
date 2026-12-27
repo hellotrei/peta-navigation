@@ -61,7 +61,7 @@ fun NavGraphBuilder.settingsDestination(navController: NavController, appContain
                     SettingsUiEvent.OpenGuidance -> navController.navigate(GuidanceSettingsRoute)
                     SettingsUiEvent.OpenWatchDisplay -> navController.navigate(WatchDisplaySettingsRoute)
                     SettingsUiEvent.OpenReposter -> navController.navigate(ReposterSettingsRoute)
-                    SettingsUiEvent.OpenStability -> navController.navigate(OemWizardRoute)
+                    SettingsUiEvent.OpenStability -> navController.navigate(DiagnosticsRoute)
                     SettingsUiEvent.OpenLanguage -> navController.navigate(LanguageSettingsRoute)
                     SettingsUiEvent.OpenPrivacy -> navController.navigate(PrivacySettingsRoute)
                     SettingsUiEvent.OpenUpdates -> navController.navigate(OtaUpdatesRoute)

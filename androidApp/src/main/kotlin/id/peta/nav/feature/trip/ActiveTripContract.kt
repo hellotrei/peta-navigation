@@ -158,5 +158,4 @@ sealed interface ActiveTripUiAction {
 
 sealed interface ActiveTripUiEvent {
     data object ArrivalSummary : ActiveTripUiEvent
-    data object TripEnded : ActiveTripUiEvent
 }

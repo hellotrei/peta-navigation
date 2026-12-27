@@ -4,6 +4,7 @@ import id.peta.nav.data.DemoRouteCatalog
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.shared.engine.NavGateState
 import id.peta.nav.shared.engine.SessionEvent
+import id.peta.nav.shared.engine.StoppedBy
 import id.peta.nav.shared.engine.WatchSessionState
 import id.peta.nav.shared.engine.WatchSessionStateMachine
 import id.peta.nav.shared.i18n.AppLocale
@@ -170,15 +171,17 @@ class ActiveTripViewModelTest {
     }
 
     @Test
-    fun `end trip stops the session, evicts the route and emits trip ended`() = runTest {
+    fun `end trip stops the session, evicts the route and emits arrival summary`() = runTest {
         startTrip()
         advanceUntilIdle()
 
         viewModel.onAction(ActiveTripUiAction.EndTrip)
         advanceUntilIdle()
 
-        assertEquals(ActiveTripUiEvent.TripEnded, viewModel.events.first())
+        assertEquals(ActiveTripUiEvent.ArrivalSummary, viewModel.events.first())
         assertEquals(WatchSessionState.SESSION_ENDED, stateMachine.current().state)
+        assertEquals(StoppedBy.PHONE, stateMachine.current().stoppedBy)
+        assertEquals(StoppedBy.PHONE, sessionStore.state.value.tripSummary?.stoppedBy)
         assertNull(sessionStore.state.value.activeDemo)
     }
 

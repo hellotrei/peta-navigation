@@ -111,7 +111,7 @@ class EndToEndUiJourneyTest {
     }
 
     private suspend fun TestScope.mirrorToHome(): HomeViewModel {
-        val welcome = WelcomeViewModel(dispatchers, logger)
+        val welcome = WelcomeViewModel(dispatchers, logger, sessionStore)
         assertEquals(AppLocale.ID, welcome.uiState.value.locale)
         welcome.onAction(WelcomeUiAction.ConnectWatch)
         advanceUntilIdle()

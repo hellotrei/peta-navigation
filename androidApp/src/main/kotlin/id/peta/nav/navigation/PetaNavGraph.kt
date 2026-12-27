@@ -112,7 +112,10 @@ fun PetaNavGraph(appContainer: AppContainer) {
                             HomeUiEvent.OpenConnection -> navController.navigate(ConnectionRoute)
                             HomeUiEvent.OpenDiagnostics -> navController.navigate(DiagnosticsRoute)
                             HomeUiEvent.OpenMirroring -> navController.navigate(
-                                if (vm.uiState.value.notificationAccess) ActiveTripRoute else DisclosureRoute,
+                                PetaRoutes.mirroringDestination(
+                                    notificationAccess = vm.uiState.value.notificationAccess,
+                                    hasActiveTrip = appContainer.sessionStore.state.value.activeDemo != null,
+                                ),
                             )
                         }
                     }
@@ -131,6 +134,7 @@ fun PetaNavGraph(appContainer: AppContainer) {
                             WelcomeViewModel(
                                 dispatchers = appContainer.dispatchers,
                                 logger = appContainer.logger,
+                                sessionStore = appContainer.sessionStore,
                             ) as T
                     }
                 }

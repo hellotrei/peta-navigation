@@ -1,7 +1,10 @@
 package id.peta.nav.feature.welcome
 
+import id.peta.nav.data.UiSessionStore
+import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
+import id.peta.nav.shared.port.MonotonicClock
 import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +26,7 @@ class WelcomeViewModelTest {
 
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
+    private lateinit var sessionStore: UiSessionStore
     private lateinit var viewModel: WelcomeViewModel
 
     @Before
@@ -30,9 +34,11 @@ class WelcomeViewModelTest {
         testDispatcher = StandardTestDispatcher()
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
+        sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
         viewModel = WelcomeViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
+            sessionStore = sessionStore,
         )
     }
 
@@ -75,6 +81,20 @@ class WelcomeViewModelTest {
 
         assertEquals(WelcomeUiEvent.OpenDemoMode, viewModel.events.first())
         assertEquals("WELCOME_DEMO", fakeLogger.records.single().code)
+    }
+
+    @Test
+    fun `locale updates reactively when session preferences change`() = runTest {
+        assertEquals(AppLocale.ID, viewModel.uiState.value.locale)
+
+        sessionStore.updatePreferences { it.copy(locale = AppLocale.EN) }
+        advanceUntilIdle()
+
+        assertEquals(AppLocale.EN, viewModel.uiState.value.locale)
+    }
+
+    private class FakeClock : MonotonicClock {
+        override fun nowMs(): Long = 1_000L
     }
 
     private class FakeDispatcherProvider(dispatcher: CoroutineDispatcher) : DispatcherProvider {

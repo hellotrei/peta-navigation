@@ -148,9 +148,9 @@ class ActiveTripViewModel(
             SessionEvent.StopRequested(snapshot.connectionEpoch, StoppedBy.PHONE, clock.nowMs()),
         )
         clearReconnect()
-        sessionStore.stopDemo()
+        sessionStore.finishDemo(StoppedBy.PHONE)
         logger.event(LogCategory.LIFECYCLE, "TRIP_STOPPED", mapOf("epoch" to snapshot.connectionEpoch.toLong()))
-        emit(ActiveTripUiEvent.TripEnded)
+        emit(ActiveTripUiEvent.ArrivalSummary)
     }
 
     /** Drops the link without touching the last maneuver; the amber banner stays up until reconnected. */

@@ -39,10 +39,11 @@ object PetaIcons {
     }
 
     val Signal = icon("PetaSignal") {
-        moveTo(5.2f, 20.0f); lineTo(5.2f, 16.0f)
-        moveTo(9.73f, 20.0f); lineTo(9.73f, 12.0f)
-        moveTo(14.27f, 20.0f); lineTo(14.27f, 8.0f)
-        moveTo(18.8f, 20.0f); lineTo(18.8f, 4.0f)
+        moveTo(4.8f, 7.6f); lineTo(10.8f, 7.6f); lineTo(10.8f, 16.4f); lineTo(4.8f, 16.4f); close()
+        moveTo(6.2f, 5.2f); lineTo(9.4f, 5.2f)
+        moveTo(6.2f, 18.8f); lineTo(9.4f, 18.8f)
+        moveTo(13.8f, 9.2f); quadTo(16.4f, 12f, 13.8f, 14.8f)
+        moveTo(16.8f, 6.8f); quadTo(21.2f, 12f, 16.8f, 17.2f)
     }
 
     val Gear = icon("PetaGear") {
@@ -72,8 +73,9 @@ object PetaIcons {
     }
 
     val RouteSign = icon("PetaRouteSign") {
-        moveTo(12f, 3.4f); lineTo(12f, 20.6f)
-        moveTo(5.4f, 5.8f); lineTo(18.6f, 5.8f); lineTo(18.6f, 10.8f); lineTo(5.4f, 10.8f); close()
+        moveTo(12f, 3.6f); lineTo(20.4f, 12f); lineTo(12f, 20.4f); lineTo(3.6f, 12f); close()
+        moveTo(10.2f, 15.2f); lineTo(10.2f, 10.6f); lineTo(14.6f, 10.6f)
+        moveTo(12.8f, 8.8f); lineTo(14.6f, 10.6f); lineTo(12.8f, 12.4f)
     }
 
     val ShieldCheck = icon("PetaShieldCheck") {

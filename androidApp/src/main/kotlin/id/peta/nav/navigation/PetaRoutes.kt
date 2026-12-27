@@ -74,6 +74,13 @@ object PetaRoutes {
     /** First launch opens onboarding; a paired watch lands on the home dashboard. */
     fun startDestination(hasPairedWatch: Boolean): Any = if (hasPairedWatch) HomeRoute else WelcomeRoute
 
+    /** Routes mirroring taps to disclosure, an active trip, or trip start when idle. */
+    fun mirroringDestination(notificationAccess: Boolean, hasActiveTrip: Boolean): Any = when {
+        !notificationAccess -> DisclosureRoute
+        hasActiveTrip -> ActiveTripRoute
+        else -> TripStartRoute
+    }
+
     /** Floating bottom nav is visible only on the three top-level tabs. */
     fun topLevelTab(route: Any?): PetaTab? = when (route) {
         HomeRoute -> PetaTab.HOME
