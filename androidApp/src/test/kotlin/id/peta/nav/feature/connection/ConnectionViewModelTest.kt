@@ -136,7 +136,7 @@ class ConnectionViewModelTest {
 
         viewModel.onAction(ConnectionUiAction.OpenIllustratedGuide)
         advanceUntilIdle()
-        assertEquals(ConnectionUiEvent.OpenDisclosure, viewModel.events.first())
+        assertEquals(ConnectionUiEvent.OpenIllustratedGuide, viewModel.events.first())
 
         viewModel.onAction(ConnectionUiAction.RunPocketPing)
         advanceUntilIdle()

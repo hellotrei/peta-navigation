@@ -46,6 +46,12 @@ class PetaRoutesTest {
             OtaUpdatesRoute,
             AboutRoute,
             DemoModeRoute,
+            TextColorSettingsRoute,
+            ScreenInfoSettingsRoute,
+            MapModeSettingsRoute,
+            IllustratedGuideRoute,
+            RecoveryStatusRoute,
+            FullWatchPreviewRoute,
             null,
         )
         hiddenRoutes.forEach { route -> assertNull("tab should hide for $route", PetaRoutes.topLevelTab(route)) }

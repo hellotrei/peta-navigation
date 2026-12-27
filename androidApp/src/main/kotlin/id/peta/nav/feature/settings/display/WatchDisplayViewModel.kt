@@ -65,7 +65,7 @@ class WatchDisplayViewModel(
             WatchDisplayUiAction.DismissModelPicker -> setPickerVisible(false)
             is WatchDisplayUiAction.SelectWatchModel -> selectWatchModel(action.modelId)
             is WatchDisplayUiAction.OpenTile -> handleTile(action.tile)
-            WatchDisplayUiAction.OpenPreview -> emit(WatchDisplayUiEvent.OpenDemoPreview)
+            WatchDisplayUiAction.OpenPreview -> emit(WatchDisplayUiEvent.OpenFullPreview)
             WatchDisplayUiAction.Dismiss -> emit(WatchDisplayUiEvent.Dismiss)
         }
     }
@@ -144,16 +144,9 @@ class WatchDisplayViewModel(
 
     private fun handleTile(tile: WatchDisplayTile) {
         when (tile) {
-            WatchDisplayTile.MAP_MODE -> {
-                selectSourceMode(WatchSourceMode.PETA_ROUTE)
-                selectDisplayMode(WatchDisplayMode.MAP)
-            }
-            WatchDisplayTile.TEXT_COLOR -> setStreetTwoLines(!_uiState.value.streetTwoLines)
-            WatchDisplayTile.INFO -> {
-                val next = !_uiState.value.showCenterEta
-                sessionStore.updatePreferences { it.copy(showCenterEta = next) }
-                logToggle("WATCH_DISPLAY_ETA_CENTER_TOGGLED", next)
-            }
+            WatchDisplayTile.MAP_MODE -> emit(WatchDisplayUiEvent.OpenMapMode)
+            WatchDisplayTile.TEXT_COLOR -> emit(WatchDisplayUiEvent.OpenTextColor)
+            WatchDisplayTile.INFO -> emit(WatchDisplayUiEvent.OpenScreenInfo)
             WatchDisplayTile.VIBRATION -> emit(WatchDisplayUiEvent.OpenGuidance)
             WatchDisplayTile.AOD -> setAmbient(!_uiState.value.ambient)
             WatchDisplayTile.UNITS -> setUseMiles(!_uiState.value.useMiles)

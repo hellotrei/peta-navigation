@@ -316,3 +316,36 @@ private fun WearHudAmbientPreview() {
         )
     }
 }
+
+@Preview(device = "id:wearos_small_round", showSystemUi = true)
+@Composable
+private fun WearHudCapsuleRoundPreview() {
+    MaterialTheme {
+        WearHudScreen(
+            uiState = WearHudUiState.placeholder(phase = WearHudPhase.NAVIGATING, hudStyle = WatchHudStyle.CAPSULE),
+            onAction = {},
+        )
+    }
+}
+
+@Preview(device = "id:wearos_small_round", showSystemUi = true)
+@Composable
+private fun WearHudDialRoundPreview() {
+    MaterialTheme {
+        WearHudScreen(
+            uiState = WearHudUiState.placeholder(phase = WearHudPhase.NAVIGATING, hudStyle = WatchHudStyle.DIAL),
+            onAction = {},
+        )
+    }
+}
+
+@Preview(device = "id:wearos_square", showSystemUi = true)
+@Composable
+private fun WearHudSquarePreview() {
+    MaterialTheme {
+        WearHudScreen(
+            uiState = WearHudUiState.placeholder(phase = WearHudPhase.NAVIGATING, hudStyle = WatchHudStyle.LANE),
+            onAction = {},
+        )
+    }
+}

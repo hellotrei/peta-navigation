@@ -69,6 +69,24 @@ data object AboutRoute
 @Serializable
 data object DemoModeRoute
 
+@Serializable
+data object TextColorSettingsRoute
+
+@Serializable
+data object ScreenInfoSettingsRoute
+
+@Serializable
+data object MapModeSettingsRoute
+
+@Serializable
+data object IllustratedGuideRoute
+
+@Serializable
+data object RecoveryStatusRoute
+
+@Serializable
+data object FullWatchPreviewRoute
+
 /** Pure route helpers shared by the nav graph and unit tests. */
 object PetaRoutes {
     /** First launch opens onboarding; a paired watch lands on the home dashboard. */

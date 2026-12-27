@@ -81,6 +81,15 @@ object PetaColor {
     val BezelStroke = Color(0xFF4B5869)
     val ModalActionSurface = Color(0xFF252E3A)
     val ModalActionBorder = Color(0xFF334052)
+    val InfoCardBg = Color(0xFF0F181D)
+    val InfoCardBorder = Color(0xFF1F3E4A)
+    val InfoBadgeBg = Color(0xFF122B35)
+    val WarnCardBg = Color(0xFF161611)
+    val WarnCardBorder = Color(0xFF3D3418)
+    val ErrorCardBg = Color(0xFF1B1214)
+    val ErrorCardBorder = Color(0xFF4A2126)
+    val ErrorButtonBg = Color(0xFF3B1A1F)
+    val StageBg = Color(0xFF080B0F)
 }
 
 object PetaDp {
@@ -144,6 +153,22 @@ object PetaDp {
     val dialOuterStroke = 3.dp
     val dialProgressStroke = 6.dp
     val hairline = 1.dp
+    val swatchOuter = 52.dp
+    val swatchInner = 42.dp
+    val miniWatch = 164.dp
+    val fullWatch = 244.dp
+    val guidePhoneW = 166.dp
+    val guidePhoneH = 228.dp
+    val guideDotActiveW = 22.dp
+    val guideDotSize = 6.dp
+    val thumbCardH = 72.dp
+    val emptyBadge = 54.dp
+    val radioDot = 16.dp
+    val radioInner = 8.dp
+    val tapRing = 22.dp
+    val tapDot = 10.dp
+    val miniSquareW = 30.dp
+    val miniSquareH = 36.dp
 }
 
 object PetaShapes {

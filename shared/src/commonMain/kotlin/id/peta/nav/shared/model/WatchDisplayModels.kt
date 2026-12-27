@@ -51,3 +51,45 @@ object WatchModelCatalog {
 
     fun find(id: String): WatchModelOption = options.firstOrNull { it.id == id } ?: default
 }
+
+/** Text scale preference for the watch HUD (Screen 13). */
+enum class WatchTextSize {
+    NORMAL,
+    LARGE,
+}
+
+/** High-contrast primary accent palette for OLED watch faces (Screen 13). */
+enum class WatchAccentColor {
+    EMERALD,
+    CYAN,
+    AMBER,
+    WHITE,
+}
+
+/** Map orientation mode for Fase 1B Turn-by-Turn route display (Screen 15). */
+enum class MapOrientation {
+    HEADING_UP,
+    NORTH_UP,
+}
+
+/** Map zoom preset for Fase 1B Turn-by-Turn route display (Screen 15). */
+enum class MapZoomLevel {
+    FAR,
+    MEDIUM,
+    NEAR,
+}
+
+/** Vector map color profile for Fase 1B Turn-by-Turn route display (Screen 15). */
+enum class MapStyleMode {
+    DARK,
+    CONTRAST,
+    SAVER,
+}
+
+/** OEM brands featured in the 3-step illustrated battery guide (Screen 16). */
+enum class GuideOemBrand {
+    XIAOMI,
+    SAMSUNG,
+    OPPO,
+    VIVO,
+}

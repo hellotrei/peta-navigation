@@ -48,4 +48,5 @@ sealed interface ConnectionUiEvent {
     data object OpenOemWizard : ConnectionUiEvent
     data object OpenPocketTest : ConnectionUiEvent
     data object OpenDisclosure : ConnectionUiEvent
+    data object OpenIllustratedGuide : ConnectionUiEvent
 }

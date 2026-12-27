@@ -3,12 +3,18 @@ package id.peta.nav.data
 import id.peta.nav.shared.engine.StoppedBy
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.CanonicalNavState
+import id.peta.nav.shared.model.GuideOemBrand
+import id.peta.nav.shared.model.MapOrientation
+import id.peta.nav.shared.model.MapStyleMode
+import id.peta.nav.shared.model.MapZoomLevel
 import id.peta.nav.shared.model.PairedDevice
+import id.peta.nav.shared.model.WatchAccentColor
 import id.peta.nav.shared.model.WatchBrand
 import id.peta.nav.shared.model.WatchDisplayMode
 import id.peta.nav.shared.model.WatchHudStyle
 import id.peta.nav.shared.model.WatchModelCatalog
 import id.peta.nav.shared.model.WatchSourceMode
+import id.peta.nav.shared.model.WatchTextSize
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
 import id.peta.nav.shared.port.SafeLogger
@@ -59,6 +65,21 @@ data class SessionPreferences(
     val showRingProgress: Boolean = true,
     val showStreetBottom: Boolean = true,
     val selectedWatchModelId: String = WatchModelCatalog.default.id,
+    val watchTextSize: WatchTextSize = WatchTextSize.NORMAL,
+    val watchAccentColor: WatchAccentColor = WatchAccentColor.EMERALD,
+    val boldDistance: Boolean = true,
+    val showClock: Boolean = true,
+    val showEta: Boolean = true,
+    val showRemainingDistance: Boolean = true,
+    val showStepIndex: Boolean = false,
+    val showHapticBadge: Boolean = true,
+    val mapOrientation: MapOrientation = MapOrientation.HEADING_UP,
+    val mapZoomLevel: MapZoomLevel = MapZoomLevel.MEDIUM,
+    val mapStyleMode: MapStyleMode = MapStyleMode.DARK,
+    val autoAodOnMap: Boolean = true,
+    val hideSmallLabels: Boolean = true,
+    val guideOemBrand: GuideOemBrand = GuideOemBrand.XIAOMI,
+    val rulesetRolledBack: Boolean = false,
 )
 
 /** Active demo trip step plus its canonical nav state (RAM-only). */

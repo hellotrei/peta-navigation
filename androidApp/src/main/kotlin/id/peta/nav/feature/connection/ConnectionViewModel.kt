@@ -47,7 +47,7 @@ class ConnectionViewModel(
             }
             ConnectionUiAction.OpenIllustratedGuide -> {
                 logger.event(LogCategory.LIFECYCLE, "NAVLINK_GUIDE_OPENED")
-                emit(ConnectionUiEvent.OpenDisclosure)
+                emit(ConnectionUiEvent.OpenIllustratedGuide)
             }
             ConnectionUiAction.RunPocketPing -> {
                 logger.event(LogCategory.DIAGNOSTICS, "PING_REQUESTED", mapOf("mono_ms" to clock.nowMs()))

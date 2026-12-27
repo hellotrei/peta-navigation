@@ -131,6 +131,10 @@ fun NavGraphBuilder.watchDisplaySettingsDestination(navController: NavController
         LaunchedEffect(vm) {
             vm.events.collect { event ->
                 when (event) {
+                    WatchDisplayUiEvent.OpenFullPreview -> navController.navigate(FullWatchPreviewRoute)
+                    WatchDisplayUiEvent.OpenTextColor -> navController.navigate(TextColorSettingsRoute)
+                    WatchDisplayUiEvent.OpenScreenInfo -> navController.navigate(ScreenInfoSettingsRoute)
+                    WatchDisplayUiEvent.OpenMapMode -> navController.navigate(MapModeSettingsRoute)
                     WatchDisplayUiEvent.OpenDemoPreview -> navController.navigate(DemoModeRoute)
                     WatchDisplayUiEvent.OpenGuidance -> navController.navigate(GuidanceSettingsRoute)
                     WatchDisplayUiEvent.Dismiss -> navController.popBackStack()

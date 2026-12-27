@@ -270,6 +270,7 @@ fun PetaNavGraph(appContainer: AppContainer) {
                             ConnectionUiEvent.OpenOemWizard -> navController.navigate(OemWizardRoute)
                             ConnectionUiEvent.OpenPocketTest -> navController.navigate(PocketTestRoute)
                             ConnectionUiEvent.OpenDisclosure -> navController.navigate(DisclosureRoute)
+                            ConnectionUiEvent.OpenIllustratedGuide -> navController.navigate(IllustratedGuideRoute)
                         }
                     }
                 }
@@ -350,6 +351,7 @@ fun PetaNavGraph(appContainer: AppContainer) {
             otaUpdatesDestination(navController, appContainer)
             aboutDestination(navController, appContainer)
             demoModeDestination(navController, appContainer)
+            watchCustomizationDestinations(navController, appContainer)
         }
     }
 }

@@ -135,24 +135,31 @@ class WatchDisplayViewModelTest {
     fun `tile and preview actions emit expected navigation events and toggle preferences`() = runTest {
         viewModel.onAction(WatchDisplayUiAction.OpenPreview)
         advanceUntilIdle()
-        assertEquals(WatchDisplayUiEvent.OpenDemoPreview, viewModel.events.first())
+        assertEquals(WatchDisplayUiEvent.OpenFullPreview, viewModel.events.first())
+
+        viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.TEXT_COLOR))
+        advanceUntilIdle()
+        assertEquals(WatchDisplayUiEvent.OpenTextColor, viewModel.events.first())
+
+        viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.INFO))
+        advanceUntilIdle()
+        assertEquals(WatchDisplayUiEvent.OpenScreenInfo, viewModel.events.first())
+
+        viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.MAP_MODE))
+        advanceUntilIdle()
+        assertEquals(WatchDisplayUiEvent.OpenMapMode, viewModel.events.first())
 
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.VIBRATION))
         advanceUntilIdle()
         assertEquals(WatchDisplayUiEvent.OpenGuidance, viewModel.events.first())
 
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.UNITS))
-        viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.TEXT_COLOR))
-        viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.INFO))
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.AOD))
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
         assertTrue(state.useMiles)
-        assertFalse(state.streetTwoLines)
-        assertFalse(state.showCenterEta)
         assertTrue(state.ambient)
-        assertEquals(0L, logger.records.last { it.code == "WATCH_DISPLAY_ETA_CENTER_TOGGLED" }.metrics["enabled"])
     }
 
     private class FakeClock : MonotonicClock {
