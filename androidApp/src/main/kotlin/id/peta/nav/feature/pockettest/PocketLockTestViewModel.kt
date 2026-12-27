@@ -2,19 +2,18 @@ package id.peta.nav.feature.pockettest
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.HomeRoute
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
 import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,13 +22,11 @@ class PocketLockTestViewModel(
     private val clock: MonotonicClock,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PocketTestUiState.placeholder(sessionStore.state.value.preferences.locale))
     val uiState: StateFlow<PocketTestUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<PocketTestUiEvent>(Channel.BUFFERED)
-    val events: Flow<PocketTestUiEvent> = _events.receiveAsFlow()
 
     private var runJob: Job? = null
 
@@ -54,7 +51,7 @@ class PocketLockTestViewModel(
             PocketTestUiAction.CancelTest -> cancelTest()
             PocketTestUiAction.Finish -> {
                 logger.event(LogCategory.LIFECYCLE, "POCKET_TEST_FINISHED", mapOf("mono_ms" to clock.nowMs()))
-                viewModelScope.launch(dispatchers.main) { _events.send(PocketTestUiEvent.OpenHome) }
+                navigator.clearAndNavigate(HomeRoute)
             }
         }
     }

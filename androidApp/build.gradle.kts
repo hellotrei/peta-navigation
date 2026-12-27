@@ -49,13 +49,15 @@ dependencies {
     implementation(project(":shared"))
     implementation(project(":core-ui"))
     implementation(project(":core-platform"))
+    implementation(project(":core-navigation"))
+    implementation(project(":feature-demo:api"))
+    implementation(project(":feature-demo:impl"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
     implementation(platform(libs.androidx.compose.bom))

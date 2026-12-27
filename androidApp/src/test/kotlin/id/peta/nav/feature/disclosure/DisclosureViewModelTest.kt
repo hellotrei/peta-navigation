@@ -1,6 +1,11 @@
 package id.peta.nav.feature.disclosure
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.DisclosureRoute
+import id.peta.nav.navigation.HomeRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
@@ -8,10 +13,8 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -28,6 +31,7 @@ class DisclosureViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: DisclosureViewModel
 
     @Before
@@ -36,10 +40,13 @@ class DisclosureViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = HomeRoute)
+        navigator.navigate(DisclosureRoute)
         viewModel = DisclosureViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -51,23 +58,21 @@ class DisclosureViewModelTest {
     @Test
     fun `accept records notification access and opens connection`() = runTest {
         viewModel.onAction(DisclosureUiAction.Accept)
-        advanceUntilIdle()
 
         assertTrue(sessionStore.state.value.readiness.notificationAccess)
         assertTrue(viewModel.uiState.value.acknowledged)
-        assertEquals(DisclosureUiEvent.OpenConnection, viewModel.events.first())
+        assertEquals(ConnectionRoute, navigator.currentRoute)
         assertEquals("DISCLOSURE_ACCEPTED", fakeLogger.records.single().code)
         assertEquals(LogCategory.LIFECYCLE, fakeLogger.records.single().category)
     }
 
     @Test
-    fun `dismiss emits dismiss event and keeps notification access off`() = runTest {
+    fun `dismiss pops back stack and keeps notification access off`() = runTest {
         viewModel.onAction(DisclosureUiAction.Dismiss)
-        advanceUntilIdle()
 
         assertFalse(sessionStore.state.value.readiness.notificationAccess)
         assertFalse(viewModel.uiState.value.acknowledged)
-        assertEquals(DisclosureUiEvent.Dismiss, viewModel.events.first())
+        assertEquals(HomeRoute, navigator.currentRoute)
         assertEquals("DISCLOSURE_DISMISSED", fakeLogger.records.single().code)
     }
 

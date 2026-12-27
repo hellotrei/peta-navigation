@@ -1,6 +1,14 @@
 package id.peta.nav.feature.connection
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.IllustratedGuideRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
+import id.peta.nav.navigation.OemWizardRoute
+import id.peta.nav.navigation.PocketTestRoute
+import id.peta.nav.navigation.RecoveryStatusRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.model.WatchBrand
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
@@ -9,7 +17,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -30,6 +37,7 @@ class ConnectionViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: ConnectionViewModel
 
     @Before
@@ -38,11 +46,13 @@ class ConnectionViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = ConnectionRoute)
         viewModel = ConnectionViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             clock = FakeClock(),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -125,26 +135,21 @@ class ConnectionViewModelTest {
     }
 
     @Test
-    fun `actions emit navigation events`() = runTest {
+    fun `actions navigate directly via navigator`() = runTest {
         viewModel.onAction(ConnectionUiAction.OpenWatchPicker)
-        advanceUntilIdle()
-        assertEquals(ConnectionUiEvent.OpenNearbyWatches, viewModel.events.first())
+        assertEquals(NearbyWatchesRoute, navigator.currentRoute)
 
         viewModel.onAction(ConnectionUiAction.OpenOemWizard)
-        advanceUntilIdle()
-        assertEquals(ConnectionUiEvent.OpenOemWizard, viewModel.events.first())
+        assertEquals(OemWizardRoute, navigator.currentRoute)
 
         viewModel.onAction(ConnectionUiAction.OpenIllustratedGuide)
-        advanceUntilIdle()
-        assertEquals(ConnectionUiEvent.OpenIllustratedGuide, viewModel.events.first())
+        assertEquals(IllustratedGuideRoute, navigator.currentRoute)
 
         viewModel.onAction(ConnectionUiAction.OpenRecovery)
-        advanceUntilIdle()
-        assertEquals(ConnectionUiEvent.OpenRecovery, viewModel.events.first())
+        assertEquals(RecoveryStatusRoute, navigator.currentRoute)
 
         viewModel.onAction(ConnectionUiAction.RunPocketPing)
-        advanceUntilIdle()
-        assertEquals(ConnectionUiEvent.OpenPocketTest, viewModel.events.first())
+        assertEquals(PocketTestRoute, navigator.currentRoute)
         assertEquals("PING_REQUESTED", fakeLogger.records.last().code)
     }
 

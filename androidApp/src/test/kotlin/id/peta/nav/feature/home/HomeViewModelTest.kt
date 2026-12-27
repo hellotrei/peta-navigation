@@ -1,6 +1,13 @@
 package id.peta.nav.feature.home
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.DiagnosticsRoute
+import id.peta.nav.navigation.DisclosureRoute
+import id.peta.nav.navigation.HomeRoute
+import id.peta.nav.navigation.TripStartRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.WatchBrand
 import id.peta.nav.shared.port.DispatcherProvider
@@ -10,9 +17,7 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -31,6 +36,7 @@ class HomeViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: HomeViewModel
 
     @Before
@@ -39,10 +45,12 @@ class HomeViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeMonotonicClock(now = 4_200L), logger = fakeLogger)
+        navigator = testNavigator(startRoute = HomeRoute)
         viewModel = HomeViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -123,17 +131,24 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `each card emits its navigation event`() = runTest {
-        assertNavEvent(HomeUiAction.StartTrip, HomeUiEvent.OpenTripStart)
-        assertNavEvent(HomeUiAction.OpenDevice, HomeUiEvent.OpenConnection)
-        assertNavEvent(HomeUiAction.OpenDiagnostics, HomeUiEvent.OpenDiagnostics)
-        assertNavEvent(HomeUiAction.OpenMirroring, HomeUiEvent.OpenMirroring)
-    }
+    fun `each card navigates directly via navigator`() = runTest {
+        viewModel.onAction(HomeUiAction.StartTrip)
+        assertEquals(TripStartRoute, navigator.currentRoute)
 
-    private suspend fun TestScope.assertNavEvent(action: HomeUiAction, expected: HomeUiEvent) {
-        viewModel.onAction(action)
+        viewModel.onAction(HomeUiAction.OpenDevice)
+        assertEquals(ConnectionRoute, navigator.currentRoute)
+
+        navigator.selectTab(HomeRoute)
+        viewModel.onAction(HomeUiAction.OpenDiagnostics)
+        assertEquals(DiagnosticsRoute, navigator.currentRoute)
+
+        viewModel.onAction(HomeUiAction.OpenMirroring)
+        assertEquals(DisclosureRoute, navigator.currentRoute)
+
+        sessionStore.setNotificationAccess(true)
         advanceUntilIdle()
-        assertEquals(expected, viewModel.events.first())
+        viewModel.onAction(HomeUiAction.OpenMirroring)
+        assertEquals(TripStartRoute, navigator.currentRoute)
     }
 
     private class FakeDispatcherProvider(dispatcher: CoroutineDispatcher) : DispatcherProvider {

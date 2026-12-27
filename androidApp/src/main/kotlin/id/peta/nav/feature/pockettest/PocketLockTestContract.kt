@@ -78,7 +78,3 @@ sealed interface PocketTestUiAction {
     data object RetryTest : PocketTestUiAction
     data object Finish : PocketTestUiAction
 }
-
-sealed interface PocketTestUiEvent {
-    data object OpenHome : PocketTestUiEvent
-}

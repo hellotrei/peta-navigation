@@ -79,5 +79,4 @@ sealed interface PaywallUiAction {
 sealed interface PaywallUiEvent {
     data class EntitlementSimulated(val plan: PaywallPlan) : PaywallUiEvent
     data object RestoreRequested : PaywallUiEvent
-    data object Dismiss : PaywallUiEvent
 }

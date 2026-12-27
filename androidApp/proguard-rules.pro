@@ -1,4 +1,5 @@
-# Keep kotlinx.serialization serializers & NavHost routes
+# Keep kotlinx.serialization serializers & Nav3 NavKey routes
+-keep class * implements androidx.navigation3.runtime.NavKey { *; }
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.AnnotationsKt
 

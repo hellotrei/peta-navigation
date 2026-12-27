@@ -69,8 +69,3 @@ private val defaultBrands: List<WatchBrandUi> = listOf(
 sealed interface WatchBrandUiAction {
     data class SelectBrand(val brand: WatchBrand) : WatchBrandUiAction
 }
-
-sealed interface WatchBrandUiEvent {
-    data object OpenNearbyWatches : WatchBrandUiEvent
-    data object OpenConnection : WatchBrandUiEvent
-}

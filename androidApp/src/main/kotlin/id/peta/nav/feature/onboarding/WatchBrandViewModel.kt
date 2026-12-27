@@ -1,34 +1,30 @@
 package id.peta.nav.feature.onboarding
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
 import id.peta.nav.shared.model.WatchBrand
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 class WatchBrandViewModel(
-    private val dispatchers: DispatcherProvider,
+    @Suppress("unused") private val dispatchers: DispatcherProvider,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         WatchBrandUiState.placeholder(locale = sessionStore.state.value.preferences.locale),
     )
     val uiState: StateFlow<WatchBrandUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<WatchBrandUiEvent>(Channel.BUFFERED)
-    val events: Flow<WatchBrandUiEvent> = _events.receiveAsFlow()
 
     fun onAction(action: WatchBrandUiAction) {
         when (action) {
@@ -45,11 +41,8 @@ class WatchBrandViewModel(
             "BRAND_PICKED",
             mapOf("brand" to brand.ordinal.toLong(), "mode" to row.mode.ordinal.toLong()),
         )
-        val event = if (row.mode == BrandConnectionMode.RE_POSTER) {
-            WatchBrandUiEvent.OpenConnection
-        } else {
-            WatchBrandUiEvent.OpenNearbyWatches
-        }
-        viewModelScope.launch(dispatchers.main) { _events.send(event) }
+        navigator.navigate(
+            if (row.mode == BrandConnectionMode.RE_POSTER) ConnectionRoute else NearbyWatchesRoute,
+        )
     }
 }

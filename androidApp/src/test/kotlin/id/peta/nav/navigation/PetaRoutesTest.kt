@@ -1,6 +1,8 @@
 package id.peta.nav.navigation
 
+import id.peta.nav.core.navigation.PetaNavTransitions
 import id.peta.nav.core.ui.component.PetaTab
+import id.peta.nav.feature.demo.api.DemoModeRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -22,6 +24,7 @@ class PetaRoutesTest {
         assertEquals(PetaTab.HOME, PetaRoutes.topLevelTab(HomeRoute))
         assertEquals(PetaTab.CONNECTION, PetaRoutes.topLevelTab(ConnectionRoute))
         assertEquals(PetaTab.SETTINGS, PetaRoutes.topLevelTab(SettingsRoute))
+        assertEquals(setOf(HomeRoute, ConnectionRoute, SettingsRoute), PetaRoutes.topLevelRoutes)
     }
 
     @Test
@@ -45,7 +48,7 @@ class PetaRoutesTest {
             PrivacySettingsRoute,
             OtaUpdatesRoute,
             AboutRoute,
-            DemoModeRoute,
+            DemoModeRoute(),
             TextColorSettingsRoute,
             ScreenInfoSettingsRoute,
             MapModeSettingsRoute,
@@ -90,7 +93,6 @@ class PetaRoutesTest {
 
     @Test
     fun `nav transition durations stay snappy and ordered`() {
-        assertEquals(false, PetaNavTransitions.isTabSwitch(null, null))
         assertEquals(true, PetaNavTransitions.TAB_FADE_MS in 120..220)
         assertEquals(true, PetaNavTransitions.PUSH_MS in 180..300)
         assertEquals(true, PetaNavTransitions.BAR_EXIT_MS <= PetaNavTransitions.BAR_ENTER_MS)

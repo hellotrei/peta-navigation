@@ -1,12 +1,16 @@
 package id.peta.nav.feature.settings
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.feature.settings.display.WatchDisplayUiAction
-import id.peta.nav.feature.settings.display.WatchDisplayUiEvent
 import id.peta.nav.feature.settings.display.WatchDisplayViewModel
 import id.peta.nav.feature.settings.guidance.GuidanceSettingsUiAction
 import id.peta.nav.feature.settings.guidance.GuidanceSettingsUiEvent
 import id.peta.nav.feature.settings.guidance.GuidanceSettingsViewModel
+import id.peta.nav.navigation.GuidanceSettingsRoute
+import id.peta.nav.navigation.SettingsRoute
+import id.peta.nav.navigation.WatchDisplaySettingsRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.model.HapticCode
 import id.peta.nav.shared.port.DispatcherProvider
@@ -36,6 +40,7 @@ class GuidanceDisplayViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var guidanceViewModel: GuidanceSettingsViewModel
     private lateinit var displayViewModel: WatchDisplayViewModel
 
@@ -45,15 +50,18 @@ class GuidanceDisplayViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = SettingsRoute)
         guidanceViewModel = GuidanceSettingsViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
         displayViewModel = WatchDisplayViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -99,10 +107,10 @@ class GuidanceDisplayViewModelTest {
     }
 
     @Test
-    fun `guidance dismiss emits dismiss event`() = runTest {
+    fun `guidance dismiss pops back stack`() = runTest {
+        navigator.navigate(GuidanceSettingsRoute)
         guidanceViewModel.onAction(GuidanceSettingsUiAction.Dismiss)
-        advanceUntilIdle()
-        assertEquals(GuidanceSettingsUiEvent.Dismiss, guidanceViewModel.events.first())
+        assertEquals(SettingsRoute, navigator.currentRoute)
     }
 
     @Test
@@ -146,10 +154,10 @@ class GuidanceDisplayViewModelTest {
     }
 
     @Test
-    fun `watch display dismiss emits dismiss event`() = runTest {
+    fun `watch display dismiss pops back stack`() = runTest {
+        navigator.navigate(WatchDisplaySettingsRoute)
         displayViewModel.onAction(WatchDisplayUiAction.Dismiss)
-        advanceUntilIdle()
-        assertEquals(WatchDisplayUiEvent.Dismiss, displayViewModel.events.first())
+        assertEquals(SettingsRoute, navigator.currentRoute)
     }
 
     private class FakeClock(var now: Long = 1_000L) : MonotonicClock {

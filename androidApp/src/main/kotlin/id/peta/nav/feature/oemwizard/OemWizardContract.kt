@@ -46,10 +46,6 @@ sealed interface OemWizardUiAction {
     data class ToggleStep(val stepId: Int) : OemWizardUiAction
 }
 
-sealed interface OemWizardUiEvent {
-    data object Completed : OemWizardUiEvent
-}
-
 /** Static OEM tab + step copy mapping. Simulated steps only; never launches system intents. */
 internal object OemWizardContent {
     const val STEP_COUNT = 3

@@ -105,9 +105,3 @@ sealed interface WatchCustomizationUiAction {
     data object ApplyAndClose : WatchCustomizationUiAction
     data object Dismiss : WatchCustomizationUiAction
 }
-
-sealed interface WatchCustomizationUiEvent {
-    data object OpenGuidance : WatchCustomizationUiEvent
-    data object OpenDemoMode : WatchCustomizationUiEvent
-    data object Dismiss : WatchCustomizationUiEvent
-}

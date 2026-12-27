@@ -33,7 +33,3 @@ sealed interface ReposterSettingsUiAction {
     data class SetAsciiMode(val enabled: Boolean) : ReposterSettingsUiAction
     data object Dismiss : ReposterSettingsUiAction
 }
-
-sealed interface ReposterSettingsUiEvent {
-    data object Dismiss : ReposterSettingsUiEvent
-}

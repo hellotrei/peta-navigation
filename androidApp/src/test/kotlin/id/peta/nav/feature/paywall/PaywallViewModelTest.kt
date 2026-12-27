@@ -1,7 +1,11 @@
 package id.peta.nav.feature.paywall
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.PaywallPlan
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.PaywallRoute
+import id.peta.nav.navigation.SettingsRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.i18n.LangProvider
@@ -32,6 +36,7 @@ class PaywallViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: PaywallViewModel
 
     @Before
@@ -40,10 +45,13 @@ class PaywallViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeMonotonicClock(now = 4_200L), logger = fakeLogger)
+        navigator = testNavigator(startRoute = SettingsRoute)
+        navigator.navigate(PaywallRoute)
         viewModel = PaywallViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -103,11 +111,9 @@ class PaywallViewModelTest {
     }
 
     @Test
-    fun `dismiss emits dismiss event`() = runTest {
+    fun `dismiss pops back stack via navigator`() = runTest {
         viewModel.onAction(PaywallUiAction.Dismiss)
-        advanceUntilIdle()
-
-        assertEquals(PaywallUiEvent.Dismiss, viewModel.events.first())
+        assertEquals(SettingsRoute, navigator.currentRoute)
     }
 
     @Test

@@ -1,40 +1,35 @@
 package id.peta.nav.feature.trip
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.HomeRoute
 import id.peta.nav.shared.engine.StoppedBy
 import id.peta.nav.shared.engine.WatchSessionState
 import id.peta.nav.shared.engine.WatchSessionStateMachine
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.launch
 
 /**
  * Arrival gate: aggregates anonymous metrics, then forces Zero-PII RAM eviction
  * of the route steps before rendering the summary.
  */
 class ArrivalSummaryViewModel(
-    private val dispatchers: DispatcherProvider,
+    @Suppress("unused") private val dispatchers: DispatcherProvider,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
     private val sessionStateMachine: WatchSessionStateMachine,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         ArrivalSummaryUiState.placeholder(sessionStore.state.value.preferences.locale),
     )
     val uiState: StateFlow<ArrivalSummaryUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<ArrivalSummaryUiEvent>(Channel.BUFFERED)
-    val events: Flow<ArrivalSummaryUiEvent> = _events.receiveAsFlow()
 
     init {
         val stoppedBy = resolveStoppedBy()
@@ -70,6 +65,6 @@ class ArrivalSummaryViewModel(
 
     private fun returnHome() {
         logger.event(LogCategory.LIFECYCLE, "TRIP_ARRIVAL_HOME")
-        viewModelScope.launch(dispatchers.main) { _events.send(ArrivalSummaryUiEvent.ReturnHome) }
+        navigator.clearAndNavigate(HomeRoute)
     }
 }

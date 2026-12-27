@@ -2,18 +2,16 @@ package id.peta.nav.feature.oemwizard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.core.platform.OemManufacturer
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -22,15 +20,13 @@ class OemWizardViewModel(
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
     detectedOem: OemManufacturer,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val checkedByOem = mutableMapOf<OemManufacturer, Set<Int>>()
 
     private val _uiState = MutableStateFlow(stateFor(detectedOem, sessionStore.state.value.preferences.locale))
     val uiState: StateFlow<OemWizardUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<OemWizardUiEvent>(Channel.BUFFERED)
-    val events: Flow<OemWizardUiEvent> = _events.receiveAsFlow()
 
     init {
         viewModelScope.launch(dispatchers.default) {
@@ -98,7 +94,7 @@ class OemWizardViewModel(
         )
         if (completed && !current.completed) {
             logger.event(LogCategory.LIFECYCLE, "OEM_WIZARD_COMPLETED", mapOf("oem" to oem.ordinal.toLong()))
-            viewModelScope.launch(dispatchers.main) { _events.send(OemWizardUiEvent.Completed) }
+            navigator.goBack()
         }
     }
 }

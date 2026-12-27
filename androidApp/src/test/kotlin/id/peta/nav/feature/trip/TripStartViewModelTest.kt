@@ -1,10 +1,16 @@
 package id.peta.nav.feature.trip
 
-import id.peta.nav.data.DemoRouteCatalog
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ActiveTripRoute
+import id.peta.nav.navigation.DisclosureRoute
+import id.peta.nav.navigation.HomeRoute
+import id.peta.nav.navigation.TripStartRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.engine.WatchSessionState
 import id.peta.nav.shared.engine.WatchSessionStateMachine
 import id.peta.nav.shared.i18n.AppLocale
+import id.peta.nav.shared.model.DemoRouteCatalog
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
@@ -12,12 +18,10 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -33,6 +37,7 @@ class TripStartViewModelTest {
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
     private lateinit var stateMachine: WatchSessionStateMachine
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: TripStartViewModel
 
     @Before
@@ -42,12 +47,15 @@ class TripStartViewModelTest {
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
         stateMachine = WatchSessionStateMachine()
+        navigator = testNavigator(startRoute = HomeRoute)
+        navigator.navigate(TripStartRoute)
         viewModel = TripStartViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             clock = FakeClock(),
             logger = fakeLogger,
             sessionStore = sessionStore,
             sessionStateMachine = stateMachine,
+            navigator = navigator,
         )
     }
 
@@ -77,19 +85,21 @@ class TripStartViewModelTest {
     }
 
     @Test
-    fun `maps handoff emits launch event`() = runTest {
+    fun `maps handoff routes through disclosure until notification access is granted`() = runTest {
         viewModel.onAction(TripStartUiAction.OpenMapsHandoff)
-        advanceUntilIdle()
-        assertEquals(TripStartUiEvent.LaunchMapsHandoff, viewModel.events.first())
+        assertEquals(DisclosureRoute, navigator.currentRoute)
         assertEquals("TRIP_MAPS_HANDOFF", fakeLogger.records.last().code)
+
+        sessionStore.setNotificationAccess(true)
+        viewModel.onAction(TripStartUiAction.OpenMapsHandoff)
+        assertEquals(ActiveTripRoute, navigator.currentRoute)
     }
 
     @Test
-    fun `starting a route drives the session machine to navigating and emits active trip`() = runTest {
+    fun `starting a route drives the session machine to navigating and opens active trip`() = runTest {
         viewModel.onAction(TripStartUiAction.StartRoute(DemoRouteCatalog.SUDIRMAN_ROUNDABOUT))
-        advanceUntilIdle()
 
-        assertEquals(TripStartUiEvent.OpenActiveTrip, viewModel.events.first())
+        assertEquals(ActiveTripRoute, navigator.currentRoute)
         assertEquals(DemoRouteCatalog.SUDIRMAN_ROUNDABOUT, sessionStore.state.value.activeDemo?.routeId)
         assertEquals(WatchSessionState.NAVIGATING, stateMachine.current().state)
         assertEquals(0, sessionStore.state.value.activeDemo?.stepIndex)
@@ -101,9 +111,9 @@ class TripStartViewModelTest {
     @Test
     fun `unknown route id is ignored`() = runTest {
         viewModel.onAction(TripStartUiAction.StartRoute("nope"))
-        advanceUntilIdle()
         assertNull(sessionStore.state.value.activeDemo)
         assertEquals(WatchSessionState.DISCONNECTED, stateMachine.current().state)
+        assertEquals(TripStartRoute, navigator.currentRoute)
         assertEquals(emptyList<String>(), fakeLogger.records.map { it.code })
     }
 

@@ -1,6 +1,13 @@
 package id.peta.nav.feature.settings.display
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.feature.demo.api.DemoModeRoute
+import id.peta.nav.navigation.GuidanceSettingsRoute
+import id.peta.nav.navigation.SettingsRoute
+import id.peta.nav.navigation.WatchDisplaySettingsRoute
+import id.peta.nav.navigation.testNavigator
+import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.MapOrientation
 import id.peta.nav.shared.model.MapStyleMode
 import id.peta.nav.shared.model.MapZoomLevel
@@ -15,7 +22,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -35,6 +41,7 @@ class WatchCustomizationViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var logger: FakeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: WatchCustomizationViewModel
 
     @Before
@@ -43,10 +50,13 @@ class WatchCustomizationViewModelTest {
         Dispatchers.setMain(testDispatcher)
         logger = FakeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = logger)
+        navigator = testNavigator(startRoute = SettingsRoute)
+        navigator.navigate(WatchDisplaySettingsRoute)
         viewModel = WatchCustomizationViewModel(
             dispatchers = FakeDispatchers(testDispatcher),
             logger = logger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -111,7 +121,7 @@ class WatchCustomizationViewModelTest {
     }
 
     @Test
-    fun `full preview switches shape, aod, style and emits actions`() = runTest {
+    fun `full preview switches shape, aod, style and navigates directly`() = runTest {
         viewModel.onAction(WatchCustomizationUiAction.SelectPreviewShape(isSquare = true, ambient = false))
         viewModel.onAction(WatchCustomizationUiAction.SelectPreviewStyle(WatchDisplayMode.HUD, WatchHudStyle.CAPSULE))
         advanceUntilIdle()
@@ -127,12 +137,10 @@ class WatchCustomizationViewModelTest {
         assertTrue(viewModel.uiState.value.ambient)
 
         viewModel.onAction(WatchCustomizationUiAction.TestVibration)
-        advanceUntilIdle()
-        assertEquals(WatchCustomizationUiEvent.OpenGuidance, viewModel.events.first())
+        assertEquals(GuidanceSettingsRoute, navigator.currentRoute)
 
         viewModel.onAction(WatchCustomizationUiAction.OpenSimulation)
-        advanceUntilIdle()
-        assertEquals(WatchCustomizationUiEvent.OpenDemoMode, viewModel.events.first())
+        assertEquals(DemoModeRoute(AppLocale.ID.name), navigator.currentRoute)
     }
 
     private class FakeClock : MonotonicClock {

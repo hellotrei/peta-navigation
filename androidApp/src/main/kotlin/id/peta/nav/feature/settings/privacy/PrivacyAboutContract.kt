@@ -31,10 +31,6 @@ sealed interface PrivacySettingsUiAction {
     data object Dismiss : PrivacySettingsUiAction
 }
 
-sealed interface PrivacySettingsUiEvent {
-    data object Dismiss : PrivacySettingsUiEvent
-}
-
 @Immutable
 data class OtaUpdatesUiState(
     val locale: AppLocale = AppLocale.ID,
@@ -53,10 +49,6 @@ sealed interface OtaUpdatesUiAction {
     data object Dismiss : OtaUpdatesUiAction
 }
 
-sealed interface OtaUpdatesUiEvent {
-    data object Dismiss : OtaUpdatesUiEvent
-}
-
 @Immutable
 data class AboutUiState(
     val locale: AppLocale = AppLocale.ID,
@@ -73,8 +65,4 @@ data class AboutUiState(
 
 sealed interface AboutUiAction {
     data object Dismiss : AboutUiAction
-}
-
-sealed interface AboutUiEvent {
-    data object Dismiss : AboutUiEvent
 }

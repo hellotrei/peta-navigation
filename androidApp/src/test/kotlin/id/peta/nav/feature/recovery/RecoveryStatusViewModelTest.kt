@@ -1,6 +1,14 @@
 package id.peta.nav.feature.recovery
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.feature.demo.api.DemoModeRoute
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.DisclosureRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
+import id.peta.nav.navigation.RecoveryStatusRoute
+import id.peta.nav.navigation.testNavigator
+import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.WatchBrand
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
@@ -9,7 +17,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -28,6 +35,7 @@ class RecoveryStatusViewModelTest {
 
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: RecoveryStatusViewModel
 
     @Before
@@ -38,10 +46,13 @@ class RecoveryStatusViewModelTest {
             override fun event(category: LogCategory, code: String, metrics: Map<String, Long>) = Unit
         }
         sessionStore = UiSessionStore(clock = object : MonotonicClock { override fun nowMs(): Long = 1_000L }, logger = logger)
+        navigator = testNavigator(startRoute = ConnectionRoute)
+        navigator.navigate(RecoveryStatusRoute)
         viewModel = RecoveryStatusViewModel(
             dispatchers = FakeDispatchers(testDispatcher),
             logger = logger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -70,18 +81,15 @@ class RecoveryStatusViewModelTest {
     }
 
     @Test
-    fun `actions emit expected recovery events`() = runTest {
+    fun `actions navigate directly to expected recovery routes`() = runTest {
         viewModel.onAction(RecoveryStatusUiAction.EnableNotifications)
-        advanceUntilIdle()
-        assertEquals(RecoveryStatusUiEvent.OpenDisclosure, viewModel.events.first())
+        assertEquals(DisclosureRoute, navigator.currentRoute)
 
         viewModel.onAction(RecoveryStatusUiAction.ReconnectWatch)
-        advanceUntilIdle()
-        assertEquals(RecoveryStatusUiEvent.OpenNearbyWatches, viewModel.events.first())
+        assertEquals(NearbyWatchesRoute, navigator.currentRoute)
 
         viewModel.onAction(RecoveryStatusUiAction.OpenDemo)
-        advanceUntilIdle()
-        assertEquals(RecoveryStatusUiEvent.OpenDemoMode, viewModel.events.first())
+        assertEquals(DemoModeRoute(AppLocale.ID.name), navigator.currentRoute)
     }
 
     private class FakeDispatchers(d: CoroutineDispatcher) : DispatcherProvider {

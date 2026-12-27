@@ -1,6 +1,11 @@
 package id.peta.nav.feature.pockettest
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.HomeRoute
+import id.peta.nav.navigation.PocketTestRoute
+import id.peta.nav.navigation.WelcomeRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.ManeuverCode
 import id.peta.nav.shared.port.DispatcherProvider
@@ -10,7 +15,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -32,6 +36,7 @@ class PocketLockTestViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: PocketLockTestViewModel
 
     @Before
@@ -40,11 +45,14 @@ class PocketLockTestViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = WelcomeRoute)
+        navigator.navigate(PocketTestRoute)
         viewModel = PocketLockTestViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             clock = FakeClock(),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -141,10 +149,11 @@ class PocketLockTestViewModelTest {
     }
 
     @Test
-    fun `finish emits open home event`() = runTest {
+    fun `finish clears onboarding and promotes home as root`() = runTest {
         viewModel.onAction(PocketTestUiAction.Finish)
-        advanceUntilIdle()
-        assertEquals(PocketTestUiEvent.OpenHome, viewModel.events.first())
+        assertEquals(HomeRoute, navigator.currentRoute)
+        assertEquals(HomeRoute, navigator.rootRoute)
+        assertFalse(navigator.goBack())
         assertEquals("POCKET_TEST_FINISHED", fakeLogger.records.last().code)
     }
 

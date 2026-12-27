@@ -1,13 +1,16 @@
 package id.peta.nav.feature.settings
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.feature.settings.privacy.AboutUiAction
-import id.peta.nav.feature.settings.privacy.AboutUiEvent
 import id.peta.nav.feature.settings.privacy.OtaUpdatesUiAction
-import id.peta.nav.feature.settings.privacy.OtaUpdatesUiEvent
 import id.peta.nav.feature.settings.privacy.PrivacyAboutViewModel
 import id.peta.nav.feature.settings.privacy.PrivacySettingsUiAction
-import id.peta.nav.feature.settings.privacy.PrivacySettingsUiEvent
+import id.peta.nav.navigation.AboutRoute
+import id.peta.nav.navigation.OtaUpdatesRoute
+import id.peta.nav.navigation.PrivacySettingsRoute
+import id.peta.nav.navigation.SettingsRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
@@ -16,7 +19,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -36,6 +38,7 @@ class PrivacyAboutViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: PrivacyAboutViewModel
 
     @Before
@@ -45,10 +48,12 @@ class PrivacyAboutViewModelTest {
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
         sessionStore.updatePreferences { it.copy(locale = AppLocale.EN, useMiles = true, asciiMode = true) }
+        navigator = testNavigator(startRoute = SettingsRoute)
         viewModel = PrivacyAboutViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -120,15 +125,18 @@ class PrivacyAboutViewModelTest {
     }
 
     @Test
-    fun `dismiss events emit per screen`() = runTest {
+    fun `dismiss actions pop back stack for each screen`() = runTest {
+        navigator.navigate(PrivacySettingsRoute)
         viewModel.onPrivacyAction(PrivacySettingsUiAction.Dismiss)
-        viewModel.onOtaAction(OtaUpdatesUiAction.Dismiss)
-        viewModel.onAboutAction(AboutUiAction.Dismiss)
-        advanceUntilIdle()
+        assertEquals(SettingsRoute, navigator.currentRoute)
 
-        assertEquals(PrivacySettingsUiEvent.Dismiss, viewModel.privacyEvents.first())
-        assertEquals(OtaUpdatesUiEvent.Dismiss, viewModel.otaEvents.first())
-        assertEquals(AboutUiEvent.Dismiss, viewModel.aboutEvents.first())
+        navigator.navigate(OtaUpdatesRoute)
+        viewModel.onOtaAction(OtaUpdatesUiAction.Dismiss)
+        assertEquals(SettingsRoute, navigator.currentRoute)
+
+        navigator.navigate(AboutRoute)
+        viewModel.onAboutAction(AboutUiAction.Dismiss)
+        assertEquals(SettingsRoute, navigator.currentRoute)
     }
 
     private class FakeClock(var now: Long = 1_000L) : MonotonicClock {

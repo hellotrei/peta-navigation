@@ -84,12 +84,22 @@ jobs:
         run: >-
           ./gradlew
           :shared:jvmTest
+          :core-navigation:testDebugUnitTest
+          :feature-demo:impl:testDebugUnitTest
           :core-platform:testDebugUnitTest
+          :core-ui:testDebugUnitTest
           :androidApp:testDebugUnitTest
+          :wearApp:testDebugUnitTest
+          :core-navigation:compileDebugKotlin
+          :feature-demo:api:compileDebugKotlin
+          :feature-demo:impl:compileDebugKotlin
           :core-ui:compileDebugKotlin
           :core-platform:compileDebugKotlin
           :androidApp:compileDebugKotlin
           :wearApp:compileDebugKotlin
+          :core-navigation:lintDebug
+          :feature-demo:api:lintDebug
+          :feature-demo:impl:lintDebug
           :core-ui:lintDebug
           :core-platform:lintDebug
           :androidApp:lintDebug

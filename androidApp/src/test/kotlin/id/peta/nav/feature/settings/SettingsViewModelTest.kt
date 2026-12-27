@@ -1,6 +1,18 @@
 package id.peta.nav.feature.settings
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.AboutRoute
+import id.peta.nav.navigation.DiagnosticsRoute
+import id.peta.nav.navigation.GuidanceSettingsRoute
+import id.peta.nav.navigation.LanguageSettingsRoute
+import id.peta.nav.navigation.OtaUpdatesRoute
+import id.peta.nav.navigation.PaywallRoute
+import id.peta.nav.navigation.PrivacySettingsRoute
+import id.peta.nav.navigation.ReposterSettingsRoute
+import id.peta.nav.navigation.SettingsRoute
+import id.peta.nav.navigation.WatchDisplaySettingsRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.i18n.LangProvider
@@ -11,10 +23,8 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -31,6 +41,7 @@ class SettingsViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: SettingsViewModel
 
     @Before
@@ -39,10 +50,12 @@ class SettingsViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeMonotonicClock(now = 4_200L), logger = fakeLogger)
+        navigator = testNavigator(startRoute = SettingsRoute)
         viewModel = SettingsViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -91,25 +104,25 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `every row emits its typed navigation event and logs the row`() = runTest {
+    fun `every row navigates directly to its typed NavKey and logs the row`() = runTest {
         val expected = mapOf(
-            SettingsRowId.PRO to SettingsUiEvent.OpenPaywall,
-            SettingsRowId.GUIDANCE to SettingsUiEvent.OpenGuidance,
-            SettingsRowId.WATCH_DISPLAY to SettingsUiEvent.OpenWatchDisplay,
-            SettingsRowId.REPOSTER to SettingsUiEvent.OpenReposter,
-            SettingsRowId.STABILITY to SettingsUiEvent.OpenStability,
-            SettingsRowId.LANGUAGE to SettingsUiEvent.OpenLanguage,
-            SettingsRowId.PRIVACY to SettingsUiEvent.OpenPrivacy,
-            SettingsRowId.UPDATE to SettingsUiEvent.OpenUpdates,
-            SettingsRowId.ABOUT to SettingsUiEvent.OpenAbout,
+            SettingsRowId.PRO to PaywallRoute,
+            SettingsRowId.GUIDANCE to GuidanceSettingsRoute,
+            SettingsRowId.WATCH_DISPLAY to WatchDisplaySettingsRoute,
+            SettingsRowId.REPOSTER to ReposterSettingsRoute,
+            SettingsRowId.STABILITY to DiagnosticsRoute,
+            SettingsRowId.LANGUAGE to LanguageSettingsRoute,
+            SettingsRowId.PRIVACY to PrivacySettingsRoute,
+            SettingsRowId.UPDATE to OtaUpdatesRoute,
+            SettingsRowId.ABOUT to AboutRoute,
         )
         assertEquals(9, expected.size)
 
-        expected.forEach { (id, event) ->
+        expected.forEach { (id, route) ->
             fakeLogger.records.clear()
+            navigator.selectTab(SettingsRoute)
             viewModel.onAction(SettingsUiAction.OpenRow(id))
-            advanceUntilIdle()
-            assertEquals(event, viewModel.events.first())
+            assertEquals(route, navigator.currentRoute)
             assertEquals("SETTINGS_ROW_OPENED", fakeLogger.records.last().code)
             assertEquals(id.ordinal.toLong(), fakeLogger.records.last().metrics["row"])
         }

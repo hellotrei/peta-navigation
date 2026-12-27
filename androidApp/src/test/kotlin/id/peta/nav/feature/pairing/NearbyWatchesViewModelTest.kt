@@ -1,6 +1,12 @@
 package id.peta.nav.feature.pairing
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.DisclosureRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
+import id.peta.nav.navigation.WelcomeRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.engine.WatchSessionState
 import id.peta.nav.shared.engine.WatchSessionStateMachine
 import id.peta.nav.shared.port.DispatcherProvider
@@ -10,10 +16,8 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -33,6 +37,7 @@ class NearbyWatchesViewModelTest {
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
     private lateinit var stateMachine: WatchSessionStateMachine
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: NearbyWatchesViewModel
 
     @Before
@@ -42,6 +47,8 @@ class NearbyWatchesViewModelTest {
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
         stateMachine = WatchSessionStateMachine()
+        navigator = testNavigator(startRoute = WelcomeRoute)
+        navigator.navigate(NearbyWatchesRoute)
         viewModel = buildViewModel()
     }
 
@@ -56,6 +63,7 @@ class NearbyWatchesViewModelTest {
         logger = fakeLogger,
         sessionStore = sessionStore,
         sessionStateMachine = stateMachine,
+        navigator = navigator,
     )
 
     @Test
@@ -69,7 +77,6 @@ class NearbyWatchesViewModelTest {
     @Test
     fun `selecting a watch pairs device, completes handshake, and opens disclosure`() = runTest {
         viewModel.onAction(NearbyWatchesUiAction.SelectWatch("watch-wear"))
-        advanceUntilIdle()
 
         val paired = sessionStore.state.value.pairedWatch
         assertNotNull(paired)
@@ -82,7 +89,7 @@ class NearbyWatchesViewModelTest {
         val state = viewModel.uiState.value
         assertEquals("watch-wear", state.selectedId)
         assertFalse(state.scanning)
-        assertEquals(NearbyWatchesUiEvent.OpenDisclosure, viewModel.events.first())
+        assertEquals(DisclosureRoute, navigator.currentRoute)
     }
 
     @Test
@@ -91,20 +98,15 @@ class NearbyWatchesViewModelTest {
         viewModel = buildViewModel()
 
         viewModel.onAction(NearbyWatchesUiAction.SelectWatch("watch-lite"))
-        advanceUntilIdle()
 
         assertEquals("Redmi Watch 4", sessionStore.state.value.pairedWatch?.displayName)
-        assertEquals(NearbyWatchesUiEvent.OpenConnection, viewModel.events.first())
+        assertEquals(ConnectionRoute, navigator.currentRoute)
     }
 
     @Test
     fun `rescan resets selection and returns to scanning`() = runTest {
         viewModel.onAction(NearbyWatchesUiAction.SelectWatch("watch-sport"))
-        advanceUntilIdle()
-        viewModel.events.first()
-
         viewModel.onAction(NearbyWatchesUiAction.Rescan)
-        advanceUntilIdle()
 
         val state = viewModel.uiState.value
         assertTrue(state.scanning)
@@ -116,19 +118,17 @@ class NearbyWatchesViewModelTest {
     @Test
     fun `skip advances onboarding without pairing`() = runTest {
         viewModel.onAction(NearbyWatchesUiAction.Skip)
-        advanceUntilIdle()
 
         assertNull(sessionStore.state.value.pairedWatch)
-        assertEquals(NearbyWatchesUiEvent.OpenDisclosure, viewModel.events.first())
+        assertEquals(DisclosureRoute, navigator.currentRoute)
         assertEquals("PAIRING_SKIPPED", fakeLogger.records.single().code)
     }
 
     @Test
-    fun `close emits dismiss event`() = runTest {
+    fun `close pops back stack`() = runTest {
         viewModel.onAction(NearbyWatchesUiAction.Close)
-        advanceUntilIdle()
 
-        assertEquals(NearbyWatchesUiEvent.Dismiss, viewModel.events.first())
+        assertEquals(WelcomeRoute, navigator.currentRoute)
         assertEquals("PAIRING_DISMISSED", fakeLogger.records.single().code)
     }
 

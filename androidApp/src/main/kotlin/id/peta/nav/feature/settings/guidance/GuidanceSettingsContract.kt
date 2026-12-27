@@ -58,5 +58,4 @@ sealed interface GuidanceSettingsUiAction {
 
 sealed interface GuidanceSettingsUiEvent {
     data class Vibrate(val haptic: HapticCode) : GuidanceSettingsUiEvent
-    data object Dismiss : GuidanceSettingsUiEvent
 }

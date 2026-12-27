@@ -1,6 +1,15 @@
 package id.peta.nav.feature.settings.display
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.FullWatchPreviewRoute
+import id.peta.nav.navigation.GuidanceSettingsRoute
+import id.peta.nav.navigation.MapModeSettingsRoute
+import id.peta.nav.navigation.ScreenInfoSettingsRoute
+import id.peta.nav.navigation.SettingsRoute
+import id.peta.nav.navigation.TextColorSettingsRoute
+import id.peta.nav.navigation.WatchDisplaySettingsRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.model.WatchDisplayMode
 import id.peta.nav.shared.model.WatchHudStyle
 import id.peta.nav.shared.model.WatchShape
@@ -12,7 +21,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -32,6 +40,7 @@ class WatchDisplayViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var logger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: WatchDisplayViewModel
 
     @Before
@@ -40,10 +49,13 @@ class WatchDisplayViewModelTest {
         Dispatchers.setMain(testDispatcher)
         logger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = logger)
+        navigator = testNavigator(startRoute = SettingsRoute)
+        navigator.navigate(WatchDisplaySettingsRoute)
         viewModel = WatchDisplayViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = logger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -132,26 +144,21 @@ class WatchDisplayViewModelTest {
     }
 
     @Test
-    fun `tile and preview actions emit expected navigation events and toggle preferences`() = runTest {
+    fun `tile and preview actions navigate directly and toggle preferences`() = runTest {
         viewModel.onAction(WatchDisplayUiAction.OpenPreview)
-        advanceUntilIdle()
-        assertEquals(WatchDisplayUiEvent.OpenFullPreview, viewModel.events.first())
+        assertEquals(FullWatchPreviewRoute, navigator.currentRoute)
 
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.TEXT_COLOR))
-        advanceUntilIdle()
-        assertEquals(WatchDisplayUiEvent.OpenTextColor, viewModel.events.first())
+        assertEquals(TextColorSettingsRoute, navigator.currentRoute)
 
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.INFO))
-        advanceUntilIdle()
-        assertEquals(WatchDisplayUiEvent.OpenScreenInfo, viewModel.events.first())
+        assertEquals(ScreenInfoSettingsRoute, navigator.currentRoute)
 
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.MAP_MODE))
-        advanceUntilIdle()
-        assertEquals(WatchDisplayUiEvent.OpenMapMode, viewModel.events.first())
+        assertEquals(MapModeSettingsRoute, navigator.currentRoute)
 
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.VIBRATION))
-        advanceUntilIdle()
-        assertEquals(WatchDisplayUiEvent.OpenGuidance, viewModel.events.first())
+        assertEquals(GuidanceSettingsRoute, navigator.currentRoute)
 
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.UNITS))
         viewModel.onAction(WatchDisplayUiAction.OpenTile(WatchDisplayTile.AOD))

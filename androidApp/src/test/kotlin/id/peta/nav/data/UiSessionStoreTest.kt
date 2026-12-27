@@ -1,5 +1,7 @@
 package id.peta.nav.data
 
+import id.peta.nav.shared.model.DemoRouteCatalog
+
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.HapticCode
 import id.peta.nav.shared.model.ManeuverCode

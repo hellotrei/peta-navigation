@@ -1,7 +1,7 @@
 package id.peta.nav.feature.trip
 
 import androidx.compose.runtime.Immutable
-import id.peta.nav.data.DemoRouteCatalog
+import id.peta.nav.shared.model.DemoRouteCatalog
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.i18n.LangKeys
 
@@ -57,9 +57,4 @@ sealed interface TripStartUiAction {
     data class SelectMode(val mode: VehicleMode) : TripStartUiAction
     data object OpenMapsHandoff : TripStartUiAction
     data class StartRoute(val routeId: String) : TripStartUiAction
-}
-
-sealed interface TripStartUiEvent {
-    data object LaunchMapsHandoff : TripStartUiEvent
-    data object OpenActiveTrip : TripStartUiEvent
 }

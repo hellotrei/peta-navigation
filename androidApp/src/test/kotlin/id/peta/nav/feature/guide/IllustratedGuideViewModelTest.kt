@@ -1,6 +1,10 @@
 package id.peta.nav.feature.guide
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.IllustratedGuideRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.model.GuideOemBrand
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
@@ -9,7 +13,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -28,6 +31,7 @@ class IllustratedGuideViewModelTest {
 
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: IllustratedGuideViewModel
 
     @Before
@@ -38,10 +42,13 @@ class IllustratedGuideViewModelTest {
             override fun event(category: LogCategory, code: String, metrics: Map<String, Long>) = Unit
         }
         sessionStore = UiSessionStore(clock = object : MonotonicClock { override fun nowMs(): Long = 1_000L }, logger = logger)
+        navigator = testNavigator(startRoute = ConnectionRoute)
+        navigator.navigate(IllustratedGuideRoute)
         viewModel = IllustratedGuideViewModel(
             dispatchers = FakeDispatchers(testDispatcher),
             logger = logger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -65,25 +72,22 @@ class IllustratedGuideViewModelTest {
     }
 
     @Test
-    fun `next advances through three steps and emits finished on last step`() = runTest {
+    fun `next advances through three steps and pops back on last step`() = runTest {
         assertFalse(viewModel.uiState.value.isLastStep)
 
         viewModel.onAction(IllustratedGuideUiAction.NextStep)
         viewModel.onAction(IllustratedGuideUiAction.NextStep)
-        advanceUntilIdle()
         assertTrue(viewModel.uiState.value.isLastStep)
         assertEquals(2, viewModel.uiState.value.stepIndex)
 
         viewModel.onAction(IllustratedGuideUiAction.NextStep)
-        advanceUntilIdle()
-        assertEquals(IllustratedGuideUiEvent.Finished, viewModel.events.first())
+        assertEquals(ConnectionRoute, navigator.currentRoute)
     }
 
     @Test
-    fun `skip emits finished event immediately`() = runTest {
+    fun `skip pops back immediately`() = runTest {
         viewModel.onAction(IllustratedGuideUiAction.Skip)
-        advanceUntilIdle()
-        assertEquals(IllustratedGuideUiEvent.Finished, viewModel.events.first())
+        assertEquals(ConnectionRoute, navigator.currentRoute)
     }
 
     private class FakeDispatchers(d: CoroutineDispatcher) : DispatcherProvider {

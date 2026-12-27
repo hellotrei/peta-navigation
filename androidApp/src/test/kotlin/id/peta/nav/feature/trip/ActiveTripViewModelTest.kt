@@ -1,13 +1,18 @@
 package id.peta.nav.feature.trip
 
-import id.peta.nav.data.DemoRouteCatalog
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ActiveTripRoute
+import id.peta.nav.navigation.ArrivalSummaryRoute
+import id.peta.nav.navigation.HomeRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.engine.NavGateState
 import id.peta.nav.shared.engine.SessionEvent
 import id.peta.nav.shared.engine.StoppedBy
 import id.peta.nav.shared.engine.WatchSessionState
 import id.peta.nav.shared.engine.WatchSessionStateMachine
 import id.peta.nav.shared.i18n.AppLocale
+import id.peta.nav.shared.model.DemoRouteCatalog
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
@@ -16,7 +21,6 @@ import id.peta.nav.shared.protocol.NavLinkCodec
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -39,6 +43,7 @@ class ActiveTripViewModelTest {
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
     private lateinit var stateMachine: WatchSessionStateMachine
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: ActiveTripViewModel
 
     @Before
@@ -49,12 +54,15 @@ class ActiveTripViewModelTest {
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = clock, logger = fakeLogger)
         stateMachine = WatchSessionStateMachine()
+        navigator = testNavigator(startRoute = HomeRoute)
+        navigator.navigate(ActiveTripRoute)
         viewModel = ActiveTripViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             clock = clock,
             logger = fakeLogger,
             sessionStore = sessionStore,
             sessionStateMachine = stateMachine,
+            navigator = navigator,
         )
     }
 
@@ -94,14 +102,14 @@ class ActiveTripViewModelTest {
     }
 
     @Test
-    fun `stepping into the destination emits arrival summary and stamps the destination gate`() = runTest {
+    fun `stepping into the destination replaces active trip with arrival summary`() = runTest {
         startTrip()
         advanceUntilIdle()
 
         repeat(3) { viewModel.onAction(ActiveTripUiAction.NextStep) }
         advanceUntilIdle()
 
-        assertEquals(ActiveTripUiEvent.ArrivalSummary, viewModel.events.first())
+        assertEquals(listOf(HomeRoute, ArrivalSummaryRoute), navigator.activeBackStack)
         assertEquals(WatchSessionState.ARRIVED, stateMachine.current().state)
         assertEquals(NavGateState.AT_DESTINATION_GATE, stateMachine.current().navGate)
         assertTrue(viewModel.uiState.value.arrived)
@@ -171,14 +179,14 @@ class ActiveTripViewModelTest {
     }
 
     @Test
-    fun `end trip stops the session, evicts the route and emits arrival summary`() = runTest {
+    fun `end trip stops the session, evicts the route and replaces top with arrival summary`() = runTest {
         startTrip()
         advanceUntilIdle()
 
         viewModel.onAction(ActiveTripUiAction.EndTrip)
         advanceUntilIdle()
 
-        assertEquals(ActiveTripUiEvent.ArrivalSummary, viewModel.events.first())
+        assertEquals(listOf(HomeRoute, ArrivalSummaryRoute), navigator.activeBackStack)
         assertEquals(WatchSessionState.SESSION_ENDED, stateMachine.current().state)
         assertEquals(StoppedBy.PHONE, stateMachine.current().stoppedBy)
         assertEquals(StoppedBy.PHONE, sessionStore.state.value.tripSummary?.stoppedBy)

@@ -1,8 +1,10 @@
 package id.peta.nav.feature.pairing
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.DisclosureRoute
 import id.peta.nav.shared.engine.SessionEvent
 import id.peta.nav.shared.engine.WatchSessionStateMachine
 import id.peta.nav.shared.i18n.LangProvider
@@ -10,30 +12,24 @@ import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 class NearbyWatchesViewModel(
-    private val dispatchers: DispatcherProvider,
+    @Suppress("unused") private val dispatchers: DispatcherProvider,
     private val clock: MonotonicClock,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
     private val sessionStateMachine: WatchSessionStateMachine,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         NearbyWatchesUiState.placeholder(locale = sessionStore.state.value.preferences.locale),
     )
     val uiState: StateFlow<NearbyWatchesUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<NearbyWatchesUiEvent>(Channel.BUFFERED)
-    val events: Flow<NearbyWatchesUiEvent> = _events.receiveAsFlow()
 
     fun onAction(action: NearbyWatchesUiAction) {
         when (action) {
@@ -45,7 +41,7 @@ class NearbyWatchesViewModel(
             }
             NearbyWatchesUiAction.Close -> {
                 logger.event(LogCategory.LIFECYCLE, "PAIRING_DISMISSED")
-                emit(NearbyWatchesUiEvent.Dismiss)
+                navigator.goBack()
             }
         }
     }
@@ -82,12 +78,6 @@ class NearbyWatchesViewModel(
 
     private fun navigateOnward() {
         val granted = sessionStore.state.value.readiness.notificationAccess
-        emit(if (granted) NearbyWatchesUiEvent.OpenConnection else NearbyWatchesUiEvent.OpenDisclosure)
-    }
-
-    private fun emit(event: NearbyWatchesUiEvent) {
-        viewModelScope.launch(dispatchers.main) {
-            _events.send(event)
-        }
+        navigator.navigate(if (granted) ConnectionRoute else DisclosureRoute)
     }
 }

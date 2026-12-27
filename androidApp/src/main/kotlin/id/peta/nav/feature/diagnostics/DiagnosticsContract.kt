@@ -60,9 +60,3 @@ internal fun UiSessionState.toDiagnosticsUiState(): DiagnosticsUiState {
 sealed interface DiagnosticsUiAction {
     data class FixRow(val id: DiagnosticsId) : DiagnosticsUiAction
 }
-
-sealed interface DiagnosticsUiEvent {
-    data object OpenNearbyWatches : DiagnosticsUiEvent
-    data object OpenDisclosure : DiagnosticsUiEvent
-    data object OpenOemWizard : DiagnosticsUiEvent
-}

@@ -1,7 +1,11 @@
 package id.peta.nav.feature.trip
 
-import id.peta.nav.data.DemoRouteCatalog
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ArrivalSummaryRoute
+import id.peta.nav.navigation.HomeRoute
+import id.peta.nav.navigation.WelcomeRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.engine.NavGateState
 import id.peta.nav.shared.engine.SessionEvent
 import id.peta.nav.shared.engine.StoppedBy
@@ -9,6 +13,7 @@ import id.peta.nav.shared.engine.WatchSessionState
 import id.peta.nav.shared.engine.WatchSessionStateMachine
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.i18n.LangProvider
+import id.peta.nav.shared.model.DemoRouteCatalog
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
@@ -16,10 +21,8 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -39,6 +42,7 @@ class ArrivalSummaryViewModelTest {
     private lateinit var logger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
     private lateinit var stateMachine: WatchSessionStateMachine
+    private lateinit var navigator: Navigator
 
     @Before
     fun setUp() {
@@ -48,6 +52,8 @@ class ArrivalSummaryViewModelTest {
         logger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = clock, logger = logger)
         stateMachine = WatchSessionStateMachine()
+        navigator = testNavigator(startRoute = WelcomeRoute)
+        navigator.navigate(ArrivalSummaryRoute)
     }
 
     @After
@@ -82,6 +88,7 @@ class ArrivalSummaryViewModelTest {
         logger = logger,
         sessionStore = sessionStore,
         sessionStateMachine = stateMachine,
+        navigator = navigator,
     )
 
     @Test
@@ -143,15 +150,16 @@ class ArrivalSummaryViewModelTest {
     }
 
     @Test
-    fun `back to home action emits return home event`() = runTest {
+    fun `back to home clears back stack and promotes home as root`() = runTest {
         startTrip()
         advanceToArrival()
         val vm = viewModel()
 
         vm.onAction(ArrivalSummaryUiAction.BackToHome)
-        advanceUntilIdle()
 
-        assertEquals(ArrivalSummaryUiEvent.ReturnHome, vm.events.first())
+        assertEquals(HomeRoute, navigator.currentRoute)
+        assertEquals(HomeRoute, navigator.rootRoute)
+        assertFalse(navigator.goBack())
     }
 
     @Test

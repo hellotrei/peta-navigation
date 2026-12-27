@@ -46,10 +46,3 @@ sealed interface RecoveryStatusUiAction {
     data object OpenDemo : RecoveryStatusUiAction
     data object Dismiss : RecoveryStatusUiAction
 }
-
-sealed interface RecoveryStatusUiEvent {
-    data object OpenDisclosure : RecoveryStatusUiEvent
-    data object OpenNearbyWatches : RecoveryStatusUiEvent
-    data object OpenDemoMode : RecoveryStatusUiEvent
-    data object Dismiss : RecoveryStatusUiEvent
-}

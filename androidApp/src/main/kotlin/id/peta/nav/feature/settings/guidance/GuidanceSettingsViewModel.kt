@@ -2,6 +2,7 @@ package id.peta.nav.feature.settings.guidance
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.shared.model.HapticCode
 import id.peta.nav.shared.port.DispatcherProvider
@@ -19,11 +20,13 @@ class GuidanceSettingsViewModel(
     private val dispatchers: DispatcherProvider,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(sessionStore.state.value.toGuidanceSettingsUiState())
     val uiState: StateFlow<GuidanceSettingsUiState> = _uiState.asStateFlow()
 
+    /** Hardware haptic preview effect only; dismissal mutates [navigator]. */
     private val _events = Channel<GuidanceSettingsUiEvent>(Channel.BUFFERED)
     val events: Flow<GuidanceSettingsUiEvent> = _events.receiveAsFlow()
 
@@ -39,7 +42,7 @@ class GuidanceSettingsViewModel(
         when (action) {
             is GuidanceSettingsUiAction.SetHapticEnabled -> setHapticEnabled(action.enabled)
             is GuidanceSettingsUiAction.TestPattern -> testPattern(action.haptic)
-            GuidanceSettingsUiAction.Dismiss -> emit(GuidanceSettingsUiEvent.Dismiss)
+            GuidanceSettingsUiAction.Dismiss -> navigator.goBack()
         }
     }
 
@@ -55,10 +58,6 @@ class GuidanceSettingsViewModel(
     /** Manual preview always fires so the rider can feel the pattern before turning haptics on. */
     private fun testPattern(haptic: HapticCode) {
         logger.event(LogCategory.LIFECYCLE, "GUIDANCE_PATTERN_TESTED", mapOf("haptic" to haptic.ordinal.toLong()))
-        emit(GuidanceSettingsUiEvent.Vibrate(haptic))
-    }
-
-    private fun emit(event: GuidanceSettingsUiEvent) {
-        viewModelScope.launch(dispatchers.main) { _events.send(event) }
+        viewModelScope.launch(dispatchers.main) { _events.send(GuidanceSettingsUiEvent.Vibrate(haptic)) }
     }
 }

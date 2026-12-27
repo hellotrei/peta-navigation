@@ -1,7 +1,11 @@
 package id.peta.nav.feature.oemwizard
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.core.platform.OemManufacturer
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.OemWizardRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
@@ -10,7 +14,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -30,6 +33,7 @@ class OemWizardViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: OemWizardViewModel
 
     @Before
@@ -38,11 +42,14 @@ class OemWizardViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = ConnectionRoute)
+        navigator.navigate(OemWizardRoute)
         viewModel = OemWizardViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
             detectedOem = OemManufacturer.XIAOMI,
+            navigator = navigator,
         )
     }
 
@@ -74,36 +81,33 @@ class OemWizardViewModelTest {
     }
 
     @Test
-    fun `checking every step completes wizard and marks battery exemption healthy`() = runTest {
+    fun `checking every step completes wizard, marks battery exemption healthy, and pops back`() = runTest {
         val stepIds = viewModel.uiState.value.steps.map { it.id }
         assertEquals(listOf(0, 1, 2), stepIds)
 
         stepIds.dropLast(1).forEach { id ->
             viewModel.onAction(OemWizardUiAction.ToggleStep(id))
-            advanceUntilIdle()
             assertFalse(viewModel.uiState.value.completed)
             assertFalse(sessionStore.state.value.readiness.batteryUnrestricted)
+            assertEquals(OemWizardRoute, navigator.currentRoute)
         }
         assertTrue(viewModel.uiState.value.steps.take(2).all { it.checked })
 
         viewModel.onAction(OemWizardUiAction.ToggleStep(stepIds.last()))
-        advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.completed)
         assertTrue(viewModel.uiState.value.steps.all { it.checked })
         assertTrue(sessionStore.state.value.readiness.batteryUnrestricted)
-        assertEquals(OemWizardUiEvent.Completed, viewModel.events.first())
+        assertEquals(ConnectionRoute, navigator.currentRoute)
         assertEquals("OEM_WIZARD_COMPLETED", fakeLogger.records.last().code)
     }
 
     @Test
     fun `unchecking a completed step clears battery exemption`() = runTest {
         listOf(0, 1, 2).forEach { viewModel.onAction(OemWizardUiAction.ToggleStep(it)) }
-        advanceUntilIdle()
         assertTrue(sessionStore.state.value.readiness.batteryUnrestricted)
 
         viewModel.onAction(OemWizardUiAction.ToggleStep(1))
-        advanceUntilIdle()
 
         assertFalse(viewModel.uiState.value.completed)
         assertFalse(viewModel.uiState.value.steps[1].checked)
@@ -113,7 +117,6 @@ class OemWizardViewModelTest {
     @Test
     fun `unknown step id is ignored`() = runTest {
         viewModel.onAction(OemWizardUiAction.ToggleStep(9))
-        advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.steps.none { it.checked })
         assertTrue(fakeLogger.records.isEmpty())

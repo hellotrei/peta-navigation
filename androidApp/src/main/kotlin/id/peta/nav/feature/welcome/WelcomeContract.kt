@@ -29,10 +29,3 @@ sealed interface WelcomeUiAction {
     data object OpenReposter : WelcomeUiAction
     data object OpenDemo : WelcomeUiAction
 }
-
-sealed interface WelcomeUiEvent {
-    data object OpenNearbyWatches : WelcomeUiEvent
-    data object OpenWatchBrand : WelcomeUiEvent
-    data object OpenReposterSettings : WelcomeUiEvent
-    data object OpenDemoMode : WelcomeUiEvent
-}

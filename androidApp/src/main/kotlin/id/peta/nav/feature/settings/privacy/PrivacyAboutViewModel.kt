@@ -2,23 +2,22 @@ package id.peta.nav.feature.settings.privacy
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.SessionPreferences
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class PrivacyAboutViewModel(
     private val dispatchers: DispatcherProvider,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _privacyState = MutableStateFlow(sessionStore.state.value.toPrivacySettingsUiState())
@@ -29,15 +28,6 @@ class PrivacyAboutViewModel(
 
     private val _aboutState = MutableStateFlow(AboutUiState.placeholder())
     val aboutState: StateFlow<AboutUiState> = _aboutState.asStateFlow()
-
-    private val _privacyEvents = Channel<PrivacySettingsUiEvent>(Channel.BUFFERED)
-    val privacyEvents: Flow<PrivacySettingsUiEvent> = _privacyEvents.receiveAsFlow()
-
-    private val _otaEvents = Channel<OtaUpdatesUiEvent>(Channel.BUFFERED)
-    val otaEvents: Flow<OtaUpdatesUiEvent> = _otaEvents.receiveAsFlow()
-
-    private val _aboutEvents = Channel<AboutUiEvent>(Channel.BUFFERED)
-    val aboutEvents: Flow<AboutUiEvent> = _aboutEvents.receiveAsFlow()
 
     init {
         viewModelScope.launch(dispatchers.default) {
@@ -55,20 +45,20 @@ class PrivacyAboutViewModel(
         when (action) {
             is PrivacySettingsUiAction.SetTelemetryOptIn -> setTelemetryOptIn(action.enabled)
             PrivacySettingsUiAction.ClearLocalData -> clearLocalData()
-            PrivacySettingsUiAction.Dismiss -> emitPrivacy(PrivacySettingsUiEvent.Dismiss)
+            PrivacySettingsUiAction.Dismiss -> navigator.goBack()
         }
     }
 
     fun onOtaAction(action: OtaUpdatesUiAction) {
         when (action) {
             OtaUpdatesUiAction.CheckUpdate -> checkUpdate()
-            OtaUpdatesUiAction.Dismiss -> emitOta(OtaUpdatesUiEvent.Dismiss)
+            OtaUpdatesUiAction.Dismiss -> navigator.goBack()
         }
     }
 
     fun onAboutAction(action: AboutUiAction) {
         when (action) {
-            AboutUiAction.Dismiss -> emitAbout(AboutUiEvent.Dismiss)
+            AboutUiAction.Dismiss -> navigator.goBack()
         }
     }
 
@@ -99,17 +89,5 @@ class PrivacyAboutViewModel(
                 "healthy" to if (state.packHealthy) 1L else 0L,
             ),
         )
-    }
-
-    private fun emitPrivacy(event: PrivacySettingsUiEvent) {
-        viewModelScope.launch(dispatchers.main) { _privacyEvents.send(event) }
-    }
-
-    private fun emitOta(event: OtaUpdatesUiEvent) {
-        viewModelScope.launch(dispatchers.main) { _otaEvents.send(event) }
-    }
-
-    private fun emitAbout(event: AboutUiEvent) {
-        viewModelScope.launch(dispatchers.main) { _aboutEvents.send(event) }
     }
 }

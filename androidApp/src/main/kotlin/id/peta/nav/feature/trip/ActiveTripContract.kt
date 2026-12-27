@@ -2,7 +2,7 @@ package id.peta.nav.feature.trip
 
 import androidx.compose.runtime.Immutable
 import id.peta.nav.core.ui.component.WatchHudPreviewUi
-import id.peta.nav.data.DemoRouteCatalog
+import id.peta.nav.shared.model.DemoRouteCatalog
 import id.peta.nav.shared.engine.NavGateState
 import id.peta.nav.shared.engine.SessionSnapshot
 import id.peta.nav.shared.engine.WatchSessionState
@@ -154,8 +154,4 @@ sealed interface ActiveTripUiAction {
     data object SimulateLinkDrop : ActiveTripUiAction
     data object RetryReconnect : ActiveTripUiAction
     data object SimulateWatchStop : ActiveTripUiAction
-}
-
-sealed interface ActiveTripUiEvent {
-    data object ArrivalSummary : ActiveTripUiEvent
 }

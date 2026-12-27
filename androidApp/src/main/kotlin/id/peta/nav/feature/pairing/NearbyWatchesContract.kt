@@ -87,9 +87,3 @@ sealed interface NearbyWatchesUiAction {
     data object Skip : NearbyWatchesUiAction
     data object Close : NearbyWatchesUiAction
 }
-
-sealed interface NearbyWatchesUiEvent {
-    data object OpenDisclosure : NearbyWatchesUiEvent
-    data object OpenConnection : NearbyWatchesUiEvent
-    data object Dismiss : NearbyWatchesUiEvent
-}

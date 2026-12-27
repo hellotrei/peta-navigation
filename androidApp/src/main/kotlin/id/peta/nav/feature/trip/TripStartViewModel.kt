@@ -2,21 +2,21 @@ package id.peta.nav.feature.trip
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import id.peta.nav.data.DemoRouteCatalog
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ActiveTripRoute
+import id.peta.nav.navigation.DisclosureRoute
 import id.peta.nav.shared.engine.SessionEvent
 import id.peta.nav.shared.engine.WatchSessionState
 import id.peta.nav.shared.engine.WatchSessionStateMachine
+import id.peta.nav.shared.model.DemoRouteCatalog
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -26,15 +26,13 @@ class TripStartViewModel(
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
     private val sessionStateMachine: WatchSessionStateMachine,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         TripStartUiState.placeholder(sessionStore.state.value.preferences.locale),
     )
     val uiState: StateFlow<TripStartUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<TripStartUiEvent>(Channel.BUFFERED)
-    val events: Flow<TripStartUiEvent> = _events.receiveAsFlow()
 
     init {
         viewModelScope.launch(dispatchers.default) {
@@ -52,7 +50,14 @@ class TripStartViewModel(
             is TripStartUiAction.SelectMode -> selectMode(action.mode)
             TripStartUiAction.OpenMapsHandoff -> {
                 logger.event(LogCategory.LIFECYCLE, "TRIP_MAPS_HANDOFF", mapOf("mono_ms" to clock.nowMs()))
-                emit(TripStartUiEvent.LaunchMapsHandoff)
+                // ponytail: handoff lands on the mirroring screen; real Maps intent lands with the mirroring service
+                navigator.navigate(
+                    if (sessionStore.state.value.readiness.notificationAccess) {
+                        ActiveTripRoute
+                    } else {
+                        DisclosureRoute
+                    },
+                )
             }
             is TripStartUiAction.StartRoute -> startRoute(action.routeId)
         }
@@ -91,11 +96,7 @@ class TripStartViewModel(
                 "steps" to (sessionStore.state.value.activeDemo?.stepCount ?: 0).toLong(),
             ),
         )
-        emit(TripStartUiEvent.OpenActiveTrip)
-    }
-
-    private fun emit(event: TripStartUiEvent) {
-        viewModelScope.launch(dispatchers.main) { _events.send(event) }
+        navigator.navigate(ActiveTripRoute)
     }
 
     private companion object {

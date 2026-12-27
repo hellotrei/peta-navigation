@@ -1,6 +1,11 @@
 package id.peta.nav.feature.onboarding
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
+import id.peta.nav.navigation.WelcomeRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.model.WatchBrand
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
@@ -9,10 +14,8 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -29,6 +32,7 @@ class WatchBrandViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: WatchBrandViewModel
 
     @Before
@@ -37,6 +41,7 @@ class WatchBrandViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = WelcomeRoute)
         viewModel = buildViewModel()
     }
 
@@ -49,6 +54,7 @@ class WatchBrandViewModelTest {
         dispatchers = FakeDispatcherProvider(testDispatcher),
         logger = fakeLogger,
         sessionStore = sessionStore,
+        navigator = navigator,
     )
 
     @Test
@@ -77,16 +83,17 @@ class WatchBrandViewModelTest {
         )
         directBrands.forEach { brand ->
             val store = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+            val nav = testNavigator(startRoute = WelcomeRoute)
             val vm = WatchBrandViewModel(
                 dispatchers = FakeDispatcherProvider(testDispatcher),
                 logger = fakeLogger,
                 sessionStore = store,
+                navigator = nav,
             )
 
             vm.onAction(WatchBrandUiAction.SelectBrand(brand))
-            advanceUntilIdle()
 
-            assertEquals(WatchBrandUiEvent.OpenNearbyWatches, vm.events.first())
+            assertEquals(NearbyWatchesRoute, nav.currentRoute)
             assertEquals(brand, vm.uiState.value.selectedBrand)
             assertEquals(brand, store.state.value.selectedBrand)
             assertFalse(store.state.value.preferences.reposterEnabled)
@@ -96,9 +103,8 @@ class WatchBrandViewModelTest {
     @Test
     fun `universal re-poster brand enables re-poster mode and routes to connection`() = runTest {
         viewModel.onAction(WatchBrandUiAction.SelectBrand(WatchBrand.UNIVERSAL_REPOSTER))
-        advanceUntilIdle()
 
-        assertEquals(WatchBrandUiEvent.OpenConnection, viewModel.events.first())
+        assertEquals(ConnectionRoute, navigator.currentRoute)
         assertEquals(WatchBrand.UNIVERSAL_REPOSTER, sessionStore.state.value.selectedBrand)
         assertTrue(sessionStore.state.value.preferences.reposterEnabled)
         assertEquals(WatchBrand.UNIVERSAL_REPOSTER, viewModel.uiState.value.selectedBrand)
@@ -108,7 +114,6 @@ class WatchBrandViewModelTest {
     @Test
     fun `brand without a card is ignored`() = runTest {
         viewModel.onAction(WatchBrandUiAction.SelectBrand(WatchBrand.APPLE_WATCH))
-        advanceUntilIdle()
 
         assertEquals(null, viewModel.uiState.value.selectedBrand)
         assertEquals(null, sessionStore.state.value.selectedBrand)

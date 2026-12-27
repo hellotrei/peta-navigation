@@ -62,10 +62,3 @@ sealed interface HomeUiAction {
     data object OpenDiagnostics : HomeUiAction
     data object OpenMirroring : HomeUiAction
 }
-
-sealed interface HomeUiEvent {
-    data object OpenTripStart : HomeUiEvent
-    data object OpenConnection : HomeUiEvent
-    data object OpenDiagnostics : HomeUiEvent
-    data object OpenMirroring : HomeUiEvent
-}

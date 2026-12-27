@@ -128,15 +128,3 @@ internal fun UiSessionState.toSettingsUiState(): SettingsUiState =
 sealed interface SettingsUiAction {
     data class OpenRow(val id: SettingsRowId) : SettingsUiAction
 }
-
-sealed interface SettingsUiEvent {
-    data object OpenPaywall : SettingsUiEvent
-    data object OpenGuidance : SettingsUiEvent
-    data object OpenWatchDisplay : SettingsUiEvent
-    data object OpenReposter : SettingsUiEvent
-    data object OpenStability : SettingsUiEvent
-    data object OpenLanguage : SettingsUiEvent
-    data object OpenPrivacy : SettingsUiEvent
-    data object OpenUpdates : SettingsUiEvent
-    data object OpenAbout : SettingsUiEvent
-}

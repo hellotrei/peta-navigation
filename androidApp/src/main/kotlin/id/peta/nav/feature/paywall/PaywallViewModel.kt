@@ -2,6 +2,7 @@ package id.peta.nav.feature.paywall
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.PaywallPlan
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.shared.port.DispatcherProvider
@@ -19,11 +20,13 @@ class PaywallViewModel(
     private val dispatchers: DispatcherProvider,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(sessionStore.state.value.toPaywallUiState())
     val uiState: StateFlow<PaywallUiState> = _uiState.asStateFlow()
 
+    /** Non-navigation billing side effects only; dismissal mutates [navigator]. */
     private val _events = Channel<PaywallUiEvent>(Channel.BUFFERED)
     val events: Flow<PaywallUiEvent> = _events.receiveAsFlow()
 
@@ -43,7 +46,7 @@ class PaywallViewModel(
             is PaywallUiAction.SelectPlan -> selectPlan(action.plan)
             PaywallUiAction.ConfirmSelection -> confirmSelection()
             PaywallUiAction.RestorePurchase -> restorePurchase()
-            PaywallUiAction.Dismiss -> emit(PaywallUiEvent.Dismiss)
+            PaywallUiAction.Dismiss -> navigator.goBack()
         }
     }
 

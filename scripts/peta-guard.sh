@@ -51,7 +51,7 @@ check_pattern "hardcoded-dispatchers" \
 # 3. Zero magic UI literals inside feature packages
 check_pattern "magic-ui-literals" \
   '(Color\(0x|(^|[^[:alnum:]_])[0-9]+\.(dp|sp)([^[:alnum:]_]|$))' \
-  'androidApp/src/main/kotlin/**/feature/**'
+  'androidApp/src/main/kotlin/**/feature/**' 'feature-*/**/src/main/kotlin/**'
 
 # 4. Zero banned heavy third-party dependencies
 check_pattern "banned-deps" \
@@ -70,7 +70,7 @@ fi
 # 6. Zero hardcoded Compose Text("...") literals in feature & wear screens
 check_pattern "hardcoded-compose-text" \
   'Text\([[:space:]]*(text[[:space:]]*=[[:space:]]*)?"[^"]' \
-  'androidApp/src/main/kotlin/**/feature/**' 'wearApp/src/main/kotlin/**'
+  'androidApp/src/main/kotlin/**/feature/**' 'feature-*/**/src/main/kotlin/**' 'wearApp/src/main/kotlin/**'
 
 # 7. Strict lightweight ShareExtension boundary (< 120 MB RAM)
 check_pattern "ios-share-extension-boundary" \
@@ -130,7 +130,8 @@ check_pattern "runtime-run-blocking" '(^|[^[:alnum:]_])runBlocking([^[:alnum:]_]
 check_pattern "runtime-thread-sleep" 'Thread\.sleep\(' '*.kt' ':!.agents/**' ':!**/*Test.kt'
 check_pattern "runtime-wall-clock" 'System\.currentTimeMillis\(' \
   'shared/src/commonMain/**' '**/*Throttler*.kt' '**/*Engine*.kt' '**/*Service*.kt'
-check_pattern "runtime-unsafe-collect" '\.collectAsState\(' 'androidApp/src/main/kotlin/**'
+check_pattern "runtime-unsafe-collect" '\.collectAsState\(' \
+  'androidApp/src/main/kotlin/**' 'core-navigation/src/main/kotlin/**' 'feature-*/**/src/main/kotlin/**'
 check_pattern "wear-no-marquee" 'basicMarquee' 'wearApp/src/main/kotlin/**'
 
 # 13. Production source file size ceiling (<= 400 lines)
@@ -141,7 +142,7 @@ while IFS= read -r f; do
   if (( lines > MAX_FILE_LINES )); then
     oversized_hits+="$f ($lines lines > $MAX_FILE_LINES)"$'\n'
   fi
-done < <(find shared/src/commonMain core-ui/src/main core-platform/src/main androidApp/src/main wearApp/src/main iosApp -type f \( -name "*.kt" -o -name "*.swift" \) 2>/dev/null | sort)
+done < <(find shared/src/commonMain core-ui/src/main core-platform/src/main core-navigation/src/main feature-*/*/src/main androidApp/src/main wearApp/src/main iosApp -type f \( -name "*.kt" -o -name "*.swift" \) 2>/dev/null | sort)
 if [[ -n "$oversized_hits" ]]; then
   echo "FAIL [oversized-file]:"
   printf '%s' "$oversized_hits"

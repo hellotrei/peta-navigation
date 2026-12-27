@@ -44,7 +44,3 @@ sealed interface LanguageSettingsUiAction {
     data class SelectLocale(val locale: AppLocale) : LanguageSettingsUiAction
     data object Dismiss : LanguageSettingsUiAction
 }
-
-sealed interface LanguageSettingsUiEvent {
-    data object Dismiss : LanguageSettingsUiEvent
-}

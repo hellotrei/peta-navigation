@@ -43,12 +43,3 @@ sealed interface ConnectionUiAction {
     data object RunPocketPing : ConnectionUiAction
     data class SetReposterEnabled(val enabled: Boolean) : ConnectionUiAction
 }
-
-sealed interface ConnectionUiEvent {
-    data object OpenNearbyWatches : ConnectionUiEvent
-    data object OpenOemWizard : ConnectionUiEvent
-    data object OpenPocketTest : ConnectionUiEvent
-    data object OpenDisclosure : ConnectionUiEvent
-    data object OpenIllustratedGuide : ConnectionUiEvent
-    data object OpenRecovery : ConnectionUiEvent
-}

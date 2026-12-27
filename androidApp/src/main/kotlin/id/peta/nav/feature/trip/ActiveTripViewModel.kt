@@ -2,7 +2,9 @@ package id.peta.nav.feature.trip
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ArrivalSummaryRoute
 import id.peta.nav.shared.engine.NavGateState
 import id.peta.nav.shared.engine.SessionEvent
 import id.peta.nav.shared.engine.StoppedBy
@@ -12,12 +14,9 @@ import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class ActiveTripViewModel(
@@ -26,15 +25,13 @@ class ActiveTripViewModel(
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
     private val sessionStateMachine: WatchSessionStateMachine,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         ActiveTripUiState.placeholder(sessionStore.state.value.preferences.locale),
     )
     val uiState: StateFlow<ActiveTripUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<ActiveTripUiEvent>(Channel.BUFFERED)
-    val events: Flow<ActiveTripUiEvent> = _events.receiveAsFlow()
 
     private var reconnectActive: Boolean = false
     private var reconnectAttempt: Int = 0
@@ -92,7 +89,7 @@ class ActiveTripViewModel(
         )
     }
 
-    /** Advances one demo step; reaching the destination gate emits [ActiveTripUiEvent.ArrivalSummary]. */
+    /** Advances one demo step; reaching the destination gate replaces top with [ArrivalSummaryRoute]. */
     private fun nextStep() {
         val snapshot = sessionStateMachine.current()
         if (snapshot.state != WatchSessionState.NAVIGATING) return
@@ -107,7 +104,7 @@ class ActiveTripViewModel(
         )
         if (updated.navGate == NavGateState.AT_DESTINATION_GATE) {
             sessionStateMachine.dispatch(SessionEvent.Arrived(epoch, clock.nowMs()))
-            emit(ActiveTripUiEvent.ArrivalSummary)
+            navigator.replaceTop(ArrivalSummaryRoute)
         }
     }
 
@@ -150,7 +147,7 @@ class ActiveTripViewModel(
         clearReconnect()
         sessionStore.finishDemo(StoppedBy.PHONE)
         logger.event(LogCategory.LIFECYCLE, "TRIP_STOPPED", mapOf("epoch" to snapshot.connectionEpoch.toLong()))
-        emit(ActiveTripUiEvent.ArrivalSummary)
+        navigator.replaceTop(ArrivalSummaryRoute)
     }
 
     /** Drops the link without touching the last maneuver; the amber banner stays up until reconnected. */
@@ -220,7 +217,7 @@ class ActiveTripViewModel(
 
     /**
      * `WATCH_COMMAND` entry point. Frames carrying a stale [epoch] are dropped by the FSM guard;
-     * an accepted `STOP_NAVIGATION` records [StoppedBy.WATCH], evicts RAM and shows the summary.
+     * an accepted `STOP_NAVIGATION` records [StoppedBy.WATCH], evicts RAM and replaces top with summary.
      */
     fun onWatchCommand(epoch: Int, command: WatchCommand) {
         when (command) {
@@ -245,15 +242,11 @@ class ActiveTripViewModel(
             "TRIP_STOPPED",
             mapOf("epoch" to epoch.toLong(), "by" to StoppedBy.WATCH.ordinal.toLong()),
         )
-        emit(ActiveTripUiEvent.ArrivalSummary)
+        navigator.replaceTop(ArrivalSummaryRoute)
     }
 
     private fun clearReconnect() {
         reconnectActive = false
         reconnectAttempt = 0
-    }
-
-    private fun emit(event: ActiveTripUiEvent) {
-        viewModelScope.launch(dispatchers.main) { _events.send(event) }
     }
 }

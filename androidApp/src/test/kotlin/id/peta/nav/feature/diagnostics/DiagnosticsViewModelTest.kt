@@ -1,6 +1,13 @@
 package id.peta.nav.feature.diagnostics
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.DiagnosticsRoute
+import id.peta.nav.navigation.DisclosureRoute
+import id.peta.nav.navigation.HomeRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
+import id.peta.nav.navigation.OemWizardRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.model.WatchBrand
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
@@ -9,7 +16,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -29,6 +35,7 @@ class DiagnosticsViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: DiagnosticsViewModel
 
     @Before
@@ -37,11 +44,14 @@ class DiagnosticsViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = HomeRoute)
+        navigator.navigate(DiagnosticsRoute)
         viewModel = DiagnosticsViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             clock = FakeClock(),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -80,29 +90,25 @@ class DiagnosticsViewModelTest {
     }
 
     @Test
-    fun `amber rows emit their fix routes`() = runTest {
+    fun `amber rows navigate to their fix routes`() = runTest {
         viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.WATCH_LINK))
-        advanceUntilIdle()
-        assertEquals(DiagnosticsUiEvent.OpenNearbyWatches, viewModel.events.first())
+        assertEquals(NearbyWatchesRoute, navigator.currentRoute)
 
         viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.NOTIF_ACCESS))
-        advanceUntilIdle()
-        assertEquals(DiagnosticsUiEvent.OpenDisclosure, viewModel.events.first())
+        assertEquals(DisclosureRoute, navigator.currentRoute)
 
         viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.BATTERY_OEM))
-        advanceUntilIdle()
-        assertEquals(DiagnosticsUiEvent.OpenOemWizard, viewModel.events.first())
+        assertEquals(OemWizardRoute, navigator.currentRoute)
         assertEquals("DIAG_FIX_REQUESTED", fakeLogger.records.last().code)
     }
 
     @Test
-    fun `healthy fix route rows do not re-emit navigation`() = runTest {
+    fun `healthy fix route rows do not navigate`() = runTest {
         sessionStore.setNotificationAccess(true)
         advanceUntilIdle()
 
         viewModel.onAction(DiagnosticsUiAction.FixRow(DiagnosticsId.NOTIF_ACCESS))
-        advanceUntilIdle()
-
+        assertEquals(DiagnosticsRoute, navigator.currentRoute)
         assertEquals(1, fakeLogger.records.count { it.code == "DIAG_FIX_REQUESTED" })
     }
 

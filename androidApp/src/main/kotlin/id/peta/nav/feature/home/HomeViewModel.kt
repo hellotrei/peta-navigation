@@ -2,23 +2,27 @@ package id.peta.nav.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation3.runtime.NavKey
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.ConnectionRoute
+import id.peta.nav.navigation.DiagnosticsRoute
+import id.peta.nav.navigation.PetaRoutes
+import id.peta.nav.navigation.TripStartRoute
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val dispatchers: DispatcherProvider,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     // ponytail: RAM-only toggle, move into SessionPreferences when prefs persistence lands
@@ -26,9 +30,6 @@ class HomeViewModel(
 
     private val _uiState = MutableStateFlow(sessionStore.state.value.toHomeUiState(autoStart.value))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<HomeUiEvent>(Channel.BUFFERED)
-    val events: Flow<HomeUiEvent> = _events.receiveAsFlow()
 
     init {
         viewModelScope.launch(dispatchers.default) {
@@ -41,14 +42,21 @@ class HomeViewModel(
     fun onAction(action: HomeUiAction) {
         when (action) {
             is HomeUiAction.SetAutoStart -> setAutoStart(action.enabled)
-            HomeUiAction.StartTrip -> navigate(LogCategory.LIFECYCLE, "HOME_TRIP_START", HomeUiEvent.OpenTripStart)
-            HomeUiAction.OpenDevice -> navigate(LogCategory.LIFECYCLE, "HOME_DEVICE_OPENED", HomeUiEvent.OpenConnection)
+            HomeUiAction.StartTrip -> navigate(LogCategory.LIFECYCLE, "HOME_TRIP_START", TripStartRoute)
+            HomeUiAction.OpenDevice -> navigate(LogCategory.LIFECYCLE, "HOME_DEVICE_OPENED", ConnectionRoute)
             HomeUiAction.OpenDiagnostics -> navigate(
                 LogCategory.DIAGNOSTICS,
                 "HOME_DIAGNOSTICS_OPENED",
-                HomeUiEvent.OpenDiagnostics,
+                DiagnosticsRoute,
             )
-            HomeUiAction.OpenMirroring -> navigate(LogCategory.LIFECYCLE, "HOME_MIRRORING_OPENED", HomeUiEvent.OpenMirroring)
+            HomeUiAction.OpenMirroring -> navigate(
+                LogCategory.LIFECYCLE,
+                "HOME_MIRRORING_OPENED",
+                PetaRoutes.mirroringDestination(
+                    notificationAccess = _uiState.value.notificationAccess,
+                    hasActiveTrip = sessionStore.state.value.activeDemo != null,
+                ),
+            )
         }
     }
 
@@ -61,8 +69,8 @@ class HomeViewModel(
         )
     }
 
-    private fun navigate(category: LogCategory, code: String, event: HomeUiEvent) {
+    private fun navigate(category: LogCategory, code: String, key: NavKey) {
         logger.event(category, code)
-        viewModelScope.launch(dispatchers.main) { _events.send(event) }
+        navigator.navigate(key)
     }
 }

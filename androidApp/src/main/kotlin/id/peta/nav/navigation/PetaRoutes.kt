@@ -1,113 +1,113 @@
 package id.peta.nav.navigation
 
+import androidx.navigation3.runtime.NavKey
 import id.peta.nav.core.ui.component.PetaTab
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object WelcomeRoute
+data object WelcomeRoute : NavKey
 
 @Serializable
-data object NearbyWatchesRoute
+data object NearbyWatchesRoute : NavKey
 
 @Serializable
-data object WatchBrandRoute
+data object WatchBrandRoute : NavKey
 
 @Serializable
-data object DisclosureRoute
+data object DisclosureRoute : NavKey
 
 @Serializable
-data object HomeRoute
+data object HomeRoute : NavKey
 
 @Serializable
-data object ConnectionRoute
+data object ConnectionRoute : NavKey
 
 @Serializable
-data object SettingsRoute
+data object SettingsRoute : NavKey
 
 @Serializable
-data object OemWizardRoute
+data object OemWizardRoute : NavKey
 
 @Serializable
-data object DiagnosticsRoute
+data object DiagnosticsRoute : NavKey
 
 @Serializable
-data object PocketTestRoute
+data object PocketTestRoute : NavKey
 
 @Serializable
-data object TripStartRoute
+data object TripStartRoute : NavKey
 
 @Serializable
-data object ActiveTripRoute
+data object ActiveTripRoute : NavKey
 
 @Serializable
-data object ArrivalSummaryRoute
+data object ArrivalSummaryRoute : NavKey
 
 @Serializable
-data object PaywallRoute
+data object PaywallRoute : NavKey
 
 @Serializable
-data object GuidanceSettingsRoute
+data object GuidanceSettingsRoute : NavKey
 
 @Serializable
-data object WatchDisplaySettingsRoute
+data object WatchDisplaySettingsRoute : NavKey
 
 @Serializable
-data object ReposterSettingsRoute
+data object ReposterSettingsRoute : NavKey
 
 @Serializable
-data object LanguageSettingsRoute
+data object LanguageSettingsRoute : NavKey
 
 @Serializable
-data object PrivacySettingsRoute
+data object PrivacySettingsRoute : NavKey
 
 @Serializable
-data object OtaUpdatesRoute
+data object OtaUpdatesRoute : NavKey
 
 @Serializable
-data object AboutRoute
+data object AboutRoute : NavKey
 
 @Serializable
-data object DemoModeRoute
+data object TextColorSettingsRoute : NavKey
 
 @Serializable
-data object TextColorSettingsRoute
+data object ScreenInfoSettingsRoute : NavKey
 
 @Serializable
-data object ScreenInfoSettingsRoute
+data object MapModeSettingsRoute : NavKey
 
 @Serializable
-data object MapModeSettingsRoute
+data object IllustratedGuideRoute : NavKey
 
 @Serializable
-data object IllustratedGuideRoute
+data object RecoveryStatusRoute : NavKey
 
 @Serializable
-data object RecoveryStatusRoute
+data object FullWatchPreviewRoute : NavKey
 
-@Serializable
-data object FullWatchPreviewRoute
-
-/** Pure route helpers shared by the nav graph and unit tests. */
+/** Pure Nav3 route helpers shared by the NavDisplay host, deep link parser, and unit tests. */
 object PetaRoutes {
+    val topLevelRoutes: Set<NavKey> = linkedSetOf(HomeRoute, ConnectionRoute, SettingsRoute)
+
     /** First launch opens onboarding; a paired watch lands on the home dashboard. */
-    fun startDestination(hasPairedWatch: Boolean): Any = if (hasPairedWatch) HomeRoute else WelcomeRoute
+    fun startDestination(hasPairedWatch: Boolean): NavKey = if (hasPairedWatch) HomeRoute else WelcomeRoute
 
     /** Routes mirroring taps to disclosure, an active trip, or trip start when idle. */
-    fun mirroringDestination(notificationAccess: Boolean, hasActiveTrip: Boolean): Any = when {
+    fun mirroringDestination(notificationAccess: Boolean, hasActiveTrip: Boolean): NavKey = when {
         !notificationAccess -> DisclosureRoute
         hasActiveTrip -> ActiveTripRoute
         else -> TripStartRoute
     }
 
     /** Floating bottom nav is visible only on the three top-level tabs. */
-    fun topLevelTab(route: Any?): PetaTab? = when (route) {
+    fun topLevelTab(route: NavKey?): PetaTab? = when (route) {
         HomeRoute -> PetaTab.HOME
         ConnectionRoute -> PetaTab.CONNECTION
         SettingsRoute -> PetaTab.SETTINGS
         else -> null
     }
 
-    fun routeForTab(tab: PetaTab): Any = when (tab) {
+    fun routeForTab(tab: PetaTab): NavKey = when (tab) {
         PetaTab.HOME -> HomeRoute
         PetaTab.CONNECTION -> ConnectionRoute
         PetaTab.SETTINGS -> SettingsRoute

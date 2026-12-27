@@ -1,12 +1,15 @@
 package id.peta.nav.feature.settings
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
 import id.peta.nav.feature.settings.language.LanguageSettingsUiAction
-import id.peta.nav.feature.settings.language.LanguageSettingsUiEvent
 import id.peta.nav.feature.settings.language.LanguageSettingsViewModel
 import id.peta.nav.feature.settings.reposter.ReposterSettingsUiAction
-import id.peta.nav.feature.settings.reposter.ReposterSettingsUiEvent
 import id.peta.nav.feature.settings.reposter.ReposterSettingsViewModel
+import id.peta.nav.navigation.LanguageSettingsRoute
+import id.peta.nav.navigation.ReposterSettingsRoute
+import id.peta.nav.navigation.SettingsRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.i18n.LangKeys
 import id.peta.nav.shared.i18n.LangProvider
@@ -17,7 +20,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -37,6 +39,7 @@ class ReposterLanguageViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var reposterViewModel: ReposterSettingsViewModel
     private lateinit var languageViewModel: LanguageSettingsViewModel
 
@@ -46,15 +49,18 @@ class ReposterLanguageViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = SettingsRoute)
         reposterViewModel = ReposterSettingsViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
         languageViewModel = LanguageSettingsViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -107,10 +113,10 @@ class ReposterLanguageViewModelTest {
     }
 
     @Test
-    fun `reposter dismiss emits dismiss event`() = runTest {
+    fun `reposter dismiss pops back stack`() = runTest {
+        navigator.navigate(ReposterSettingsRoute)
         reposterViewModel.onAction(ReposterSettingsUiAction.Dismiss)
-        advanceUntilIdle()
-        assertEquals(ReposterSettingsUiEvent.Dismiss, reposterViewModel.events.first())
+        assertEquals(SettingsRoute, navigator.currentRoute)
     }
 
     @Test
@@ -139,10 +145,10 @@ class ReposterLanguageViewModelTest {
     }
 
     @Test
-    fun `language dismiss emits dismiss event`() = runTest {
+    fun `language dismiss pops back stack`() = runTest {
+        navigator.navigate(LanguageSettingsRoute)
         languageViewModel.onAction(LanguageSettingsUiAction.Dismiss)
-        advanceUntilIdle()
-        assertEquals(LanguageSettingsUiEvent.Dismiss, languageViewModel.events.first())
+        assertEquals(SettingsRoute, navigator.currentRoute)
     }
 
     private class FakeClock(var now: Long = 1_000L) : MonotonicClock {

@@ -2,17 +2,20 @@ package id.peta.nav.feature.connection
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.IllustratedGuideRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
+import id.peta.nav.navigation.OemWizardRoute
+import id.peta.nav.navigation.PocketTestRoute
+import id.peta.nav.navigation.RecoveryStatusRoute
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.MonotonicClock
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class ConnectionViewModel(
@@ -20,13 +23,11 @@ class ConnectionViewModel(
     private val clock: MonotonicClock,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(sessionStore.state.value.toConnectionUiState())
     val uiState: StateFlow<ConnectionUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<ConnectionUiEvent>(Channel.BUFFERED)
-    val events: Flow<ConnectionUiEvent> = _events.receiveAsFlow()
 
     init {
         viewModelScope.launch(dispatchers.default) {
@@ -39,23 +40,23 @@ class ConnectionViewModel(
             is ConnectionUiAction.SetReposterEnabled -> setReposterEnabled(action.enabled)
             ConnectionUiAction.OpenWatchPicker -> {
                 logger.event(LogCategory.LIFECYCLE, "WATCH_PICKER_OPENED")
-                emit(ConnectionUiEvent.OpenNearbyWatches)
+                navigator.navigate(NearbyWatchesRoute)
             }
             ConnectionUiAction.OpenOemWizard -> {
                 logger.event(LogCategory.LIFECYCLE, "OEM_WIZARD_REQUESTED")
-                emit(ConnectionUiEvent.OpenOemWizard)
+                navigator.navigate(OemWizardRoute)
             }
             ConnectionUiAction.OpenIllustratedGuide -> {
                 logger.event(LogCategory.LIFECYCLE, "NAVLINK_GUIDE_OPENED")
-                emit(ConnectionUiEvent.OpenIllustratedGuide)
+                navigator.navigate(IllustratedGuideRoute)
             }
             ConnectionUiAction.OpenRecovery -> {
                 logger.event(LogCategory.LIFECYCLE, "RECOVERY_OPENED")
-                emit(ConnectionUiEvent.OpenRecovery)
+                navigator.navigate(RecoveryStatusRoute)
             }
             ConnectionUiAction.RunPocketPing -> {
                 logger.event(LogCategory.DIAGNOSTICS, "PING_REQUESTED", mapOf("mono_ms" to clock.nowMs()))
-                emit(ConnectionUiEvent.OpenPocketTest)
+                navigator.navigate(PocketTestRoute)
             }
         }
     }
@@ -67,9 +68,5 @@ class ConnectionViewModel(
             "REPOSTER_TOGGLED",
             mapOf("enabled" to if (enabled) 1L else 0L),
         )
-    }
-
-    private fun emit(event: ConnectionUiEvent) {
-        viewModelScope.launch(dispatchers.main) { _events.send(event) }
     }
 }

@@ -120,13 +120,3 @@ sealed interface WatchDisplayUiAction {
     data object OpenPreview : WatchDisplayUiAction
     data object Dismiss : WatchDisplayUiAction
 }
-
-sealed interface WatchDisplayUiEvent {
-    data object OpenFullPreview : WatchDisplayUiEvent
-    data object OpenTextColor : WatchDisplayUiEvent
-    data object OpenScreenInfo : WatchDisplayUiEvent
-    data object OpenMapMode : WatchDisplayUiEvent
-    data object OpenDemoPreview : WatchDisplayUiEvent
-    data object OpenGuidance : WatchDisplayUiEvent
-    data object Dismiss : WatchDisplayUiEvent
-}

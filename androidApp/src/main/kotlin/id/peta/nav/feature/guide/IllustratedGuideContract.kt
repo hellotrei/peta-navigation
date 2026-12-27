@@ -40,8 +40,3 @@ sealed interface IllustratedGuideUiAction {
     data object Skip : IllustratedGuideUiAction
     data object Dismiss : IllustratedGuideUiAction
 }
-
-sealed interface IllustratedGuideUiEvent {
-    data object Finished : IllustratedGuideUiEvent
-    data object Dismiss : IllustratedGuideUiEvent
-}

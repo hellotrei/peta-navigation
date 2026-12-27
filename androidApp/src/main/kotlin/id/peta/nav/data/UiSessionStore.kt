@@ -3,6 +3,8 @@ package id.peta.nav.data
 import id.peta.nav.shared.engine.StoppedBy
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.model.CanonicalNavState
+import id.peta.nav.shared.model.DemoRoute
+import id.peta.nav.shared.model.DemoRouteCatalog
 import id.peta.nav.shared.model.GuideOemBrand
 import id.peta.nav.shared.model.MapOrientation
 import id.peta.nav.shared.model.MapStyleMode

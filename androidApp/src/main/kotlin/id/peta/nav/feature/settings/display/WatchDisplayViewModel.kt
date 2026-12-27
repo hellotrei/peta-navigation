@@ -2,7 +2,13 @@ package id.peta.nav.feature.settings.display
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.navigation.FullWatchPreviewRoute
+import id.peta.nav.navigation.GuidanceSettingsRoute
+import id.peta.nav.navigation.MapModeSettingsRoute
+import id.peta.nav.navigation.ScreenInfoSettingsRoute
+import id.peta.nav.navigation.TextColorSettingsRoute
 import id.peta.nav.shared.model.WatchDisplayMode
 import id.peta.nav.shared.model.WatchHudStyle
 import id.peta.nav.shared.model.WatchModelCatalog
@@ -10,12 +16,9 @@ import id.peta.nav.shared.model.WatchSourceMode
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,15 +26,13 @@ class WatchDisplayViewModel(
     private val dispatchers: DispatcherProvider,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private var pickerVisible: Boolean = false
 
     private val _uiState = MutableStateFlow(sessionStore.state.value.toWatchDisplayUiState())
     val uiState: StateFlow<WatchDisplayUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<WatchDisplayUiEvent>(Channel.BUFFERED)
-    val events: Flow<WatchDisplayUiEvent> = _events.receiveAsFlow()
 
     init {
         viewModelScope.launch(dispatchers.default) {
@@ -65,8 +66,8 @@ class WatchDisplayViewModel(
             WatchDisplayUiAction.DismissModelPicker -> setPickerVisible(false)
             is WatchDisplayUiAction.SelectWatchModel -> selectWatchModel(action.modelId)
             is WatchDisplayUiAction.OpenTile -> handleTile(action.tile)
-            WatchDisplayUiAction.OpenPreview -> emit(WatchDisplayUiEvent.OpenFullPreview)
-            WatchDisplayUiAction.Dismiss -> emit(WatchDisplayUiEvent.Dismiss)
+            WatchDisplayUiAction.OpenPreview -> navigator.navigate(FullWatchPreviewRoute)
+            WatchDisplayUiAction.Dismiss -> navigator.goBack()
         }
     }
 
@@ -144,10 +145,10 @@ class WatchDisplayViewModel(
 
     private fun handleTile(tile: WatchDisplayTile) {
         when (tile) {
-            WatchDisplayTile.MAP_MODE -> emit(WatchDisplayUiEvent.OpenMapMode)
-            WatchDisplayTile.TEXT_COLOR -> emit(WatchDisplayUiEvent.OpenTextColor)
-            WatchDisplayTile.INFO -> emit(WatchDisplayUiEvent.OpenScreenInfo)
-            WatchDisplayTile.VIBRATION -> emit(WatchDisplayUiEvent.OpenGuidance)
+            WatchDisplayTile.MAP_MODE -> navigator.navigate(MapModeSettingsRoute)
+            WatchDisplayTile.TEXT_COLOR -> navigator.navigate(TextColorSettingsRoute)
+            WatchDisplayTile.INFO -> navigator.navigate(ScreenInfoSettingsRoute)
+            WatchDisplayTile.VIBRATION -> navigator.navigate(GuidanceSettingsRoute)
             WatchDisplayTile.AOD -> setAmbient(!_uiState.value.ambient)
             WatchDisplayTile.UNITS -> setUseMiles(!_uiState.value.useMiles)
         }
@@ -155,9 +156,5 @@ class WatchDisplayViewModel(
 
     private fun logToggle(code: String, enabled: Boolean) {
         logger.event(LogCategory.LIFECYCLE, code, mapOf("enabled" to if (enabled) 1L else 0L))
-    }
-
-    private fun emit(event: WatchDisplayUiEvent) {
-        viewModelScope.launch(dispatchers.main) { _events.send(event) }
     }
 }

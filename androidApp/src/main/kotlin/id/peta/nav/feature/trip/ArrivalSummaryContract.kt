@@ -64,7 +64,3 @@ internal fun stoppedByLabelKey(stoppedBy: StoppedBy): LangKeys = when (stoppedBy
 sealed interface ArrivalSummaryUiAction {
     data object BackToHome : ArrivalSummaryUiAction
 }
-
-sealed interface ArrivalSummaryUiEvent {
-    data object ReturnHome : ArrivalSummaryUiEvent
-}

@@ -1,6 +1,13 @@
 package id.peta.nav.feature.welcome
 
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.feature.demo.api.DemoModeRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
+import id.peta.nav.navigation.ReposterSettingsRoute
+import id.peta.nav.navigation.WatchBrandRoute
+import id.peta.nav.navigation.WelcomeRoute
+import id.peta.nav.navigation.testNavigator
 import id.peta.nav.shared.i18n.AppLocale
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
@@ -9,7 +16,6 @@ import id.peta.nav.shared.port.SafeLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -27,6 +33,7 @@ class WelcomeViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeLogger: FakeSafeLogger
     private lateinit var sessionStore: UiSessionStore
+    private lateinit var navigator: Navigator
     private lateinit var viewModel: WelcomeViewModel
 
     @Before
@@ -35,10 +42,12 @@ class WelcomeViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLogger = FakeSafeLogger()
         sessionStore = UiSessionStore(clock = FakeClock(), logger = fakeLogger)
+        navigator = testNavigator(startRoute = WelcomeRoute)
         viewModel = WelcomeViewModel(
             dispatchers = FakeDispatcherProvider(testDispatcher),
             logger = fakeLogger,
             sessionStore = sessionStore,
+            navigator = navigator,
         )
     }
 
@@ -48,38 +57,30 @@ class WelcomeViewModelTest {
     }
 
     @Test
-    fun `connect watch emits nearby watches event`() = runTest {
+    fun `connect watch navigates to nearby watches`() = runTest {
         viewModel.onAction(WelcomeUiAction.ConnectWatch)
-        advanceUntilIdle()
-
-        assertEquals(WelcomeUiEvent.OpenNearbyWatches, viewModel.events.first())
+        assertEquals(NearbyWatchesRoute, navigator.currentRoute)
         assertEquals("WELCOME_CONNECT", fakeLogger.records.single().code)
     }
 
     @Test
-    fun `pick other brand emits watch brand event`() = runTest {
+    fun `pick other brand navigates to watch brand`() = runTest {
         viewModel.onAction(WelcomeUiAction.PickOtherBrand)
-        advanceUntilIdle()
-
-        assertEquals(WelcomeUiEvent.OpenWatchBrand, viewModel.events.first())
+        assertEquals(WatchBrandRoute, navigator.currentRoute)
         assertEquals("WELCOME_BRAND", fakeLogger.records.single().code)
     }
 
     @Test
-    fun `open reposter emits reposter settings event`() = runTest {
+    fun `open reposter navigates to reposter settings`() = runTest {
         viewModel.onAction(WelcomeUiAction.OpenReposter)
-        advanceUntilIdle()
-
-        assertEquals(WelcomeUiEvent.OpenReposterSettings, viewModel.events.first())
+        assertEquals(ReposterSettingsRoute, navigator.currentRoute)
         assertEquals("WELCOME_REPOSTER", fakeLogger.records.single().code)
     }
 
     @Test
-    fun `open demo emits demo mode event`() = runTest {
+    fun `open demo navigates to demo mode with active locale`() = runTest {
         viewModel.onAction(WelcomeUiAction.OpenDemo)
-        advanceUntilIdle()
-
-        assertEquals(WelcomeUiEvent.OpenDemoMode, viewModel.events.first())
+        assertEquals(DemoModeRoute(AppLocale.ID.name), navigator.currentRoute)
         assertEquals("WELCOME_DEMO", fakeLogger.records.single().code)
     }
 
@@ -91,6 +92,8 @@ class WelcomeViewModelTest {
         advanceUntilIdle()
 
         assertEquals(AppLocale.EN, viewModel.uiState.value.locale)
+        viewModel.onAction(WelcomeUiAction.OpenDemo)
+        assertEquals(DemoModeRoute(AppLocale.EN.name), navigator.currentRoute)
     }
 
     private class FakeClock : MonotonicClock {

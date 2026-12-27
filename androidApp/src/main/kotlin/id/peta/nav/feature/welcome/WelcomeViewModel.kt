@@ -2,16 +2,18 @@ package id.peta.nav.feature.welcome
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.peta.nav.core.navigation.Navigator
 import id.peta.nav.data.UiSessionStore
+import id.peta.nav.feature.demo.api.DemoModeRoute
+import id.peta.nav.navigation.NearbyWatchesRoute
+import id.peta.nav.navigation.ReposterSettingsRoute
+import id.peta.nav.navigation.WatchBrandRoute
 import id.peta.nav.shared.port.DispatcherProvider
 import id.peta.nav.shared.port.LogCategory
 import id.peta.nav.shared.port.SafeLogger
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -19,15 +21,13 @@ class WelcomeViewModel(
     private val dispatchers: DispatcherProvider,
     private val logger: SafeLogger,
     private val sessionStore: UiSessionStore,
+    private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         WelcomeUiState.placeholder(sessionStore.state.value.preferences.locale),
     )
     val uiState: StateFlow<WelcomeUiState> = _uiState.asStateFlow()
-
-    private val _events = Channel<WelcomeUiEvent>(Channel.BUFFERED)
-    val events: Flow<WelcomeUiEvent> = _events.receiveAsFlow()
 
     init {
         viewModelScope.launch(dispatchers.default) {
@@ -39,17 +39,15 @@ class WelcomeViewModel(
 
     fun onAction(action: WelcomeUiAction) {
         when (action) {
-            WelcomeUiAction.ConnectWatch -> dispatch("WELCOME_CONNECT", WelcomeUiEvent.OpenNearbyWatches)
-            WelcomeUiAction.PickOtherBrand -> dispatch("WELCOME_BRAND", WelcomeUiEvent.OpenWatchBrand)
-            WelcomeUiAction.OpenReposter -> dispatch("WELCOME_REPOSTER", WelcomeUiEvent.OpenReposterSettings)
-            WelcomeUiAction.OpenDemo -> dispatch("WELCOME_DEMO", WelcomeUiEvent.OpenDemoMode)
+            WelcomeUiAction.ConnectWatch -> open("WELCOME_CONNECT", NearbyWatchesRoute)
+            WelcomeUiAction.PickOtherBrand -> open("WELCOME_BRAND", WatchBrandRoute)
+            WelcomeUiAction.OpenReposter -> open("WELCOME_REPOSTER", ReposterSettingsRoute)
+            WelcomeUiAction.OpenDemo -> open("WELCOME_DEMO", DemoModeRoute(_uiState.value.locale.name))
         }
     }
 
-    private fun dispatch(code: String, event: WelcomeUiEvent) {
+    private fun open(code: String, key: androidx.navigation3.runtime.NavKey) {
         logger.event(LogCategory.LIFECYCLE, code)
-        viewModelScope.launch(dispatchers.main) {
-            _events.send(event)
-        }
+        navigator.navigate(key)
     }
 }
